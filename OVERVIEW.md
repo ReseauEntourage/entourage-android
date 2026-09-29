@@ -44,13 +44,13 @@ Managed via Gradle KTS + version catalog. Top-level plugins / dependencies seen:
 - `androidx.navigation.safeargs`
 - AboutLibraries, Kotlin serialization, view binding, data binding.
 
-Build tools: AGP 36.1.0, compileSdk 37, minSdk 23, targetSdk 37, Java 17.
+Build tools: AGP 36.1.0, compileSdk 37, minSdk 24, targetSdk 37, Java 17.
 
 ## Used technologies
 
 - **Language**: Kotlin (+ a small amount of Java where needed).
 - **Build**: Gradle 8.x with Kotlin DSL (KTS).
-- **Android SDK**: 37 (compile/target), 23 minimum.
+- **Android SDK**: 37 (compile/target), 24 minimum.
 - **CI/CD**: Bitrise (`pr_check`, `dev_entourage`, release).
 - **Distribution**: Google Play Store (`social.entourage.android`).
 
