@@ -9,6 +9,7 @@ import android.text.TextWatcher
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
+import android.widget.Filter
 import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -187,12 +188,7 @@ class OnboardingZoneChoiceActivity : AppCompatActivity(), OnMapReadyCallback {
     private fun setupAutocomplete() {
         val actv = binding.autoCompleteCityName
         actv.threshold = 1
-        val baseAdapter = ArrayAdapter<String>(
-            this,
-            android.R.layout.simple_dropdown_item_1line,
-            mutableListOf()
-        )
-        actv.setAdapter(baseAdapter)
+        actv.setAdapter(PlacesSuggestionsAdapter(this))
 
         actv.setOnItemClickListener { _, _, position, _ ->
             val prediction = predictions.getOrNull(position) ?: return@setOnItemClickListener
@@ -246,7 +242,7 @@ class OnboardingZoneChoiceActivity : AppCompatActivity(), OnMapReadyCallback {
                 val suggestions = predictions.map { it.getFullText(null).toString() }
                 @Suppress("UNCHECKED_CAST")
                 val adapter = (actv.adapter as? ArrayAdapter<String>)
-                    ?: ArrayAdapter<String>(this, android.R.layout.simple_dropdown_item_1line, mutableListOf()).also {
+                    ?: PlacesSuggestionsAdapter(this).also {
                         actv.setAdapter(it)
                     }
 
@@ -407,4 +403,25 @@ class OnboardingZoneChoiceActivity : AppCompatActivity(), OnMapReadyCallback {
                 .putExtra(EXTRA_USER_TYPE, userType.name)
         }
     }
+}
+
+/**
+ * Les suggestions sont déjà filtrées par Google Places : le filtrage local de
+ * l'AutoCompleteTextView est désactivé. Lancé en tâche de fond à chaque frappe, il pouvait se
+ * terminer après l'arrivée des suggestions et vider la liste quand la saisie allait plus vite
+ * que Places (plus aucune suggestion affichée).
+ */
+private class PlacesSuggestionsAdapter(context: Context) :
+    ArrayAdapter<String>(context, android.R.layout.simple_dropdown_item_1line, mutableListOf()) {
+
+    private val passThroughFilter = object : Filter() {
+        override fun performFiltering(constraint: CharSequence?) = FilterResults()
+
+        override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
+            // Nombre relu par l'AutoCompleteTextView pour décider d'afficher ou de fermer la liste
+            results?.count = count
+        }
+    }
+
+    override fun getFilter(): Filter = passThroughFilter
 }
