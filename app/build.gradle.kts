@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.navigation.safeargs)
     alias(libs.plugins.google.services)
+    jacoco
 }
 
 fun String.runCommand(currentWorkingDir: File = file("./")): String {
@@ -179,6 +180,8 @@ android {
         }
 
         debug {
+            enableAndroidTestCoverage = true
+            enableUnitTestCoverage = true
             isDefault = true
             signingConfig = signingConfigs.getAt("debug")
             applicationIdSuffix = ".debug"
@@ -444,4 +447,36 @@ tasks.register<Exec>("pullE2EScreenshots") {
 
     isIgnoreExitValue = true
     finalizedBy("clearE2EScreenshots")
+}
+
+// Rapport de coverage des tests instrumentés, sans le code généré (databinding, R, BuildConfig).
+// Lire les données déjà collectées : ./gradlew :app:createEntourageDebugCoverageReport puis :app:entourageDebugCoverageReport
+tasks.register<JacocoReport>("entourageDebugCoverageReport") {
+    group = "verification"
+    description = "Rapport de coverage androidTest (entourageDebug) hors code généré"
+    dependsOn("compileEntourageDebugKotlin", "compileEntourageDebugJavaWithJavac")
+    mustRunAfter("connectedEntourageDebugAndroidTest")
+
+    val excludes = listOf(
+        "**/databinding/**",
+        "**/DataBinderMapperImpl*",
+        "**/DataBindingTriggerClass*",
+        "**/BR.class",
+        "**/R.class",
+        "**/R$*.class",
+        "**/BuildConfig.*",
+        "com/bumptech/glide/**",
+    )
+    classDirectories.setFrom(
+        fileTree(layout.buildDirectory.dir("intermediates/built_in_kotlinc/entourageDebug/compileEntourageDebugKotlin/classes")) { exclude(excludes) },
+        fileTree(layout.buildDirectory.dir("intermediates/javac/entourageDebug/compileEntourageDebugJavaWithJavac/classes")) { exclude(excludes) },
+    )
+    sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
+    executionData.setFrom(
+        fileTree(layout.buildDirectory.dir("outputs/code_coverage/entourageDebugAndroidTest/connected")) { include("**/*.ec") }
+    )
+    reports {
+        html.required.set(true)
+        xml.required.set(true)
+    }
 }
