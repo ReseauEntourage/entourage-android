@@ -62,15 +62,8 @@ class SuggestionNavigator(
                     Intent(context, EventFeedActivity::class.java).putExtra(Const.EVENT_ID, it)
                 )
             }
-            // Poster un message : le fil du groupe, qui présente aussitôt l'écran de saisie (comme sur iOS).
-            SuggestionType.POST_MESSAGE -> id?.let {
-                context.startActivity(
-                    Intent(context, GroupFeedActivity::class.java)
-                        .putExtra(Const.GROUP_ID, it)
-                        .putExtra(Const.OPEN_CREATE_POST, true)
-                )
-            }
-            SuggestionType.GROUP -> id?.let {
+            // Poster un message : le fil du groupe, comme un groupe ; la personne y lit les échanges avant d'écrire.
+            SuggestionType.GROUP, SuggestionType.POST_MESSAGE -> id?.let {
                 context.startActivity(
                     Intent(context, GroupFeedActivity::class.java).putExtra(Const.GROUP_ID, it)
                 )
