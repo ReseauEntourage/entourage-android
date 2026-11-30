@@ -27,6 +27,9 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -246,7 +249,8 @@ private val LocalEntranceState = androidx.compose.runtime.compositionLocalOf<Ent
 private val DecelerateEasing = Easing { t -> 1f - (1f - t) * (1f - t) }
 
 /**
- * Liste horizontale : `marginTop=20dp`, `paddingStart=16dp` sans rognage (`clipToPadding=false`).
+ * Liste horizontale : `marginTop=20dp`, `paddingStart=16dp` sans rognage (`clipToPadding=false`),
+ * aimantée sur le début des cartes.
  * Les items s'ajoutent avec [homeActionCards], [homeEventCards] ou [homeGroupCards] : chaque item entre
  * par `layout_animation_slide_from_right` (glissement de 20 % depuis la droite + fondu, 300 ms,
  * décalage de 15 % de la durée, soit 45 ms, entre deux items).
@@ -254,12 +258,17 @@ private val DecelerateEasing = Easing { t -> 1f - (1f - t) * (1f - t) }
 @Composable
 fun HomeHorizontalList(content: LazyListScope.() -> Unit) {
     val entrance = remember { EntranceState() }
+    val listState = rememberLazyListState()
     CompositionLocalProvider(LocalEntranceState provides entrance) {
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 20.dp),
+            state = listState,
             contentPadding = PaddingValues(start = 16.dp),
+            // La liste se cale toujours sur le début d'une carte quand on la lâche : un glissement
+            // horizontal ne la laisse plus arrêtée au milieu d'une carte, coupée par le bord de l'écran.
+            flingBehavior = rememberSnapFlingBehavior(listState, SnapPosition.Start),
             content = content,
         )
     }
