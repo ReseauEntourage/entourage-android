@@ -1,5 +1,6 @@
 package social.entourage.android.suggestion
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -10,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import social.entourage.android.tools.log.AnalyticsEvents
 
 /**
  * « Plus tard » : le moteur n'est prévenu qu'après le snackbar, jamais après « Annuler ».
@@ -267,5 +269,26 @@ class HomeSuggestionViewModelTest {
         vm.explorerDisplayed(listOf(tabOnly, access(10)))
         assertEquals(listOf("view_home_explorer" to mapOf<String, Any>("count" to 2)), logged)
         assertEquals(listOf(SuggestionInteraction("displayed", itemKind = "neighborhood", targetId = 10)), provider.reported)
+    }
+
+    @Test
+    fun anOlderResponseWithoutCardDoesNotOverwriteTheNewerOne() {
+        // Parcours masqué : un appel part au masquage (le back sert l'Explorer seul), un second quand le back l'a acté.
+        // La réponse du premier arrive en dernier : elle ne doit pas retirer la card.
+        val responses = mutableListOf<CompletableDeferred<SuggestionPayload>>()
+        val provider = object : SuggestionProvider {
+            override suspend fun fetch(): SuggestionPayload =
+                CompletableDeferred<SuggestionPayload>().also { responses += it }.await()
+            override suspend fun dismiss(suggestion: NextStepSuggestion): NextStepSuggestion? = null
+            override suspend fun report(interaction: SuggestionInteraction) = Unit
+        }
+        val vm = viewModel(provider)
+        vm.refresh()
+        vm.refresh()
+        val (first, second) = responses
+        second.complete(SuggestionPayload(hero = suggestion("hero", 1), explorer = listOf(access(10))))
+        first.complete(SuggestionPayload(explorer = listOf(access(10))))
+        assertEquals("hero", vm.state.value.payload?.hero?.id)
+        assertEquals(0, loggedCount(AnalyticsEvents.Next_Step_Null))
     }
 }

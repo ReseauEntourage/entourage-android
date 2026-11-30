@@ -136,6 +136,17 @@ class HomeSuggestionSection(
         }
     }
 
+    /**
+     * Le back a acté le masquage du parcours de bienvenue. Le moteur ne sert pas de card tant que le parcours n'est
+     * pas retiré côté back : l'appel lancé au masquage (avant sa réponse) n'a renvoyé que l'Explorer. On rappelle.
+     */
+    fun onJourneyRemovedOnServer() {
+        if (suppressed) return
+        started = true
+        needsRefresh = false
+        viewModel.refresh()
+    }
+
     /** Événement Firebase d'une card, avec `type` et `id` comme sur iOS. */
     private fun log(event: String, s: NextStepSuggestion) =
         AnalyticsEvents.logEvent(event, SuggestionAnalytics.cardParams(s))

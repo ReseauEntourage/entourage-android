@@ -58,17 +58,24 @@ class HomeSuggestionViewModel(
         )
     }
 
+    /** Numéro du dernier appel lancé : la réponse d'un appel dépassé par un plus récent est ignorée. */
+    private var fetchGeneration = 0
+
     /** Rafraîchit sans vider l'écran : le dernier payload reste affiché (pas de saut de contenu). */
     fun refresh() {
         // Pendant le message « Annuler », la suggestion retirée ne doit pas revenir.
         if (pendingLater != null) return
         _state.update { it.copy(loading = true) }
+        val generation = ++fetchGeneration
         viewModelScope.launch {
             val payload = try {
                 provider.fetch()
             } catch (e: Exception) {
                 null
             }
+            // Deux appels se croisent (parcours masqué : un appel au masquage, un autre quand le back l'a acté) :
+            // la réponse du premier, sans card, ne doit pas écraser celle du second.
+            if (generation != fetchGeneration) return@launch
             logNullIfEmpty(payload)
             // Erreur réseau : on garde le dernier payload connu.
             _state.update { SuggestionUiState(loading = false, payload = (payload ?: it.payload)?.withoutLater()) }

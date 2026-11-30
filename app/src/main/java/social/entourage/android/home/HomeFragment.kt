@@ -279,7 +279,9 @@ class HomeFragment : Fragment(), OnHomeChangeLocationUpdate {
                 // Le back ne le sait pas encore (appel échoué) : on le lui redit une fois par session
                 if (serverDriven && currentUser?.id != null && hideSyncedForUserId != currentUser.id) {
                     hideSyncedForUserId = currentUser.id
-                    WelcomeJourneyApi.hideHandler { }
+                    WelcomeJourneyApi.hideHandler { success ->
+                        if (success && isAdded) suggestionSection?.onJourneyRemovedOnServer()
+                    }
                 }
                 welcomeJourneyAdapter.setVisible(false)
                 return
@@ -407,7 +409,10 @@ class HomeFragment : Fragment(), OnHomeChangeLocationUpdate {
             welcomeJourneyAdapter.setVisible(false)
             // Le back garde la raison « masqué » (survit à la réinstallation) ; en cas d'échec le masquage local reste
             WelcomeJourneyApi.hideHandler { success ->
-                if (success) hideSyncedForUserId = EntourageApplication.get().me()?.id
+                if (success) {
+                    hideSyncedForUserId = EntourageApplication.get().me()?.id
+                    if (isAdded) suggestionSection?.onJourneyRemovedOnServer()
+                }
             }
             debugLastAction = "Parcours masqué"
             refreshDebugJourneyPanel()
