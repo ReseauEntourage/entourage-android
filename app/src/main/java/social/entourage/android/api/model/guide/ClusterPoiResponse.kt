@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable as KSerializable
 
 @KSerializable
 class ClusterPoiResponse(
-    var clusters: List<ClusterPoi>
+    var clusters: List<ClusterPoi> = emptyList()
 )
 
 @KSerializable

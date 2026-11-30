@@ -9,7 +9,7 @@ import social.entourage.android.api.model.guide.ClusterPoiResponse
 import social.entourage.android.api.model.guide.Poi
 
 @KSerializable
-class PoiResponse (var pois: List<Poi>)
+class PoiResponse (var pois: List<Poi> = emptyList())
 @KSerializable
 class PoiDetailResponse (var poi: Poi)
 
