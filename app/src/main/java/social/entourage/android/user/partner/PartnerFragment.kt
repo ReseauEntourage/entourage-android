@@ -236,7 +236,7 @@ class PartnerFragment : BaseDialogFragment() {
                 binding.uiButtonFollow.background = ResourcesCompat.getDrawable(
                     resources,
                     R.drawable.bg_button_rounded_pre_onboard_orange_plain,
-                    null
+                    requireContext().theme
                 )
             }
             else {

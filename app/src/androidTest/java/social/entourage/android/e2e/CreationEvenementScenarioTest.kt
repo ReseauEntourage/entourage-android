@@ -205,5 +205,22 @@ class CreationEvenementScenarioTest : EntourageTestAfterLogin() {
 
         onView(withText(R.string.event_success_title)).check(matches(isDisplayed()))
         screenshot.shoot("confirmation_succes")
+
+        cancelCreatedEvent(titre)
+    }
+
+    /**
+     * Annule l'événement créé (l'API ne permet pas de le supprimer) : sans cela chaque run laisse un
+     * « Unit test Event … » dans les listes et les discussions du compte de test.
+     * Échec silencieux : le nettoyage ne doit pas faire échouer le scénario.
+     */
+    private fun cancelCreatedEvent(title: String) {
+        runCatching {
+            val api = social.entourage.android.EntourageApplication.get().apiModule.eventsRequest
+            val meId = social.entourage.android.EntourageApplication.get().me()?.id ?: return
+            val created = api.getMyEvents(meId, 1, 50, null, null, null).execute().body()?.allEvents
+                ?.firstOrNull { it.title == title }?.id ?: return
+            api.cancelEvent(created).execute()
+        }
     }
 }

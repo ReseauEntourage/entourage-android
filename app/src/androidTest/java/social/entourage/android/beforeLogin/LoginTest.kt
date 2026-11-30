@@ -72,9 +72,8 @@ class LoginTest : EntourageTestBeforeLogin() {
             typeCode("999999")
             clickSubmit()
         } verify {
-            isLoginFailureDisplayed()
+            isLoginFailureDisplayed { screenshot.shoot("login_failure_wrong_pwd") }
         }
-        screenshot.shoot("login_failure_wrong_pwd")
     }
 
     @Test
@@ -84,9 +83,10 @@ class LoginTest : EntourageTestBeforeLogin() {
             typeCode("9999")
             clickSubmit()
         } verify {
-            isLoginFailureDisplayed(R.string.attention_pop_title, R.string.close)
+            isLoginFailureDisplayed(R.string.attention_pop_title, R.string.close) {
+                screenshot.shoot("login_failure_short_pwd")
+            }
         }
-        screenshot.shoot("login_failure_short_pwd")
     }
 
     @Test
@@ -96,9 +96,8 @@ class LoginTest : EntourageTestBeforeLogin() {
             typeCode("000000")
             clickSubmit()
         } verify {
-            isLoginFailureDisplayed()
+            isLoginFailureDisplayed { screenshot.shoot("login_failure_wrong_phone") }
         }
-        screenshot.shoot("login_failure_wrong_phone")
     }
 
     @Test
@@ -132,9 +131,10 @@ class LoginTest : EntourageTestBeforeLogin() {
             clearPhoneNumber()
             clickResendCode()
         } verify {
-            isLoginFailureDisplayed(R.string.attention_pop_title, R.string.close)
+            isLoginFailureDisplayed(R.string.attention_pop_title, R.string.close) {
+                screenshot.shoot("resend_code_empty_phone")
+            }
         }
-        screenshot.shoot("resend_code_empty_phone")
     }
 
     @Test

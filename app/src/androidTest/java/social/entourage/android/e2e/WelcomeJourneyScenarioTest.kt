@@ -291,7 +291,7 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
 
     @Test
     fun tableauDeDebugSeMetAJourACadaClic() {
-        showJourney(emptyList())
+        showJourney(emptyList(), keepDebugPanel = true)
         assertTrue(
             "Le tableau de debug n'apparaît pas après l'clic sur le logo",
             device.wait(Until.hasObject(By.textContains("DEBUG parcours de bienvenue")), 5_000)
@@ -317,7 +317,12 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
     // ---------------------------------------------------------------- helpers
 
     /** Clic sur le logo (debug) pour forcer l'affichage, puis injection du faux summary. */
-    private fun showJourney(events: List<String>) {
+    /**
+     * Le clic sur le logo force l'affichage du parcours (mode debug) et ouvre au passage le
+     * panneau « DEBUG parcours de bienvenue », qui recouvre le parcours sur les captures : on le
+     * masque, sauf pour le test qui porte sur ce panneau ([keepDebugPanel]).
+     */
+    private fun showJourney(events: List<String>, keepDebugPanel: Boolean = false) {
         waitForHome()
         composeRule.onAllNodesWithContentDescription(string(R.string.app_name))[0].performClick()
         composeRule.activityRule.scenario.onActivity { activity ->
@@ -325,6 +330,11 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
             val home = findHomeFragment(activity.supportFragmentManager)
                 ?: error("HomeComposeFragment introuvable")
             home.handleWelcomeJourneyState(Summary())
+            if (!keepDebugPanel) {
+                activity.findViewById<android.view.ViewGroup>(android.R.id.content)
+                    .findViewWithTag<android.view.View>("debug_journey_panel")
+                    ?.visibility = android.view.View.GONE
+            }
         }
         composeRule.waitForIdle()
         // Le parcours n'est affiché qu'une fois les 4 premières requêtes terminées (skeleton)

@@ -105,6 +105,12 @@ class GuideMapPresenter (private val fragment: GuideMapFragment) {
     }
     fun updatePoisAndClusters(map: GoogleMap?) {
         if (map != null) {
+            val target = map.cameraPosition.target
+            if (target.latitude == 0.0 && target.longitude == 0.0) {
+                // Caméra pas encore positionnée : la requête couvrirait le monde entier (réponse 500).
+                Timber.w("camera not positioned yet, skipping POI request")
+                return
+            }
             val region = map.projection.visibleRegion
             val result = floatArrayOf(0f)
             Location.distanceBetween(

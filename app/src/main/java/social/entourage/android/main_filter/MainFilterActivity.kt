@@ -239,6 +239,9 @@ class MainFilterActivity : BaseActivity() {
         // Le badge est affiché à côté du titre "Par thématique" : il ne doit refléter
         // que les intérêts sélectionnés, pas les chips type d'event / format.
         binding.tvNumberOfFilter.text = selectedInterests.size.toString()
+        // Pas de pastille « 0 » quand aucune thématique n'est choisie (le conteneur rond porte le fond).
+        (binding.tvNumberOfFilter.parent as? View)?.visibility =
+            if (selectedInterests.isEmpty()) View.GONE else View.VISIBLE
         if(count > 0){
             hasFilter = true
         }

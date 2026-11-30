@@ -2,6 +2,8 @@
 
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <!-- Icônes de la barre d'état en sombre : l'app est claire, des icônes blanches y sont illisibles. -->
+        <item name="android:windowLightStatusBar">true</item>
         <item name="a11yTextOrange">@color/orange</item>
         <item name="a11yTextLightOrange">@color/light_orange</item>
         <item name="a11yTextGreyVote">@color/grey_vote</item>
@@ -310,6 +312,8 @@
     </style>
 
     <style name="AppMaterial" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <!-- Icônes de la barre d'état en sombre : l'app est claire, des icônes blanches y sont illisibles. -->
+        <item name="android:windowLightStatusBar">true</item>
         <item name="a11yTextOrange">@color/orange</item>
         <item name="a11yTextLightOrange">@color/light_orange</item>
         <item name="a11yTextGreyVote">@color/grey_vote</item>

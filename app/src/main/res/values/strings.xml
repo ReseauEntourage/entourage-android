@@ -272,7 +272,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="title_donations">Entraide</string>
     <string name="title_messages">Discussions</string>
     <string name="title_groups">Groupes</string>
-    <string name="title_events">Evénements</string>
+    <string name="title_events">Événements</string>
     <string name="communities">Groupes</string>
     <string name="discover_groups">Je découvre</string>
     <string name="my_groups">Mes groupes</string>
@@ -515,7 +515,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="event_places">Nombre de places</string>
     <string name="event_reserved_female_question">Cet événement est-il réservé aux femmes ?</string>
     <string name="event_reserved_female_banner">Cet événement est réservé aux femmes</string>
-    <string name="event_canceled">Evénement annulé</string>
+    <string name="event_canceled">Événement annulé</string>
     <string name="member_since">Membre Entourage depuis</string>
 
     <string name="event_cancel_subtitle_pop">Souhaitez-vous annuler l’événement ? Tous les particpants seront prévenus de l’annulation.</string>
@@ -1651,7 +1651,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
 
 
     <string name="entourage_create_action_title">ACTION</string>
-    <string name="entourage_create_outing_title">Evénement</string>
+    <string name="entourage_create_outing_title">Événement</string>
     <string name="entourage_create_type_label">Catégorie</string>
     <string name="entourage_create_type_demand">Je cherche %1$s</string>
     <string name="entourage_create_type_contribution">Je me propose de %1$s</string>
@@ -1895,7 +1895,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="event_organisez_asso">Événement %s</string>
     <string name="event_organisez_entourage">Événement Entourage</string>
 
-    <string name="event_filter_title">Événements - Filtres de recherche</string>
+    <string name="event_filter_title">Filtres des événements</string>
     <string name="event_filter_profile">À l\'adresse renseignée dans mon profil</string>
     <string name="event_filter_google">À une nouvelle adresse</string>
     <string name="event_filter_gps">Autour de ma position actuelle</string>
@@ -2767,7 +2767,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="map_filter_entourage_contribution_text"><b>Voir les contributions concernant :</b></string>
     <string name="custom_dialog_action_content_one_contrib">Votre action \"&lt;b&gt;%1$s&lt;/b&gt;\" est-elle terminée ?</string>
     <string name="search_member_hint">Chercher un membre</string>
-    <string name="action_crete_cat_about">Vous cherchez à proposer une %s qui ne rentre pas dans l\'une de ces catégories ? Il semble qu\'elle n\'ait pas sa place sur le réseau,mais vous pouvez toujours </string>
+    <string name="action_crete_cat_about">Vous cherchez à proposer une %s qui ne rentre pas dans l\'une de ces catégories ? Il semble qu\'elle n\'ait pas sa place sur le réseau, mais vous pouvez toujours </string>
     <string name="action_create_cat_about_link"> en savoir plus par ici.</string>
     <string name="report_modal_title_translate">Traduire</string>
     <string name="report_modal_subtitle_translate">Nous traduisons automatiquement les messages rédigés par les citoyens</string>

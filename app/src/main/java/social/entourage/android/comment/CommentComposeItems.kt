@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -594,14 +595,17 @@ private fun GlideMessageImage(
     val density = LocalDensity.current
     val context = LocalContext.current
     val maxWidth = with(density) { (context.resources.displayMetrics.widthPixels / 2).toDp() }
+    // Carré réservé avant le chargement (comme sur iOS) : sans taille, l'ImageView mesure 0×0
+    // tant que Glide n'a rien livré, et pour toujours si le chargement échoue (bulle invisible).
     AndroidView(
         modifier = modifier
-            .widthIn(max = maxWidth)
-            .clip(RoundedCornerShape(12.dp)),
+            .width(maxWidth)
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(12.dp))
+            .background(colorResource(R.color.beige)),
         factory = { ctx ->
             ImageView(ctx).apply {
-                adjustViewBounds = true
-                scaleType = ImageView.ScaleType.FIT_CENTER
+                scaleType = ImageView.ScaleType.CENTER_CROP
                 isClickable = true
             }
         },

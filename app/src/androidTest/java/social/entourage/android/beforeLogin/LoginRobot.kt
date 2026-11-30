@@ -74,11 +74,17 @@ class LoginVerificationRobot {
         intended(hasComponent(MainActivity::class.java.name))
     }
 
+    /**
+     * Vérifie la popup d'erreur puis la ferme. [beforeDismiss] s'exécute pendant qu'elle est
+     * affichée : c'est là qu'il faut prendre la capture, sinon elle ne montre que le formulaire.
+     */
     fun isLoginFailureDisplayed(
         titleId: Int = R.string.login_error_title,
-        actionId: Int = R.string.login_retry_label
+        actionId: Int = R.string.login_retry_label,
+        beforeDismiss: () -> Unit = {}
     ) {
         onView(withText(titleId)).check(matches(isDisplayed()))
+        beforeDismiss()
         onView(withText(actionId)).perform(click())
     }
 

@@ -9,7 +9,12 @@ import androidx.core.net.toUri
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso
+import androidx.test.espresso.assertion.ViewAssertions
 import androidx.test.espresso.matcher.RootMatchers
+import androidx.test.espresso.matcher.ViewMatchers
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
@@ -25,6 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import social.entourage.android.BuildConfig
 import social.entourage.android.MainActivity
+import social.entourage.android.R
 import social.entourage.android.badges.BadgeKey
 import social.entourage.android.deeplinks.DeepLinksManager
 import social.entourage.android.e2e.E2EScreenshot
@@ -115,7 +121,8 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
         description = "Custom scheme - Webview with URL",
         uriString = "$scheme://webview?url=https://entourage.social",
         expectedView = DeepLinksManager.DeepLinksView.WEBVIEW,
-        targetViewIdName = "webview"
+        targetViewIdName = "webview",
+        settleMs = 3_000
     ))
 
     // ----------------------------------
@@ -150,7 +157,8 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
         description = "HTTPS web link - Deeplink Create Action",
         uriString = "https://$domain/deeplink/create-action",
         expectedView = DeepLinksManager.DeepLinksView.CREATE_ACTION,
-        targetViewIdName = "navigation_donations"
+        targetViewIdName = "navigation_donations",
+        settleMs = 2_000
     ))
 
     @Test
@@ -194,7 +202,15 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
         // conteneur de navigation partage son id avec un conteneur imbriqué (vue ambiguë). On vérifie donc
         // que CreateEventActivity est au premier plan.
         targetViewIdName = null
-    )) { assertResumedActivity(CreateEventActivity::class.java) }
+    )) {
+        assertResumedActivity(CreateEventActivity::class.java)
+        // Son premier rendu peut prendre une dizaine de secondes sur émulateur : sans cette attente,
+        // la capture montrait encore l'accueil.
+        Assert.assertTrue(
+            "L'écran de création d'événement ne s'est pas affiché",
+            uiDevice().wait(Until.hasObject(By.text(targetString(R.string.new_event))), 20_000)
+        )
+    }
 
     @Test
     fun httpsAppLinkContributions() = runDeeplinkTestCase(DeeplinkTestCase(
@@ -219,8 +235,29 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
         expectedView = DeepLinksManager.DeepLinksView.GUIDE_MAP,
         // La carte ouvre une seconde fenêtre (rendu Maps) qui prend le focus : Espresso n'y trouve pas
         // ui_container. On vérifie que GDSMainActivity est au premier plan.
-        targetViewIdName = null
-    )) { assertResumedActivity(GDSMainActivity::class.java) }
+        targetViewIdName = null,
+        settleMs = E2EScreenshot.MAP_SETTLE_MS
+    )) {
+        assertResumedActivity(GDSMainActivity::class.java)
+        assertNoServerErrorShown()
+    }
+
+    private fun uiDevice(): UiDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+
+    private fun targetString(resId: Int): String =
+        InstrumentationRegistry.getInstrumentation().targetContext.getString(resId)
+
+    /** Chaque lien de liste d'événements doit ouvrir SA liste : on vérifie le titre affiché. */
+    private fun assertWelcomeListTitle(titleRes: Int) {
+        Espresso.onView(ViewMatchers.withId(R.id.tv_welcome_list_title))
+            .check(ViewAssertions.matches(ViewMatchers.withText(titleRes)))
+    }
+
+    /** Aucune fenêtre « Erreur serveur » (erreur 500 de l'API) ne doit recouvrir l'écran ouvert. */
+    private fun assertNoServerErrorShown() {
+        val shown = uiDevice().wait(Until.hasObject(By.textContains(targetString(R.string.api_error_title_500))), 5_000)
+        Assert.assertFalse("Une erreur serveur s'affiche à l'ouverture du lien", shown)
+    }
 
     /** Attend (jusqu'à 20 s, émulateur lent) que [activityClass] soit l'activité au premier plan. */
     private fun assertResumedActivity(activityClass: Class<out android.app.Activity>) {
@@ -253,7 +290,8 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
         description = "HTTPS App link - Resources",
         uriString = "https://$domain/app/resources",
         expectedView = DeepLinksManager.DeepLinksView.GUIDE,
-        targetViewIdName = "content"
+        targetViewIdName = "content",
+        settleMs = 3_000
     ))
 
     @Test
@@ -261,7 +299,8 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
         description = "HTTPS App link - Resource Detail",
         uriString = "https://$domain/app/resources/$RESOURCE_ID",
         expectedView = DeepLinksManager.DeepLinksView.GUIDE,
-        targetViewIdName = "content"
+        targetViewIdName = "content",
+        settleMs = 3_000
     ))
 
     @Test
@@ -293,40 +332,45 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
         description = "HTTPS App link - Webinar",
         uriString = "https://$domain/app/outings/webinar",
         expectedView = DeepLinksManager.DeepLinksView.EVENTS,
-        targetViewIdName = "tv_welcome_list_title"
-    ))
+        targetViewIdName = "tv_welcome_list_title",
+        settleMs = 2_000
+    )) { assertWelcomeListTitle(R.string.welcome_webinar_list_title) }
 
     @Test
     fun httpsAppLinkWelcome() = runDeeplinkTestCase(DeeplinkTestCase(
         description = "HTTPS App link - Welcome",
         uriString = "https://$domain/app/outings/welcome",
         expectedView = DeepLinksManager.DeepLinksView.EVENTS,
-        targetViewIdName = "tv_welcome_list_title"
-    ))
+        targetViewIdName = "tv_welcome_list_title",
+        settleMs = 2_000
+    )) { assertWelcomeListTitle(R.string.welcome_welcome_list_title) }
 
     @Test
     fun httpsAppLinkFirstSteps() = runDeeplinkTestCase(DeeplinkTestCase(
         description = "HTTPS App link - First Steps",
         uriString = "https://$domain/app/outings/first_steps",
         expectedView = DeepLinksManager.DeepLinksView.EVENTS,
-        targetViewIdName = "tv_welcome_list_title"
-    ))
+        targetViewIdName = "tv_welcome_list_title",
+        settleMs = 2_000
+    )) { assertWelcomeListTitle(R.string.welcome_welcome_list_title) }
 
     @Test
     fun httpsAppLinkSensibilisation() = runDeeplinkTestCase(DeeplinkTestCase(
         description = "HTTPS App link - sensibilisation",
         uriString = "https://$domain/app/outings/sensibilisation",
         expectedView = DeepLinksManager.DeepLinksView.EVENTS,
-        targetViewIdName = "tv_welcome_list_title"
-    ))
+        targetViewIdName = "tv_welcome_list_title",
+        settleMs = 2_000
+    )) { assertWelcomeListTitle(R.string.welcome_webinar_list_title) }
 
     @Test
     fun httpsAppLinkPapotages() = runDeeplinkTestCase(DeeplinkTestCase(
         description = "HTTPS App link - papotages",
         uriString = "https://$domain/app/outings/papotages",
         expectedView = DeepLinksManager.DeepLinksView.EVENTS,
-        targetViewIdName = "tv_welcome_list_title"
-    ))
+        targetViewIdName = "tv_welcome_list_title",
+        settleMs = 2_000
+    )) { assertWelcomeListTitle(R.string.welcome_papotages_list_title) }
 
     @Test
     fun httpsAppLinkNewContribution() = runDeeplinkTestCase(DeeplinkTestCase(
@@ -382,7 +426,8 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
         uriString = "https://$domain/app/welcome-video",
         expectedView = DeepLinksManager.DeepLinksView.GUIDE,
         targetViewIdName = "webview_video",
-        inBottomSheet = true
+        inBottomSheet = true,
+        settleMs = 3_000
     ))
 
     @Test
@@ -464,7 +509,7 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
                 }
             }
             extraAssert?.invoke()
-            screenshot.shoot(testCase.description)
+            screenshot.shoot(testCase.description, testCase.settleMs)
         }
     }
 
@@ -482,7 +527,9 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
         val expectedView: DeepLinksManager.DeepLinksView,
         val targetViewIdName: String? = null,
         // Target view lives in a BottomSheetDialogFragment window, not the activity's
-        val inBottomSheet: Boolean = false
+        val inBottomSheet: Boolean = false,
+        // Attente avant la capture pour ce qui charge en asynchrone (webview, vidéo, carte, liste)
+        val settleMs: Long = 0
     )
 
     companion object {

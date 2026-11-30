@@ -1091,7 +1091,7 @@ class FeedFragment : Fragment(), CallbackReportFragment, ReactionInterface, Surv
             resources,
             if (isMember) R.drawable.bg_button_orange_stroke
             else R.drawable.bg_button_orange_fill,
-            null
+            requireContext().theme // fond ?attr/a11yButtonFill : sans thème, le bouton est transparent
         )
         val rightDrawable = ResourcesCompat.getDrawable(
             resources,

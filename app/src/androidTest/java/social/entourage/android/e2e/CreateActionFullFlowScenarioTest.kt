@@ -208,7 +208,7 @@ class CreateActionFullFlowScenarioTest : EntourageTestAfterLogin() {
         // Dernier bouton : "Publier" (l'apercu precede l'envoi).
         tap("create_action_next")
         onIdle()
-        screenshot.shoot("creation_soumise")
+        screenshot.shoot("creation_soumise", settleMs = E2EScreenshot.MAP_SETTLE_MS)
 
         // Plus d'ecran de succes : apres "Publier", l'app ouvre directement le detail de l'action creee
         // (titre + boutons Supprimer / Modifier).
@@ -223,7 +223,7 @@ class CreateActionFullFlowScenarioTest : EntourageTestAfterLogin() {
             }
         }
         onView(allOf(withId(R.id.ui_bt_modify), isDisplayed())).check(matches(isDisplayed()))
-        screenshot.shoot("detail_action_creee")
+        screenshot.shoot("detail_action_creee", settleMs = E2EScreenshot.MAP_SETTLE_MS)
         scenario.close()
     }
 

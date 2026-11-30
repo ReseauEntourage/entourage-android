@@ -422,6 +422,15 @@ tasks.register<Exec>("clearE2EScreenshots") {
     isIgnoreExitValue = true
 }
 
+// Run complet (sans filtre de classe) : on part d'un dossier de captures vide sur le device, sinon les
+// captures d'un scénario sauté restent celles d'un run précédent. Un run filtré sur une classe ne vide rien
+// (E2EScreenshot vide de toute façon le dossier de chaque scénario à sa première capture).
+if (!project.hasProperty("android.testInstrumentationRunnerArguments.class")) {
+    tasks.configureEach {
+        if (name.startsWith("connected") && name.endsWith("AndroidTest")) dependsOn("clearE2EScreenshots")
+    }
+}
+
 tasks.register<Exec>("pullE2EScreenshots") {
     group = "verification"
     description = "Transférer les screenshots des scénarios E2E vers test_screenshot/ à la racine du projet"

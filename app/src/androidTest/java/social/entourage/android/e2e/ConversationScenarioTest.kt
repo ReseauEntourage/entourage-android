@@ -235,9 +235,15 @@ class ConversationScenarioTest : EntourageTestAfterLogin() {
         SystemClock.sleep(2_000)
         shoot("envoi_message_envoye")
 
+        // La conversation du compte de test grossit à chaque run : on parcourt toutes les pages
+        // (au-delà de 50 messages, le message envoyé n'est plus sur la première).
         val request = EntourageApplication.get().apiModule.discussionsRequest
-        val sent = request.getMessagesFor(conversationId, 1, 50).execute().body()?.posts
-            ?.any { it.content == message } == true
+        var sent = false
+        for (page in 1..20) {
+            val posts = request.getMessagesFor(conversationId, page, 50).execute().body()?.posts.orEmpty()
+            if (posts.any { it.content == message }) { sent = true; break }
+            if (posts.size < 50) break
+        }
         org.junit.Assert.assertTrue("Le message n'existe pas cote serveur", sent)
     }
 
@@ -257,6 +263,8 @@ class ConversationScenarioTest : EntourageTestAfterLogin() {
         device.findObject(By.res("conversation_item")).click()
         onIdle()
         conversationId = openedConversationId()
+        // Attendre l'écran de conversation (champ de saisie) : sinon la capture montre encore la liste.
+        device.wait(Until.hasObject(By.res(InstrumentationRegistry.getInstrumentation().targetContext.packageName, "comment_message")), 10_000)
         shoot("conversation_ouverte")
 
         val message = "Unit test message ${System.currentTimeMillis()}"
@@ -265,6 +273,8 @@ class ConversationScenarioTest : EntourageTestAfterLogin() {
 
         onView(withId(R.id.comment)).perform(click())
         onIdle()
+        // Attendre que la bulle du message envoyé apparaisse avant la capture.
+        device.wait(Until.hasObject(By.textContains(message)), 10_000)
         shoot("message_envoye")
 
         // Appui long sur notre message -> panneau d'actions -> Copier le texte

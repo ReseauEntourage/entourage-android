@@ -63,7 +63,7 @@ class MyEntouragesTest : EntourageTestAfterLogin() {
                 //TODO clean the screen so it is appearing only once before adding it back
                 //isCategoryDisplayed(R.string.action_name_Demand, R.string.action_social_name)
             }
-            screenshot.shoot("action_detail")
+            screenshot.shoot("action_detail", settleMs = E2EScreenshot.MAP_SETTLE_MS)
 
             myEntouragesRobot(composeTestRule) {
                 clickModify()

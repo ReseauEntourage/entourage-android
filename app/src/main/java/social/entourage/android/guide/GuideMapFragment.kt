@@ -84,13 +84,14 @@ class GuideMapFragment :
             }
         }
 
-    private fun centerMap(latLng: LatLng) {
+    private fun centerMap(latLng: LatLng, animate: Boolean = true) {
         val cameraPosition = CameraPosition(latLng, presenter.previousCameraZoom, 0F, 0F)
-        centerMap(cameraPosition)
+        centerMap(cameraPosition, animate)
     }
 
-    private fun centerMap(cameraPosition: CameraPosition) {
-        map?.animateCamera(CameraUpdateFactory.newCameraPosition(cameraPosition), 300, null)
+    private fun centerMap(cameraPosition: CameraPosition, animate: Boolean = true) {
+        val update = CameraUpdateFactory.newCameraPosition(cameraPosition)
+        if (animate) map?.animateCamera(update, 300, null) else map?.moveCamera(update)
         saveCameraPosition()
     }
 
@@ -100,11 +101,13 @@ class GuideMapFragment :
         }
     }
 
+    // Centrage immédiat (sans animation) : la première requête des POI part juste après, elle doit
+    // viser la bonne position et pas la caméra par défaut en 0,0 (que le serveur refuse en 500).
     private fun initializeMapZoom() {
         EntourageApplication.get().authenticationController.me?.address?.let {
-            centerMap(LatLng(it.latitude, it.longitude))
+            centerMap(LatLng(it.latitude, it.longitude), animate = false)
         } ?: run {
-            centerMap(presenter.lastCameraPosition)
+            centerMap(presenter.lastCameraPosition, animate = false)
         }
     }
 

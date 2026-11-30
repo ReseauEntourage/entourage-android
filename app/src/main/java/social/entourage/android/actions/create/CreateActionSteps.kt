@@ -100,7 +100,9 @@ internal fun CreateActionStepCategory(
 
         // Lien vers la page pédagogique : « Votre contribution ne rentre pas dans ces catégories ? ».
         val about = buildAnnotatedString {
-            append(stringResource(R.string.action_crete_cat_about, name))
+            // Android supprime l'espace final d'une ressource texte : on le remet avant le lien.
+            append(stringResource(R.string.action_crete_cat_about, name).trimEnd())
+            append(" ")
             withLink(LinkAnnotation.Clickable(tag = "about", linkInteractionListener = { onOpenAbout() })) {
                 withStyle(SpanStyle(color = CfOrange, textDecoration = TextDecoration.Underline)) {
                     append(stringResource(R.string.action_create_cat_about_link).trim())

@@ -206,7 +206,8 @@ class NotificationRedirectScenarioTest : EntourageTestAfterLogin() {
         )
 
         waitForResumed(EventCommentActivity::class.java)
-        screenshot.shoot("push_post_evenement")
+        // L'écran vient d'être repris mais pas encore dessiné : on laisse le fil se charger.
+        screenshot.shoot("push_post_evenement", settleMs = 2_000)
 
         pressBack()
         val main = waitForResumed(MainActivity::class.java)

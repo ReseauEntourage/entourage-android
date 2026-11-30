@@ -39,7 +39,11 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     android:paddingHorizontal='@dimen/padding_horizontal'
-                    android:paddingTop='@dimen/padding_top'>
+                    android:paddingTop='@dimen/padding_top'
+                    android:paddingBottom="100dp"
+                    android:clipToPadding="false">
+                    <!-- paddingBottom : le bouton « Appliquer les modifications » flotte en bas de l'écran,
+                         sans cette marge il cache le dernier champ (Adresse). -->
 
                     <ImageView
         android:contentDescription="@string/a11y_profile_photo"

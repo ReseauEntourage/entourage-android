@@ -613,7 +613,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                     }
                 }
             }
-            nameOrganizers.removePrefix(", ")
+            nameOrganizers = nameOrganizers.removePrefix(", ")
             if(numberOrganizer > 2 ){
                 nameOrganizers += " + " + (numberOrganizer - 2).toString()
             }

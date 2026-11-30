@@ -36,6 +36,8 @@ import androidx.test.runner.lifecycle.Stage
 import org.hamcrest.Matchers.allOf
 import org.junit.After
 import org.junit.Assume.assumeTrue
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -272,24 +274,31 @@ class GroupCommentScenarioTest : EntourageTestAfterLogin() {
             actionOnItemAtPosition<ViewHolder>(adapterPosition, longClickOnReceivedMessageBubble())
         )
         onIdle()
+        // Le panneau de réactions est en Compose, au-dessus de la liste : on attend le premier type
+        // de réaction par son libellé d'accessibilité (cf. ReactionPickerRow) plutôt que de taper une
+        // position fixe, qui tombait à côté de la barre sans rien poser.
+        val reactionType = social.entourage.android.MainActivity.reactionsList?.firstOrNull { !it.key.isNullOrEmpty() }
+        assumeTrue("E2E: aucun type de réaction chargé", reactionType != null)
+        val reactionKey = reactionType!!.key!!
+        // Dans un run complet, le premier appui long tombe parfois pendant un rechargement de la liste
+        // et n'ouvre rien : on le refait une fois.
+        var reactionButton = device.wait(Until.findObject(By.desc(reactionKey)), 5_000)
+        if (reactionButton == null) {
+            onView(allOf(withId(R.id.comments), isDisplayed())).perform(
+                actionOnItemAtPosition<ViewHolder>(adapterPosition, longClickOnReceivedMessageBubble())
+            )
+            onIdle()
+            reactionButton = device.wait(Until.findObject(By.desc(reactionKey)), 5_000)
+        }
+        assertNotNull("La barre de réactions ne s'est pas ouverte", reactionButton)
         shoot("barre_reactions_ouverte")
 
-        // Les icônes de réaction n'ont pas de texte/id distinct (cf. ReactionPickerRow) :
-        // on tape le premier type de réaction disponible en ciblant le début de la barre,
-        // affichée juste sous la bulle du message reçu (avatar à gauche).
-        onView(allOf(withId(R.id.comments), isDisplayed())).perform(
-            actionOnItemAtPosition<ViewHolder>(
-                adapterPosition,
-                GeneralClickAction(
-                    Tap.SINGLE,
-                    GeneralLocation.translate(GeneralLocation.BOTTOM_LEFT, 0.15f, -0.05f),
-                    Press.FINGER,
-                    InputDevice.SOURCE_UNKNOWN,
-                    MotionEvent.BUTTON_PRIMARY
-                )
-            )
+        val commentId = comments[othersCommentIndex].id
+        reactionButton.click()
+        assertTrue(
+            "La réaction n'a pas été enregistrée côté serveur",
+            waitForMyReaction(commentId) { it == reactionType.id }
         )
-        onIdle()
         shoot("reaction_posee")
 
         // Retaper la même réaction la retire (toggle, cf. onMessageReactionClicked) :
@@ -298,19 +307,33 @@ class GroupCommentScenarioTest : EntourageTestAfterLogin() {
             actionOnItemAtPosition<ViewHolder>(adapterPosition, longClickOnReceivedMessageBubble())
         )
         onIdle()
-        onView(allOf(withId(R.id.comments), isDisplayed())).perform(
-            actionOnItemAtPosition<ViewHolder>(
-                adapterPosition,
-                GeneralClickAction(
-                    Tap.SINGLE,
-                    GeneralLocation.translate(GeneralLocation.BOTTOM_LEFT, 0.15f, -0.05f),
-                    Press.FINGER,
-                    InputDevice.SOURCE_UNKNOWN,
-                    MotionEvent.BUTTON_PRIMARY
-                )
+        var removeButton = device.wait(Until.findObject(By.desc(reactionKey)), 5_000)
+        if (removeButton == null) {
+            onView(allOf(withId(R.id.comments), isDisplayed())).perform(
+                actionOnItemAtPosition<ViewHolder>(adapterPosition, longClickOnReceivedMessageBubble())
             )
+            onIdle()
+            removeButton = device.wait(Until.findObject(By.desc(reactionKey)), 5_000)
+        }
+        assertNotNull("La barre de réactions ne s'est pas rouverte", removeButton)
+        removeButton.click()
+        assertTrue(
+            "La réaction n'a pas été retirée côté serveur",
+            waitForMyReaction(commentId) { it == null || it == 0 }
         )
-        onIdle()
         shoot("reaction_retiree")
+    }
+
+    /** Relit le commentaire côté serveur (jusqu'à 10 s) jusqu'à ce que ma réaction vérifie [check]. */
+    private fun waitForMyReaction(commentId: Int?, check: (Int?) -> Boolean): Boolean {
+        val deadline = android.os.SystemClock.elapsedRealtime() + 10_000
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            val mine = EntourageApplication.get().apiModule.groupRequest
+                .getPostComments(groupId, postId).execute().body()?.posts
+                ?.firstOrNull { it.id == commentId }?.reactionId
+            if (check(mine)) return true
+            android.os.SystemClock.sleep(500)
+        }
+        return false
     }
 }

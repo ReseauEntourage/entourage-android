@@ -101,7 +101,8 @@ class CreateGroupPostScenarioTest : EntourageTestAfterLogin() {
         onView(withId(R.id.validate)).perform(click())
         onIdle()
         Thread.sleep(2_000) // laisse le temps à la réponse serveur avant de vérifier
-        screenshot.shoot("publie")
+        // Pas de capture ici : l'écran se ferme après « Partager » et, lancé seul par le test, il ne
+        // laisse que l'écran d'accueil d'Android. La publication est vérifiée côté serveur ci-dessous.
 
         assertTrue("Le post n'existe pas côté serveur", findPostId() != null)
         scenario.close()

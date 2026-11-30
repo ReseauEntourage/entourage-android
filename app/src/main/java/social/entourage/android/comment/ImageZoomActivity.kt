@@ -23,6 +23,8 @@ class ImageZoomActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityImageZoomBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Fond noir : icônes de la barre d'état en blanc (le thème de l'app les met en sombre).
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
         val imageUrl = intent.getStringExtra("image_url")
 

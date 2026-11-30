@@ -186,6 +186,13 @@ fun startEditingMessage(messageId: Int, messageHtml: String?) {
     binding.commentMessage.requestFocus()
     WindowCompat.getInsetsController(window, binding.commentMessage)
         .show(WindowInsetsCompat.Type.ime())
+    // Le bandeau « Modification du message en cours » et le clavier réduisent la liste : sans
+    // défilement, la bulle modifiée se retrouve cachée dessous. On la ramène en vue une fois
+    // le clavier ouvert.
+    val idx = commentsList.indexOfFirst { it.id == messageId }
+    if (idx >= 0) {
+        binding.comments.postDelayed({ binding.comments.smoothScrollToPosition(idx + parentPostOffset()) }, 350)
+    }
 }
 
 fun cancelEditingMessage() {
@@ -681,7 +688,11 @@ private fun setupConversationChips() {
     protected open fun mergeIncomingMessage(post: Post, forceScrollIfMine: Boolean = true) {
         val existingIdx = if (post.id != null) commentsList.indexOfFirst { it.id == post.id } else -1
         if (existingIdx >= 0) {
-            commentsList[existingIdx] = post
+            // Fusion plutôt que remplacement : l'écho websocket de notre propre message et la réponse
+            // d'une édition sont des projections légères (sans image_url ni created_at). Les recopier
+            // telles quelles effaçait la photo (bulle vide, seuls l'heure et l'avatar restaient) ou
+            // l'heure du message modifié.
+            commentsList[existingIdx] = mergeUpdatedMessageFields(commentsList[existingIdx], post)
             binding.comments.adapter?.notifyItemChanged(existingIdx + parentPostOffset())
             return
         }

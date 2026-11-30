@@ -1535,7 +1535,7 @@
     <string name="custom_dialog_action_content_one_contrib">Is your action \"<![CDATA[<b>%1$s</b>]]>\" completed?</string>
     <string name="search_member_hint">Search a member</string>
 
-    <string name="action_crete_cat_about">Are you looking to offer a %s that does not fit into one of these categories? It seems that \ has no place on the network,but you can always</string>
+    <string name="action_crete_cat_about">Are you looking to offer a %s that does not fit into one of these categories? It seems that \ has no place on the network, but you can always</string>
     <string name="action_create_cat_about_link"> learn more here.</string>
     <string name="report_modal_title_translate">Translate</string>
     <string name="report_modal_subtitle_translate">We automatically translate messages written by citizens</string>

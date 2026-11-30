@@ -55,7 +55,7 @@ class GDSMainActivityTest : EntourageTestAfterLogin() {
             // Espresso synchronise automatiquement et doit être appelé depuis le thread de test
             Espresso.onView(ViewMatchers.withText(R.string.gds_title))
                 .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
-            screenshot.shoot("carte_guide_solidaire")
+            screenshot.shoot("carte_guide_solidaire", settleMs = E2EScreenshot.MAP_SETTLE_MS)
         }
     }
 }

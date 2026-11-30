@@ -39,12 +39,14 @@ class WelcomeEventsListActivity : AppCompatActivity() {
             finish()
         }
 
-        if (type == "welcome") {
+        // first_steps (lien /app/outings/first_steps) = rendez-vous de bienvenue, même liste que welcome (API outings/firsts_steps) ;
+        // sensibilisation (lien /app/outings/sensibilisation) = ateliers de sensibilisation, même liste que webinar.
+        if (type == "welcome" || type == "first_steps") {
             binding.tvWelcomeListTitle.text = getString(R.string.welcome_welcome_list_title)
             binding.tvWelcomeListSubtitle.text = getString(R.string.welcome_welcome_list_subtitle)
             eventsPresenter.getEventsFirstSteps.observe(this, ::handleEventsResponse)
             eventsPresenter.getEventsFirstSteps()
-        }else if(type == "webinar") {
+        } else if (type == "webinar" || type == "sensibilisation") {
             binding.tvWelcomeListTitle.text = getString(R.string.welcome_webinar_list_title)
             binding.tvWelcomeListSubtitle.text = getString(R.string.welcome_webinar_list_subtitle)
             eventsPresenter.getEventsWebinar.observe(this, ::handleEventsResponse)

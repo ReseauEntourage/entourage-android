@@ -114,7 +114,7 @@ class AssociationProfileFragment : Fragment() {
             val background = ResourcesCompat.getDrawable(
                 resources,
                 if (it.isFollowing) R.drawable.bg_button_orange_stroke else R.drawable.bg_button_orange_fill,
-                null
+                requireContext().theme
             )
             val rightDrawable = ResourcesCompat.getDrawable(
                 resources,

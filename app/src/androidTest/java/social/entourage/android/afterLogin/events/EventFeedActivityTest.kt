@@ -60,6 +60,13 @@ class EventFeedActivityTest : EntourageTestAfterLogin() {
 
             Espresso.onView(ViewMatchers.withId(R.id.event_name))
                 .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
+            // « Organisé par , Odile O. » : la virgule de tête ne doit plus apparaître.
+            Espresso.onView(
+                org.hamcrest.Matchers.allOf(
+                    ViewMatchers.withId(R.id.content),
+                    ViewMatchers.isDescendantOfA(ViewMatchers.withId(R.id.organizer))
+                )
+            ).check(ViewAssertions.matches(org.hamcrest.Matchers.not(ViewMatchers.withText(org.hamcrest.Matchers.containsString("par ,")))))
             screenshot.shoot("details d'un event")
         }
     }
