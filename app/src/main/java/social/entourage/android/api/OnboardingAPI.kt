@@ -1,5 +1,6 @@
 package social.entourage.android.api
 
+import social.entourage.android.tools.utils.toAsciiDigits
 import android.annotation.SuppressLint
 import androidx.collection.ArrayMap
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -144,6 +145,9 @@ class OnboardingAPI {
         smsCode: String,
         listener: (isOK: Boolean, loginResponse: LoginResponse?, error: String?) -> Unit
     ) {
+        // Code tapé au clavier arabe (١٢٣…) : converti en 0-9, sinon le serveur le refuse.
+        val smsCode = smsCode.toAsciiDigits()
+        val phoneNumber = phoneNumber.toAsciiDigits()
         loginService.login(LoginWrapper(phoneNumber, smsCode))
             .enqueue(object : Callback<LoginResponse> {
                 override fun onResponse(call: Call<LoginResponse>, response: Response<LoginResponse>) {
@@ -167,6 +171,8 @@ class OnboardingAPI {
     }
 
     fun syncLogin(phoneNumber: String, smsCode: String, listener: (isOK: Boolean, loginResponse: LoginResponse?, error: String?) -> Unit) {
+        val smsCode = smsCode.toAsciiDigits()
+        val phoneNumber = phoneNumber.toAsciiDigits()
         val response = loginService.login(LoginWrapper(phoneNumber, smsCode))
             .execute()
         if (response.isSuccessful) {
