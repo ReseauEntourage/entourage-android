@@ -78,7 +78,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:fontFamily="@font/nunitosans_regular"
-        android:text="Dans cette vidéo, vous allez découvrir comment nous créons du lien social et luttons contre l'isolement. Rejoignez une communauté bienveillante où chaque action compte.\n\nPrenez 2 minutes pour découvrir l'esprit Entourage."
+        android:text="Dans cette vidéo, vous allez découvrir comment nous créons du lien social et luttons contre l'isolement. Rejoignez une communauté bienveillante où chaque action compte.\n\nPrenez 1 minute pour découvrir l'esprit Entourage."
         android:textColor="@color/black"
         android:textSize="15sp"
         app:layout_constraintEnd_toEndOf="parent"

@@ -2840,7 +2840,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="popup_event_confirm_content">Pour faciliter l\'organisation de l\'événement, pouvez-vous nous dire si vous serez présent demain ?</string>
 
     <string name="onboarding_presentation_title">%s, faisons connaissance !</string>
-    <string name="onboarding_presentation_content">Avant de plonger dans notre application, prenons quelques instants pour mieux te connaître. Tes centres d\'intérêts vont nous aider à te suggérer des activités et des contenus qui t\'intéresseront.</string>
+    <string name="onboarding_presentation_content">Avant de plonger dans notre application, prenons quelques instants pour mieux vous connaître. Vos centres d\'intérêt vont nous aider à vous suggérer des activités et des contenus qui vous intéresseront.</string>
     <string name="onboarding_presentation_btn_negative">Configurer plus tard</string>
     <string name="onboarding_presentation_btn_positive">Commencer</string>
     <string name="onboarding_interest_title">Mes centres d’intérêt</string>
@@ -2871,7 +2871,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="onboarding_congrats_leave">Parcourir les événements</string>
     <string name="onboarding_congrats_skip">Plus tard</string>
     <string name="onboarding_congrats_temporary_title">Votre expérience sur-mesure est (quasi) prête !</string>
-    <string name="onboarding_congrats_temporary_content">Merci d\'avoir partagé vos envies d\'agir et vos centres d\'intérêts. Nous sommes impatients de vous proposer bientôt des événements sur-mesure qui vous correspondent. \nRestez connecté(e) !</string>
+    <string name="onboarding_congrats_temporary_content">Merci d\'avoir partagé vos envies d\'agir et vos centres d\'intérêt. Nous sommes impatients de vous proposer bientôt des événements sur-mesure qui vous correspondent. \nRestez connecté(e) !</string>
 
     <string name="onboarding_experience_resource_title">Vous êtes maintenant prêt(e) à vous engager !</string>
     <string name="onboarding_experience_resource_content">On vous propose un défi rapide pour balayer les idées reçues sur les personnes en situation de précarité.</string>
