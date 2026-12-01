@@ -313,9 +313,11 @@ internal fun BubbleContent(
                     )
                 }
             } else {
+                // Le padding de la bulle est porté par le TextView lui-même (cf. HtmlMessageText) :
+                // posé en Modifier Compose autour de l'AndroidView, il laissait une marge morte où
+                // le long-clic ne déclenchait rien (surtout sur les messages courts).
                 HtmlMessageText(
                     html = contentHtml,
-                    modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp),
                     onLinkClick = onLinkClick,
                     onLongClick = longClick,
                     highlightPhoneNumbers = highlightPhoneNumbers,
@@ -532,6 +534,11 @@ private fun HtmlMessageText(
         modifier = modifier,
         factory = { context ->
             TextView(context).apply {
+                val density = context.resources.displayMetrics.density
+                setPadding(
+                    (15 * density).roundToInt(), (10 * density).roundToInt(),
+                    (15 * density).roundToInt(), (10 * density).roundToInt()
+                )
                 movementMethod = LinkMovementMethod.getInstance()
                 linksClickable = true
                 setTextColor(android.graphics.Color.BLACK)

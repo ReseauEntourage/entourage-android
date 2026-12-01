@@ -27,6 +27,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import social.entourage.android.EntourageApplication
 import social.entourage.android.MainActivity
+import social.entourage.android.api.MetaDataRepository
+import androidx.compose.runtime.livedata.observeAsState
 import social.entourage.android.R
 import social.entourage.android.api.model.EntourageUser
 import social.entourage.android.api.model.Post
@@ -464,6 +466,12 @@ private fun setupConversationChips() {
         val canEdit = allowsMessageEdit && isMe && comment.status !in listOf("deleted", "offensive", "offensible")
         val canReact = allowsMessageReactions && !isMe && comment.id != null
 
+        // La liste des types de réaction est une variable statique remplie une seule fois au
+        // démarrage de MainActivity : elle est vide si cet appel a échoué ou si l'écran a été
+        // restauré sans repasser par MainActivity (processus tué). On la recharge ici ; le
+        // panneau se recompose dès qu'elle arrive (cf. observeAsState ci-dessous).
+        if (canReact && MainActivity.reactionsList.isNullOrEmpty()) MetaDataRepository.getMetaData()
+
         val screenshot = try {
             window.decorView.drawToBitmap().softBlur()
         } catch (e: Exception) {
@@ -481,12 +489,16 @@ private fun setupConversationChips() {
         messageActionsOverlayView = overlay
 
         overlay.setContent {
+            // Lu uniquement pour recomposer quand le rechargement des métadonnées aboutit
+            MetaDataRepository.metaData.observeAsState().value
+            val reactionTypes = MainActivity.reactionsList.orEmpty()
             MessageActionsOverlay(
                 target = target,
                 backgroundBitmap = screenshot,
                 canEdit = canEdit,
-                allowsReactions = canReact,
-                reactionTypes = MainActivity.reactionsList ?: emptyList(),
+                // Pas de barre vide : elle n'apparaît qu'une fois les types de réaction chargés
+                allowsReactions = canReact && reactionTypes.isNotEmpty(),
+                reactionTypes = reactionTypes,
                 myReactionId = comment.reactionId ?: 0,
                 onDismiss = { dismissMessageActionsOverlay() },
                 onCopy = { performMessageCopy(comment); dismissMessageActionsOverlay() },

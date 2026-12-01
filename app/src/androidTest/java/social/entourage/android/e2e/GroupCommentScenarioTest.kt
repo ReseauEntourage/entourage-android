@@ -195,6 +195,21 @@ class GroupCommentScenarioTest : EntourageTestAfterLogin() {
         onIdle()
     }
 
+    /** Appui long dans la marge intérieure de la bulle (6 dp du bord gauche, là où se trouve le
+     * padding) : régression « le long-clic ne répond pas sur le bord de la bulle » — le padding
+     * est porté par le TextView, cf. HtmlMessageText. */
+    private fun openOwnMessageActionsFromBubbleEdge(text: String) {
+        val bubble = checkNotNull(device.wait(Until.findObject(By.text(text)), 10_000)) {
+            "Bulle du commentaire \"$text\" introuvable"
+        }
+        val bounds = bubble.visibleBounds
+        val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+        val x = bounds.left + (6 * density).toInt()
+        // swipe sur place : le nombre de pas (≈5 ms chacun) dépasse le délai d'appui long
+        device.swipe(x, bounds.centerY(), x, bounds.centerY(), 200)
+        onIdle()
+    }
+
     /** Le panneau d'actions est en Compose : Espresso ne le voit pas, UiAutomator le lit par son texte. */
     private fun chooseMessageAction(labelRes: Int) {
         val label = InstrumentationRegistry.getInstrumentation().targetContext.getString(labelRes)
@@ -205,7 +220,7 @@ class GroupCommentScenarioTest : EntourageTestAfterLogin() {
     }
 
     /** Appui long sur la bulle d'un message reçu (avatar à gauche, bulle au centre) pour
-     * déployer la barre de réactions inline — cf. MessageBubbleItem.handleLongPress. */
+     * ouvrir le panneau d'actions (barre de réactions) — cf. MessageBubbleItem.handleLongPress. */
     private fun longClickOnReceivedMessageBubble(): ViewAction = GeneralClickAction(
         Tap.LONG,
         GeneralLocation.CENTER,
@@ -244,7 +259,7 @@ class GroupCommentScenarioTest : EntourageTestAfterLogin() {
         onIdle()
         shoot("commentaire_modifie")
 
-        openOwnMessageActions(messageModifie)
+        openOwnMessageActionsFromBubbleEdge(messageModifie)
         shoot("menu_actions_supprimer")
         chooseMessageAction(R.string.message_action_delete)
         shoot("commentaire_supprime")
