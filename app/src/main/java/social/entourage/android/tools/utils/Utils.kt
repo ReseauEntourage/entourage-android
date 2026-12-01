@@ -302,7 +302,9 @@ object Utils {
     }
 
     fun checkPhoneNumberFormat(countryCode: String?, phoneNumber: String): String? {
-        var correctPhoneNumber = phoneNumber
+        // Chiffres saisis au clavier arabe (٠٦…) : convertis en 0-9, sinon le 0 initial n'est pas reconnu
+        // et le serveur refuse le numéro (INVALID_PHONE_FORMAT). Sert à l'inscription et à la connexion.
+        var correctPhoneNumber = phoneNumber.toAsciiDigits()
         if (correctPhoneNumber.startsWith("0")) {
             correctPhoneNumber = correctPhoneNumber.substring(1)
             correctPhoneNumber = if (countryCode != null) {
