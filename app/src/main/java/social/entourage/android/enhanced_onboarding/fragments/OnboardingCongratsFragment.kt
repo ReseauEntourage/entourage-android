@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.updateLayoutParams
@@ -96,6 +97,10 @@ class OnboardingCongratsFragment: Fragment() {
     }
 
     private fun fetchEventsPage(page: Int, interests: String, onResult: (List<Events>?) -> Unit) {
+        eventsPageFetcherOverride?.let { override ->
+            override(page, interests, onResult)
+            return
+        }
         EntourageApplication.get().apiModule.eventsRequest.getAllEventsWithFilter(
             page,
             EVENTS_PER_PAGE,
@@ -208,6 +213,12 @@ class OnboardingCongratsFragment: Fragment() {
 
         Timber.tag("EN9530_DEBUG")
             .d("configureOnboardingView: resolved category=$category titleRes=${resources.getResourceEntryName(titleRes)}")
+    }
+
+    companion object {
+        /** Remplace l'appel réseau des événements dans les tests instrumentés ; toujours `null` en production. */
+        @VisibleForTesting
+        var eventsPageFetcherOverride: ((page: Int, interests: String, onResult: (List<Events>?) -> Unit) -> Unit)? = null
     }
 
 }
