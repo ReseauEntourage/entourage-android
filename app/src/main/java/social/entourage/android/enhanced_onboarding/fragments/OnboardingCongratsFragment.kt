@@ -12,7 +12,9 @@ import social.entourage.android.api.model.EventActionLocationFilters
 import social.entourage.android.api.model.Events
 import social.entourage.android.databinding.FragmentOnboardingCongratsFragmentBinding
 import social.entourage.android.enhanced_onboarding.EnhancedOnboarding
+import social.entourage.android.enhanced_onboarding.OnboardingEndScreen
 import social.entourage.android.enhanced_onboarding.OnboardingViewModel
+import social.entourage.android.enhanced_onboarding.resolveOnboardingEndScreen
 import social.entourage.android.events.EventsPresenter
 import social.entourage.android.events.list.EVENTS_PER_PAGE
 import social.entourage.android.main_filter.MainFilterActivity
@@ -98,71 +100,54 @@ class OnboardingCongratsFragment: Fragment() {
                     "categoriesList=$categoriesList"
         )
 
-        // Priorité 0 : profil "solliciter" (préférence contribution ou personne isolée) -> toujours une demande d'aide,
-        // quels que soient les souhaits sélectionnés (ce profil ne peut que solliciter, jamais contribuer)
-        if (EnhancedOnboarding.preference == "contribution" || isIsolatedPersonMode()) {
-            titleRes = R.string.onboarding_start_action_ask_title
-            contentRes = R.string.onboarding_start_action_ask_content
-            buttonTextRes = R.string.onboarding_start_action_ask_button
-            binding.tvTitle.setText(titleRes)
-            binding.tvDescription.setText(contentRes)
-            binding.buttonStart.setText(buttonTextRes)
-            binding.buttonSkip.setText(R.string.onboarding_start_action_ask_skip)
-            category = "ask_help"
-        }
-        // Condition par défaut : si la liste est vide (profil riverain sans souhait sélectionné)
-        else if (categoriesList.isEmpty()) {
-            binding.tvTitle.setText(titleRes)
-            binding.tvDescription.setText(contentRes)
-            binding.buttonStart.setText(buttonTextRes)
-            category = "event"
-        }
-        // Priorité 1 : Présence de "both_actions" dans la liste
-        else if (categoriesList.contains("both_actions")) {
-            titleRes = R.string.onboarding_start_action_title
-            contentRes = R.string.onboarding_start_action_content
-            buttonTextRes = R.string.onboarding_start_action_button
-            binding.tvTitle.setText(titleRes)
-            binding.tvDescription.setText(contentRes)
-            binding.buttonStart.setText(buttonTextRes)
-            category = "both_actions"
-        }
-        // Priorité 2 : Présence de "outings" avec distinction entre "event" et "no_event" via `haveEvent`
-        else if (categoriesList.contains("outings")) {
-            if (haveEvent) {
+        // Profil "solliciter" (préférence contribution ou personne isolée) : toujours une demande d'aide, quels que
+        // soient les souhaits sélectionnés (ce profil ne peut que solliciter, jamais contribuer)
+        val screen = resolveOnboardingEndScreen(
+            involvements = categoriesList,
+            isAskingProfile = EnhancedOnboarding.preference == "contribution" || isIsolatedPersonMode(),
+            haveEvent = haveEvent,
+        )
+        when (screen) {
+            OnboardingEndScreen.ASK_HELP -> {
+                titleRes = R.string.onboarding_start_action_ask_title
+                contentRes = R.string.onboarding_start_action_ask_content
+                buttonTextRes = R.string.onboarding_start_action_ask_button
+                binding.buttonSkip.setText(R.string.onboarding_start_action_ask_skip)
+            }
+            OnboardingEndScreen.DEFAULT -> Unit
+            OnboardingEndScreen.BOTH_ACTIONS -> {
+                titleRes = R.string.onboarding_start_action_title
+                contentRes = R.string.onboarding_start_action_content
+                buttonTextRes = R.string.onboarding_start_action_button
+            }
+            OnboardingEndScreen.OUTINGS_WITH_EVENTS -> {
                 titleRes = R.string.onboarding_experience_event_title
                 contentRes = R.string.onboarding_experience_event_content
                 buttonTextRes = R.string.onboarding_experience_event_button
-                category = "event"
-            } else {
+            }
+            OnboardingEndScreen.OUTINGS_WITHOUT_EVENTS -> {
                 titleRes = R.string.onboarding_no_event_title
                 contentRes = R.string.onboarding_no_event_content
                 buttonTextRes = R.string.onboarding_no_event_button
-                category = "no_event"
             }
-            binding.tvTitle.setText(titleRes)
-            binding.tvDescription.setText(contentRes)
-            binding.buttonStart.setText(buttonTextRes)
+            OnboardingEndScreen.RESOURCES -> {
+                titleRes = R.string.onboarding_experience_resource_title
+                contentRes = R.string.onboarding_experience_resource_content
+                buttonTextRes = R.string.onboarding_experience_resource_button
+            }
+            OnboardingEndScreen.NEIGHBORHOODS -> {
+                titleRes = R.string.onboarding_ready_action_title
+                contentRes = R.string.onboarding_ready_action_content
+                buttonTextRes = R.string.onboarding_ready_action_button
+            }
+            // Aucun involvement connu : ni texte ni catégorie ne sont modifiés (contenu par défaut du layout)
+            OnboardingEndScreen.UNKNOWN -> Unit
         }
-        // Priorité 3 : Présence de "resources" dans la liste
-        else if (categoriesList.contains("resources")) {
-            titleRes = R.string.onboarding_experience_resource_title
-            contentRes = R.string.onboarding_experience_resource_content
-            buttonTextRes = R.string.onboarding_experience_resource_button
+        category = screen.category
+        if (screen != OnboardingEndScreen.UNKNOWN) {
             binding.tvTitle.setText(titleRes)
             binding.tvDescription.setText(contentRes)
             binding.buttonStart.setText(buttonTextRes)
-            category = "resources"
-        }
-        // Priorité 4 : Présence de "neighborhoods" dans la liste
-        else if (categoriesList.contains("neighborhoods")) {
-            titleRes = R.string.onboarding_ready_action_title
-            contentRes = R.string.onboarding_ready_action_content
-            buttonTextRes = R.string.onboarding_ready_action_button
-            binding.tvTitle.setText(titleRes)
-            binding.tvDescription.setText(contentRes)
-            binding.buttonStart.setText(buttonTextRes)
-            category = "neighborhoods"
         }
 
         Timber.tag("EN9530_DEBUG")
