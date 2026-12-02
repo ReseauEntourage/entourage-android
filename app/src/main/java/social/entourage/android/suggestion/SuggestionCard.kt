@@ -406,7 +406,14 @@ private fun AvatarPhoto(url: String, onResult: (Boolean) -> Unit, modifier: Modi
                     .into(view)
             }
         },
-        onRelease = { view -> Glide.with(view.context).clear(view) },
+        onRelease = { view ->
+            // Compose libère la vue pendant la destruction de l'activité : Glide refuse alors toute requête
+            // (IllegalArgumentException). L'activité part, il n'y a plus rien à nettoyer.
+            try {
+                Glide.with(view.context).clear(view)
+            } catch (_: IllegalArgumentException) {
+            }
+        },
     )
 }
 

@@ -198,7 +198,12 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                     CalendarContract.Events.AVAILABILITY,
                     CalendarContract.Events.AVAILABILITY_BUSY
                 )
-            requireContext().startActivity(intent)
+            try {
+                requireContext().startActivity(intent)
+            } catch (_: android.content.ActivityNotFoundException) {
+                // Aucune application agenda installée sur l'appareil
+                Toast.makeText(requireContext(), R.string.error_generic, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -564,7 +569,12 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                     CalendarContract.Events.AVAILABILITY,
                     CalendarContract.Events.AVAILABILITY_BUSY
                 )
-            requireContext().startActivity(intent)
+            try {
+                requireContext().startActivity(intent)
+            } catch (_: android.content.ActivityNotFoundException) {
+                // Aucune application agenda installée sur l'appareil
+                Toast.makeText(requireContext(), R.string.error_generic, Toast.LENGTH_SHORT).show()
+            }
         }
 
         binding.iconShare.setOnClickListener {

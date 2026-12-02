@@ -118,7 +118,15 @@ class OnboardingAssociationChoiceActivity : AppCompatActivity() {
         }
 
         actv.setOnFocusChangeListener { v, hasFocus ->
-            if (hasFocus) (v as? AutoCompleteTextView)?.showDropDown()
+            if (hasFocus) {
+                // showDropDown() lève BadTokenException si la fenêtre n'est pas (ou plus) attachée :
+                // on attend l'attachement et on s'arrête si l'écran se ferme entre-temps.
+                v.post {
+                    if (!isFinishing && !isDestroyed && v.isAttachedToWindow && v.hasFocus()) {
+                        (v as? AutoCompleteTextView)?.showDropDown()
+                    }
+                }
+            }
         }
 
         binding.infoPanel.setOnClickListener {

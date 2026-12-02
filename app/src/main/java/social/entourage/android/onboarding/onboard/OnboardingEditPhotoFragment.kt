@@ -14,7 +14,11 @@ import androidx.core.content.FileProvider
 import androidx.core.graphics.BlendModeColorFilterCompat
 import androidx.core.graphics.BlendModeCompat
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import com.takusemba.cropme.OnCropListener
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import social.entourage.android.R
 import social.entourage.android.databinding.FragmentOnboardingEditPhotoBinding
 import social.entourage.android.tools.rotate
@@ -141,12 +145,22 @@ class OnboardingEditPhotoFragment : DialogFragment() {
 
     private fun rotateImage() {
         currentAngle += ROTATE_DEGREES_STEP
-        photoUri?.let { uri ->
+        val uri = photoUri ?: return
+        val resolver = activity?.contentResolver ?: return
+        val angle = currentAngle
+        val appContext = requireContext().applicationContext
+        // Décodage, rotation et écriture PNG sont lourds : on les sort du thread principal
+        // (ANR sur Utils.saveBitmapToFile).
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
-                activity?.contentResolver?.let { resolver ->
-                    val rotatedBitmap = Utils.getBitmapFromUri(uri, resolver).rotate(currentAngle)
-                    saveBitmapSecure(rotatedBitmap)
+                val (rotatedBitmap, file) = withContext(Dispatchers.IO) {
+                    val bitmap = Utils.getBitmapFromUri(uri, resolver).rotate(angle)
+                    val target = File(appContext.filesDir, "cropped_photo_${System.currentTimeMillis()}.jpg")
+                    Utils.saveBitmapToFile(bitmap, target, appContext)
+                    bitmap to target
                 }
+                photoFile = file
+                binding.cropView.setBitmap(rotatedBitmap)
             } catch (e: IOException) {
                 Timber.e(e)
             } catch (e: SecurityException) {

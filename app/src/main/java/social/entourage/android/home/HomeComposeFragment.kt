@@ -1170,6 +1170,7 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
 
     private fun handleSolicitationAction(unclosedAction: SummaryAction) {
         AnalyticsEvents.logEvent(AnalyticsEvents.View__StateDemandPop__Day10)
+        if (!isAdded) return
         unclosedAction.title?.let { contentText ->
             CustomAlertDialog.showForLastActionOneDemand(
                 requireContext(),
@@ -1180,27 +1181,32 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
                 onNo = {
                     AnalyticsEvents.logEvent(AnalyticsEvents.Clic__StateDemandPop__No__Day10)
                     AnalyticsEvents.logEvent(AnalyticsEvents.View__StateDemandPop__No__Day10)
-                    CustomAlertDialog.showForLastActionTwo(
-                        requireContext(),
-                        getString(R.string.custom_dialog_action_title_two),
-                        getString(R.string.custom_dialog_action_content_two_demande),
-                        getString(R.string.custom_dialog_action_two_button_contrib),
-                        onYes = {
-                            (requireActivity() as? MainActivity)?.goDemand()
-                            AnalyticsEvents.logEvent(AnalyticsEvents.Clic__SeeDemand__Day10)
-                        }
-                    )
+                    // Le clic peut arriver après le détachement du fragment : pas de nouveau dialogue dans ce cas.
+                    if (isAdded) {
+                        CustomAlertDialog.showForLastActionTwo(
+                            requireContext(),
+                            getString(R.string.custom_dialog_action_title_two),
+                            getString(R.string.custom_dialog_action_content_two_demande),
+                            getString(R.string.custom_dialog_action_two_button_contrib),
+                            onYes = {
+                                (activity as? MainActivity)?.goDemand()
+                                AnalyticsEvents.logEvent(AnalyticsEvents.Clic__SeeDemand__Day10)
+                            }
+                        )
+                    }
                 },
                 onYes = {
                     AnalyticsEvents.logEvent(AnalyticsEvents.Clic__StateDemandPop__Yes__Day10)
                     AnalyticsEvents.logEvent(AnalyticsEvents.View__DeleteDemandPop__Day10)
                     unclosedAction.id?.let { id ->
                         actionsPresenter.cancelAction(id, true, true, "")
-                        CustomAlertDialog.showForLastActionThree(
-                            requireContext(),
-                            getString(R.string.custom_dialog_action_title_three),
-                            getString(R.string.custom_dialog_action_content_three_demande)
-                        )
+                        if (isAdded) {
+                            CustomAlertDialog.showForLastActionThree(
+                                requireContext(),
+                                getString(R.string.custom_dialog_action_title_three),
+                                getString(R.string.custom_dialog_action_content_three_demande)
+                            )
+                        }
                     }
                 }
             )
@@ -1209,6 +1215,7 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
 
     private fun handleContributionAction(unclosedAction: SummaryAction) {
         AnalyticsEvents.logEvent(AnalyticsEvents.View__StateContribPop__Day10)
+        if (!isAdded) return
         unclosedAction.title?.let { contentText ->
             CustomAlertDialog.showForLastActionOneContrib(
                 requireContext(),
@@ -1219,27 +1226,32 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
                 onNo = {
                     AnalyticsEvents.logEvent(AnalyticsEvents.Clic__StateContribPop__No__Day10)
                     AnalyticsEvents.logEvent(AnalyticsEvents.View__StateContribPop__No__Day10)
-                    CustomAlertDialog.showForLastActionTwo(
-                        requireContext(),
-                        getString(R.string.custom_dialog_action_title_two),
-                        getString(R.string.custom_dialog_action_content_two_contrib),
-                        getString(R.string.custom_dialog_action_two_button_demand),
-                        onYes = {
-                            (requireActivity() as? MainActivity)?.goDemand()
-                            AnalyticsEvents.logEvent(AnalyticsEvents.Clic__SeeContrib__Day10)
-                        }
-                    )
+                    // Le clic peut arriver après le détachement du fragment : pas de nouveau dialogue dans ce cas.
+                    if (isAdded) {
+                        CustomAlertDialog.showForLastActionTwo(
+                            requireContext(),
+                            getString(R.string.custom_dialog_action_title_two),
+                            getString(R.string.custom_dialog_action_content_two_contrib),
+                            getString(R.string.custom_dialog_action_two_button_demand),
+                            onYes = {
+                                (activity as? MainActivity)?.goDemand()
+                                AnalyticsEvents.logEvent(AnalyticsEvents.Clic__SeeContrib__Day10)
+                            }
+                        )
+                    }
                 },
                 onYes = {
                     AnalyticsEvents.logEvent(AnalyticsEvents.Clic__StateContribPop__Yes__Day10)
                     AnalyticsEvents.logEvent(AnalyticsEvents.View__DeleteContribPop__Day10)
                     unclosedAction.id?.let { id ->
                         actionsPresenter.cancelAction(id, false, true, "")
-                        CustomAlertDialog.showForLastActionThree(
-                            requireContext(),
-                            getString(R.string.custom_dialog_action_title_three),
-                            getString(R.string.custom_dialog_action_content_three_contrib)
-                        )
+                        if (isAdded) {
+                            CustomAlertDialog.showForLastActionThree(
+                                requireContext(),
+                                getString(R.string.custom_dialog_action_title_three),
+                                getString(R.string.custom_dialog_action_content_three_contrib)
+                            )
+                        }
                     }
                 }
             )
