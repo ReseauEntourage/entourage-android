@@ -120,7 +120,11 @@ class OnboardingViewModel : ViewModel() {
 
     fun completeDisponibilityStep() {
         onboardingDisponibilityStep.postValue(true)
+        step = 5
     }
+
+    /** Profil qui sollicite (« précaire ») : préférence contribution ou personne isolée. */
+    fun isAskingProfile(): Boolean = isAskingProfile(EnhancedOnboarding.preference, user?.isUserTypeAlone == true)
 
     fun updateInterest(interest: InterestForAdapter) {
         val updatedInterests = interests.value?.map { currentInterest ->
@@ -185,6 +189,6 @@ class OnboardingViewModel : ViewModel() {
 
     fun setOnboardingFifthStep(value: Boolean) {
         onboardingFifthStep.postValue(value)
-        step = 5
+        step = 6
     }
 }

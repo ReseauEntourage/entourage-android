@@ -142,10 +142,6 @@ class OnboardingCongratsFragment: Fragment() {
         }
     }
 
-    private fun isIsolatedPersonMode(): Boolean {
-        return viewModel.user?.isUserTypeAlone == true
-    }
-
     private fun configureOnboardingView() {
         val categoriesList = viewModel.actionsWishes.value?.filter { it.isSelected }?.map { it.id } ?: listOf()
         var titleRes = R.string.onboarding_congrats_title
@@ -163,7 +159,7 @@ class OnboardingCongratsFragment: Fragment() {
         // soient les souhaits sélectionnés (ce profil ne peut que solliciter, jamais contribuer)
         val screen = resolveOnboardingEndScreen(
             involvements = categoriesList,
-            isAskingProfile = EnhancedOnboarding.preference == "contribution" || isIsolatedPersonMode(),
+            isAskingProfile = viewModel.isAskingProfile(),
             haveEvent = haveEvent,
         )
         when (screen) {

@@ -2509,7 +2509,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="onboarding_btn_next">Suivant</string>
     <string name="onboarding_btn_register">Enregister</string>
     <string name="onboarding_category_title">Mes catégories d\'entraide</string>
-    <string name="onboarding_category_content">Sélectionnez les catégories d\'entraide que vous souhaitez voir en priorité.</string>
+    <string name="onboarding_category_content">Choisissez les types d\'entraide qui vous correspondent.</string>
     <string name="onboarding_category_sharing_time">Temps de partage</string>
     <string name="onboarding_category_donation">Dons matériels</string>
     <string name="onboarding_category_services">Proposition de services</string>

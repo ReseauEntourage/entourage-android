@@ -47,11 +47,13 @@ class OnboardingCategorieFragment : Fragment() {
             if (EnhancedOnboarding.isFromSettingsActionCategorie) {
                 viewModel.registerAndQuit()
             } else {
-                viewModel.completeDisponibilityStep()
+                viewModel.setOnboardingSecondStep(true)
             }
         }
 
-        binding.tvTitle.text = getString(R.string.onboarding_category_title)
+        binding.tvTitle.text = getString(
+            if (viewModel.isAskingProfile()) R.string.onboarding_category_title_alone else R.string.onboarding_category_title_neighbour
+        )
         binding.tvDescription.text = getString(R.string.onboarding_category_content)
     }
 

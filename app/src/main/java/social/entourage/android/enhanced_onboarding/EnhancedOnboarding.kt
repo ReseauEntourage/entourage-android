@@ -61,6 +61,11 @@ class EnhancedOnboarding : BaseActivity() {
 
         setupObservers()
 
+        // Le `step` suit toujours le fragment affiché, y compris après un retour arrière (l'ordre des étapes dépend du mode)
+        supportFragmentManager.addOnBackStackChangedListener {
+            stepOf(supportFragmentManager.findFragmentById(binding.fragmentContainer.id))?.let { viewModel.step = it }
+        }
+
         binding.btnBack.setOnClickListener {
             handleBackNavigation()
         }
@@ -136,7 +141,6 @@ class EnhancedOnboarding : BaseActivity() {
             viewModel.registerAndQuit()
         } else {
             if (supportFragmentManager.backStackEntryCount > 1) {
-                viewModel.step -= 1
                 supportFragmentManager.popBackStack()
             } else {
                 viewModel.registerAndQuit()
@@ -148,9 +152,14 @@ class EnhancedOnboarding : BaseActivity() {
         binding.btnBack.visibility = if (shouldShow) View.VISIBLE else View.GONE
     }
 
-    private fun isAssociationMode(): Boolean {
-        return isAssociationFromSummary ?: EntourageApplication.get().sharedPreferences
-            .getBoolean(PREF_IS_ASSOCIATION_FROM_SUMMARY, false)
+    private fun stepOf(fragment: androidx.fragment.app.Fragment?): Int? = when (fragment) {
+        is OnboardingPresentationFragment -> 1
+        is OnboardingActionWishesFragment -> 2
+        is OnboardingInterestFragment -> 3
+        is OnboardingCategorieFragment -> 4
+        is OnboardingDisponibilityFragment -> 5
+        is OnboardingCongratsFragment, is EnhancedOnboardingAssoFragment -> 6
+        else -> null
     }
 
     private fun isIsolatedPersonMode(): Boolean {
@@ -262,5 +271,10 @@ class EnhancedOnboarding : BaseActivity() {
         // Variables manquantes signalées par ton build
         var preference: String? = null
         var shouldNotDisplayCampain = false
+
+        fun isAssociationMode(): Boolean {
+            return isAssociationFromSummary ?: EntourageApplication.get().sharedPreferences
+                .getBoolean(PREF_IS_ASSOCIATION_FROM_SUMMARY, false)
+        }
     }
 }

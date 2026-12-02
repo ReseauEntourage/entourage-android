@@ -46,8 +46,10 @@ class OnboardingActionWishesFragment : Fragment() {
             AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_actions_next_clic)
             if (EnhancedOnboarding.isFromSettingsWishes) {
                 viewModel.registerAndQuit()
-            } else {
+            } else if (EnhancedOnboarding.isAssociationMode()) {
                 viewModel.setOnboardingThirdStep(true)
+            } else {
+                viewModel.completeDisponibilityStep()
             }
         }
 

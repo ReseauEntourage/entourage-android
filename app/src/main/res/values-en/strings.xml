@@ -1608,7 +1608,9 @@
     <string name="onboarding_btn_next">Next</string>
     <string name="onboarding_btn_register">Register</string>
     <string name="onboarding_category_title">My mutual aid categories</string>
-    <string name="onboarding_category_content">Select the mutual aid categories you want to see first.</string>
+    <string name="onboarding_category_content">Choose the types of mutual aid that suit you.</string>
+    <string name="onboarding_category_title_neighbour">How would you like to help?</string>
+    <string name="onboarding_category_title_alone">What type of mutual aid interests you?</string>
     <string name="onboarding_category_sharing_time">Sharing time</string>
     <string name="onboarding_category_donation">Material donations</string>
     <string name="onboarding_category_services">Service offerings</string>

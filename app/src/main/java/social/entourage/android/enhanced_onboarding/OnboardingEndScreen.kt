@@ -30,3 +30,7 @@ fun resolveOnboardingEndScreen(
     involvements.contains("neighborhoods") -> OnboardingEndScreen.NEIGHBORHOODS
     else -> OnboardingEndScreen.UNKNOWN
 }
+
+/** Profil « précaire » : signal A (`preference == "contribution"`) ou signal B (objectif personne isolée). */
+fun isAskingProfile(preference: String?, isUserTypeAlone: Boolean): Boolean =
+    preference == "contribution" || isUserTypeAlone

@@ -63,4 +63,12 @@ class OnboardingEndScreenTest {
         assertEquals("resources", OnboardingEndScreen.RESOURCES.category)
         assertEquals("neighborhoods", OnboardingEndScreen.NEIGHBORHOODS.category)
     }
+
+    @Test fun askingProfileIsContributionPreferenceOrIsolatedGoal() {
+        assertEquals(true, isAskingProfile("contribution", isUserTypeAlone = false))
+        assertEquals(true, isAskingProfile(null, isUserTypeAlone = true))
+        assertEquals(true, isAskingProfile("contribution", isUserTypeAlone = true))
+        assertEquals(false, isAskingProfile("help", isUserTypeAlone = false))
+        assertEquals(false, isAskingProfile(null, isUserTypeAlone = false))
+    }
 }

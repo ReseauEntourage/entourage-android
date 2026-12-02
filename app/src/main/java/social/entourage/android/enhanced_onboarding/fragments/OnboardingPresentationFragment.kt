@@ -14,6 +14,7 @@ import com.bumptech.glide.request.RequestOptions
 import social.entourage.android.EntourageApplication
 import social.entourage.android.R
 import social.entourage.android.databinding.FragmentOnboardingPresentationFragmentBinding
+import social.entourage.android.enhanced_onboarding.EnhancedOnboarding
 import social.entourage.android.enhanced_onboarding.OnboardingViewModel
 import social.entourage.android.tools.log.AnalyticsEvents
 import androidx.core.content.edit
@@ -41,7 +42,12 @@ class OnboardingPresentationFragment: Fragment() {
 
         binding.buttonStart.setOnClickListener {
             AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_welcome_next_clic)
-            viewModel.setOnboardingSecondStep(true)
+            // Hors association : Intérêts -> Catégories -> Involvements ; association : Involvements -> Intérêts
+            if (EnhancedOnboarding.isAssociationMode()) {
+                viewModel.setOnboardingSecondStep(true)
+            } else {
+                viewModel.setOnboardingThirdStep(true)
+            }
         }
 
         binding.buttonConfigureLater.setOnClickListener {
