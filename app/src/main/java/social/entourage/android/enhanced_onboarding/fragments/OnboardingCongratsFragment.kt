@@ -4,28 +4,42 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import social.entourage.android.EntourageApplication
 import social.entourage.android.MainActivity
 import social.entourage.android.R
 import social.entourage.android.api.model.EventActionLocationFilters
 import social.entourage.android.api.model.Events
 import social.entourage.android.databinding.FragmentOnboardingCongratsFragmentBinding
 import social.entourage.android.enhanced_onboarding.EnhancedOnboarding
+import social.entourage.android.api.request.EventsListWrapper
 import social.entourage.android.enhanced_onboarding.OnboardingEndScreen
+import social.entourage.android.enhanced_onboarding.OnboardingEventUi
+import social.entourage.android.enhanced_onboarding.OnboardingEventsList
+import social.entourage.android.enhanced_onboarding.OnboardingEventsLoader
 import social.entourage.android.enhanced_onboarding.OnboardingViewModel
 import social.entourage.android.enhanced_onboarding.resolveOnboardingEndScreen
-import social.entourage.android.events.EventsPresenter
+import social.entourage.android.enhanced_onboarding.toOnboardingEventUi
 import social.entourage.android.events.list.EVENTS_PER_PAGE
+import social.entourage.android.language.LanguageManager
 import social.entourage.android.main_filter.MainFilterActivity
 import social.entourage.android.tools.log.AnalyticsEvents
 import timber.log.Timber
+import java.text.DateFormat
 
 class OnboardingCongratsFragment: Fragment() {
 
     private lateinit var binding: FragmentOnboardingCongratsFragmentBinding
     private lateinit var viewModel: OnboardingViewModel
-    private lateinit var eventsPresenter: EventsPresenter
+    private var eventsLoader: OnboardingEventsLoader? = null
+    private val eventCards = mutableStateListOf<OnboardingEventUi>()
     private var currentFilters = EventActionLocationFilters()
     var haveEvent = false
     var category: String? = "both_actions"
@@ -41,45 +55,90 @@ class OnboardingCongratsFragment: Fragment() {
         AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_view)
         binding.lottieAnimation.setAnimation(R.raw.congrats_animation)
         binding.lottieAnimation.playAnimation()
-        binding.buttonStart.setOnClickListener {
-            AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_browse_events_clic)
-            AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_congrats_clic_on_ + category)
-            viewModel.registerAndQuit(category)
-        }
+        binding.buttonStart.setOnClickListener { onPrimaryButtonClick() }
         binding.buttonSkip.setOnClickListener {
             AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_skip_clic)
             // "Plus tard" doit fermer l'onboarding vers la home, pas suivre le même CTA que le bouton principal
             viewModel.registerAndQuit(null)
         }
-        eventsPresenter = ViewModelProvider(this).get(EventsPresenter::class.java)
-        eventsPresenter.getFilteredEvents.observe(requireActivity(), ::handleResponseGetEvents)
-        eventsPresenter.getAllEventsWithFilter(
-            0,
+        binding.composeEvents.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        binding.composeEvents.setContent {
+            OnboardingEventsList(eventCards, onClick = ::onPrimaryButtonClick)
+        }
+
+        eventCards.clear()
+        val loader = OnboardingEventsLoader(EVENTS_PER_PAGE, ::fetchEventsPage)
+        eventsLoader = loader
+        val dateFormat = DateFormat.getDateTimeInstance(
+            DateFormat.MEDIUM, DateFormat.SHORT, LanguageManager.getLocaleFromPreferences(requireContext())
+        )
+        loader.load(
+            interests = MainFilterActivity.savedGroupInterestsFromOnboarding.joinToString(","),
+            onFirstPage = { events ->
+                haveEvent = events.isNotEmpty()
+                eventCards.addAll(events.map { it.toOnboardingEventUi(dateFormat) })
+                showEndScreen()
+            },
+            onNextPage = { events -> eventCards.addAll(events.map { it.toOnboardingEventUi(dateFormat) }) },
+        )
+    }
+
+    override fun onDestroyView() {
+        eventsLoader?.cancel()
+        eventsLoader = null
+        super.onDestroyView()
+    }
+
+    private fun onPrimaryButtonClick() {
+        AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_browse_events_clic)
+        AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_congrats_clic_on_ + category)
+        viewModel.registerAndQuit(category)
+    }
+
+    private fun fetchEventsPage(page: Int, interests: String, onResult: (List<Events>?) -> Unit) {
+        EntourageApplication.get().apiModule.eventsRequest.getAllEventsWithFilter(
+            page,
             EVENTS_PER_PAGE,
-            MainFilterActivity.savedGroupInterestsFromOnboarding.joinToString(","),
+            interests,
             currentFilters.travel_distance(),
             currentFilters.latitude(),
             currentFilters.longitude(),
-            "future")
+            "future",
+        ).enqueue(object : Callback<EventsListWrapper> {
+            override fun onResponse(call: Call<EventsListWrapper>, response: Response<EventsListWrapper>) {
+                onResult(if (response.isSuccessful) response.body()?.allEvents else null)
+            }
 
+            override fun onFailure(call: Call<EventsListWrapper>, t: Throwable) {
+                Timber.tag("OnboardingCongrats").e("Failed to fetch events: ${t.message}")
+                onResult(null)
+            }
+        })
     }
+
     override fun onResume() {
         super.onResume()
         viewModel.toggleBtnBack(false)
 
     }
 
-    private fun handleResponseGetEvents(allEvents: MutableList<Events>?) {
-        if(allEvents != null) {
-            //create a list of event beeing not online
-            val allEventsFiltered = allEvents.filter { it.online == false }
-            haveEvent = allEventsFiltered.isNotEmpty()
-            configureOnboardingView()
-            if(MainActivity.isFromProfile) {
-                binding.buttonStart.text = "Revenir au profil"
-            }
-            binding.progressbar.visibility = View.GONE
-            binding.viewParent.visibility = View.VISIBLE
+    private fun showEndScreen() {
+        configureOnboardingView()
+        if(MainActivity.isFromProfile) {
+            binding.buttonStart.text = "Revenir au profil"
+        }
+        binding.progressbar.visibility = View.GONE
+        binding.viewParent.visibility = View.VISIBLE
+    }
+
+    /** Illustration, badge et mini-cards à la place de l'animation (EN-9894). */
+    private fun showOutingsWithEventsContent() {
+        binding.lottieAnimation.cancelAnimation()
+        binding.lottieAnimation.visibility = View.GONE
+        binding.cardOutingsIllustration.visibility = View.VISIBLE
+        binding.composeEvents.visibility = View.VISIBLE
+        binding.tvTitle.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = (20 * resources.displayMetrics.density).toInt()
         }
     }
 
@@ -121,6 +180,7 @@ class OnboardingCongratsFragment: Fragment() {
                 buttonTextRes = R.string.onboarding_start_action_button
             }
             OnboardingEndScreen.OUTINGS_WITH_EVENTS -> {
+                showOutingsWithEventsContent()
                 titleRes = R.string.onboarding_experience_event_title
                 contentRes = R.string.onboarding_experience_event_content
                 buttonTextRes = R.string.onboarding_experience_event_button

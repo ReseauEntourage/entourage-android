@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder neutre en attendant la photo « scène conviviale entre membres » du PM (EN-9894) : à remplacer par un drawable-nodpi. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="220dp"
+    android:viewportWidth="360"
+    android:viewportHeight="220">
+    <path
+        android:fillColor="#FFEADC"
+        android:pathData="M0,0h360v220h-360z" />
+    <path
+        android:fillColor="#FFCDAE"
+        android:pathData="M60,170h240v14h-240z" />
+    <path
+        android:fillColor="#FF9739"
+        android:pathData="M110,92m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0" />
+    <path
+        android:fillColor="#FF9C5D"
+        android:pathData="M180,80m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0" />
+    <path
+        android:fillColor="#FBBFA7"
+        android:pathData="M250,92m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0" />
+    <path
+        android:fillColor="#FF9739"
+        android:pathData="M82,170a28,40 0,0 1,56 0z" />
+    <path
+        android:fillColor="#FF9C5D"
+        android:pathData="M150,170a30,44 0,0 1,60 0z" />
+    <path
+        android:fillColor="#FBBFA7"
+        android:pathData="M222,170a28,40 0,0 1,56 0z" />
+</vector>
