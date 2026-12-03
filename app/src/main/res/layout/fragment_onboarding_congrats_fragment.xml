@@ -63,7 +63,7 @@
                             android:layout_height="220dp"
                             android:scaleType="centerCrop"
                             android:importantForAccessibility="no"
-                            android:src="@drawable/onboarding_outings_end_placeholder"/>
+                            android:src="@drawable/onboarding_outings_end"/>
 
                         <TextView
                             android:id="@+id/tv_outings_badge"
