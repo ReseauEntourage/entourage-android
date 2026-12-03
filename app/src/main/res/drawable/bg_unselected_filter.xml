@@ -1,4 +1,9 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/white"/>
-    <corners android:radius="18dp"/>
-</shape>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rond parfait des boutons filtre et recherche, avec la même marge de 6 dp que bg_partner_logo_inset6 :
+     le fond est posé en code et remplace celui du layout, il doit donc être rond lui aussi. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="6dp">
+    <shape android:shape="oval">
+        <solid android:color="@color/white"/>
+    </shape>
+</inset>
