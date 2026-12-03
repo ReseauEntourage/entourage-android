@@ -24,6 +24,7 @@ class OnboardingEventsLoaderTest {
     private class Result {
         var firstPage: List<Events>? = null
         var firstPageCount = 0
+        var filteredByInterests: Boolean? = null
         val nextPages = mutableListOf<List<Events>>()
         val all get() = firstPage.orEmpty() + nextPages.flatten()
     }
@@ -32,7 +33,7 @@ class OnboardingEventsLoaderTest {
         val result = Result()
         loader.load(
             interests,
-            onFirstPage = { result.firstPage = it; result.firstPageCount++ },
+            onFirstPage = { events, filtered -> result.firstPage = events; result.filteredByInterests = filtered; result.firstPageCount++ },
             onNextPage = { result.nextPages += it },
         )
         return result
@@ -42,6 +43,7 @@ class OnboardingEventsLoaderTest {
         val script = Script(mapOf((1 to "sport") to events(1..2)))
         val result = run(script, "sport")
         assertEquals(events(1..2), result.firstPage)
+        assertEquals(true, result.filteredByInterests)
         assertEquals(listOf(1 to "sport"), script.calls)
     }
 
@@ -49,6 +51,7 @@ class OnboardingEventsLoaderTest {
         val script = Script(mapOf((1 to "sport") to emptyList(), (1 to "") to events(1..2)))
         val result = run(script, "sport")
         assertEquals(events(1..2), result.firstPage)
+        assertEquals(false, result.filteredByInterests)
         assertEquals(listOf(1 to "sport", 1 to ""), script.calls)
     }
 
@@ -118,7 +121,7 @@ class OnboardingEventsLoaderTest {
         val pending = mutableListOf<(List<Events>?) -> Unit>()
         val loader = OnboardingEventsLoader(perPage) { _, _, onResult -> pending += onResult }
         val result = Result()
-        loader.load("sport", { result.firstPage = it }, { result.nextPages += it })
+        loader.load("sport", { events, _ -> result.firstPage = events }, { result.nextPages += it })
         loader.cancel()
         pending.single()(events(1..3))
         assertTrue(result.firstPage == null)

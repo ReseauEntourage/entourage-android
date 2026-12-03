@@ -1,5 +1,6 @@
 package social.entourage.android.enhanced_onboarding.fragments
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -31,10 +32,12 @@ import social.entourage.android.enhanced_onboarding.OnboardingEventsLoader
 import social.entourage.android.enhanced_onboarding.OnboardingViewModel
 import social.entourage.android.enhanced_onboarding.resolveOnboardingEndScreen
 import social.entourage.android.enhanced_onboarding.toOnboardingEventUi
+import social.entourage.android.events.details.feed.EventFeedActivity
 import social.entourage.android.events.list.EVENTS_PER_PAGE
 import social.entourage.android.language.LanguageManager
 import social.entourage.android.main_filter.MainFilterActivity
 import social.entourage.android.tools.log.AnalyticsEvents
+import social.entourage.android.tools.utils.Const
 import timber.log.Timber
 import java.text.DateFormat
 
@@ -77,7 +80,7 @@ class OnboardingCongratsFragment: Fragment() {
         }
         binding.composeEvents.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         binding.composeEvents.setContent {
-            OnboardingEventsList(eventCards, onClick = ::onPrimaryButtonClick)
+            OnboardingEventsList(eventCards, onClick = { onEventClick(it) })
         }
 
         eventCards.clear()
@@ -88,7 +91,9 @@ class OnboardingCongratsFragment: Fragment() {
         )
         loader.load(
             interests = MainFilterActivity.savedGroupInterestsFromOnboarding.joinToString(","),
-            onFirstPage = { events ->
+            onFirstPage = { events, filteredByInterests ->
+                // Repli sans filtre : l'onglet Événements ne doit pas s'ouvrir pré-filtré sur des intérêts sans résultat.
+                if (!filteredByInterests) MainFilterActivity.savedGroupInterestsFromOnboarding.clear()
                 haveEvent = events.isNotEmpty()
                 eventCards.addAll(events.map { it.toOnboardingEventUi(dateFormat) })
                 showEndScreen()
@@ -101,6 +106,16 @@ class OnboardingCongratsFragment: Fragment() {
         eventsLoader?.cancel()
         eventsLoader = null
         super.onDestroyView()
+    }
+
+    /**
+     * Un tap sur une card ouvre la fiche de l'événement par-dessus l'écran de fin, qui reste en place :
+     * l'onboarding ne se ferme que par le bouton principal ou « Plus tard ». Sans id exploitable : comme le bouton principal.
+     */
+    private fun onEventClick(event: OnboardingEventUi) {
+        val eventId = event.id ?: return onPrimaryButtonClick()
+        AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_congrats_clic_on_ + category)
+        startActivity(Intent(requireContext(), EventFeedActivity::class.java).putExtra(Const.EVENT_ID, eventId))
     }
 
     private fun onPrimaryButtonClick() {

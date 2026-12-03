@@ -48,14 +48,14 @@ private val EventRowShape = RoundedCornerShape(16.dp)
 
 /** Mini-cards des événements de l'écran de fin d'onboarding (EN-9894), au style d'`ExplorerRow` (suggestion/). */
 @Composable
-fun OnboardingEventsList(events: List<OnboardingEventUi>, onClick: () -> Unit) {
+fun OnboardingEventsList(events: List<OnboardingEventUi>, onClick: (OnboardingEventUi) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        events.forEach { OnboardingEventRow(it, onClick) }
+        events.forEach { event -> OnboardingEventRow(event) { onClick(event) } }
     }
 }
 

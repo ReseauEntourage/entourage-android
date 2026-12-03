@@ -20,8 +20,11 @@ class OnboardingEventsLoader(
         cancelled = true
     }
 
-    /** `onFirstPage` est appelé une seule fois (liste vide = aucun événement), `onNextPage` pour chaque page suivante non vide. */
-    fun load(interests: String, onFirstPage: (List<Events>) -> Unit, onNextPage: (List<Events>) -> Unit) {
+    /**
+     * `onFirstPage` est appelé une seule fois (liste vide = aucun événement) ; son second argument vaut `false` quand la liste
+     * vient du repli sans filtre d'intérêts. `onNextPage` est appelé pour chaque page suivante non vide.
+     */
+    fun load(interests: String, onFirstPage: (List<Events>, filteredByInterests: Boolean) -> Unit, onNextPage: (List<Events>) -> Unit) {
         fetchPage(FIRST_PAGE, interests) { filtered ->
             if (cancelled) return@fetchPage
             if (!filtered.isNullOrEmpty() || interests.isBlank()) {
@@ -37,10 +40,10 @@ class OnboardingEventsLoader(
     private fun deliverFirstPage(
         events: List<Events>,
         interests: String,
-        onFirstPage: (List<Events>) -> Unit,
+        onFirstPage: (List<Events>, Boolean) -> Unit,
         onNextPage: (List<Events>) -> Unit,
     ) {
-        onFirstPage(events)
+        onFirstPage(events, interests.isNotBlank())
         if (events.size >= perPage) loadNextPage(FIRST_PAGE + 1, interests, onNextPage)
     }
 
