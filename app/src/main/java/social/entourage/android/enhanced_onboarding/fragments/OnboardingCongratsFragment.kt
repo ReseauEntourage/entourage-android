@@ -7,7 +7,10 @@ import android.view.ViewGroup
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import retrofit2.Call
@@ -54,6 +57,16 @@ class OnboardingCongratsFragment: Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_view)
+        // L'écran de fin masque la flèche retour : le conteneur remonte alors à y = 0, sous la barre d'état.
+        // On réserve donc l'inset du haut (barre d'état + encoche) pour que le contenu qui défile ne la touche pas.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val top = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            ).top
+            binding.viewParent.updatePadding(top = top)
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(binding.root)
         binding.lottieAnimation.setAnimation(R.raw.congrats_animation)
         binding.lottieAnimation.playAnimation()
         binding.buttonStart.setOnClickListener { onPrimaryButtonClick() }
