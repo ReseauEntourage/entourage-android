@@ -272,7 +272,9 @@ class MainActivity : BaseSecuredActivity() {
                 goGroup()
             }
             is OnboardingNavigation.Events -> {
-                shouldLaunchEvent = true
+                // « Voir tous les événements » : la liste complète, sans le filtre des intérêts d'onboarding
+                // (shouldLaunchEvent à false : goEvent() réinitialise les filtres et la bulle « filtres appliqués » n'apparaît pas).
+                shouldLaunchEvent = false
                 goEvent()
             }
             is OnboardingNavigation.Donations -> {
