@@ -111,6 +111,39 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
         )
     }
 
+    /**
+     * EN-9899 : le bloc "Mes événements" est affiché sous les suggestions dès que la liste est chargée.
+     * Avec des événements à venir, chaque carte porte la pastille "Inscrit" ; sans événement, jamais de titre
+     * orphelin : l'illustration, l'accroche et les deux accès ("Voir les événements", "Proposer un événement")
+     * suivent. Le contenu dépend du compte de test : on vérifie la cohérence dans les deux cas.
+     */
+    @Test
+    fun blocMesEvenementsAvecCartesOuEtatVide() {
+        checkNoPopUpOnHome()
+        waitForPedagoSection()
+        var myEvents: List<*>? = null
+        val start = System.currentTimeMillis()
+        while (myEvents == null && System.currentTimeMillis() - start < 20_000) {
+            composeRule.activityRule.scenario.onActivity { activity ->
+                myEvents = findHomeFragment(activity.supportFragmentManager)?.let { homeUi(it) }?.myEvents
+            }
+            if (myEvents == null) Thread.sleep(250)
+        }
+        val events = requireNotNull(myEvents) { "La liste \"Mes événements\" n'a jamais été chargée sur la home" }
+
+        val titre = string(R.string.home_my_events_title)
+        composeRule.onNode(homeListMatcher()).performScrollToNode(hasText(titre))
+        composeRule.onNodeWithText(titre).assertIsDisplayed()
+        if (events.isEmpty()) {
+            composeRule.onNodeWithText(string(R.string.home_my_events_empty_title)).assertIsDisplayed()
+            composeRule.onNodeWithText(string(R.string.home_my_events_empty_see)).assertIsDisplayed()
+            composeRule.onNodeWithText(string(R.string.home_my_events_empty_create)).assertIsDisplayed()
+        } else {
+            composeRule.onAllNodesWithText(string(R.string.home_my_events_registered_badge))[0].assertIsDisplayed()
+        }
+        screenshot.shoot("accueil_mes_evenements")
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private fun homeListMatcher() = hasScrollToIndexAction() and

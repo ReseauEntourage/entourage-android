@@ -97,6 +97,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         ActivityResultContracts.StartActivityForResult()
     ) { }
     private var signable = false
+    private var isUnregisteringFromBanner = false
 
     private var memberList: MutableList<EntourageUser> = mutableListOf()
 
@@ -129,6 +130,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         handleBackButton()
         handleAboutButton()
         handleParticipateButton()
+        handleRegisteredBanner()
         handlePartnerClick()
         onFragmentResult()
         openLink()
@@ -276,6 +278,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         setupEventImages()
         setupEventStatus()
         setupEventJoinButton()
+        setupRegisteredBanner()
         openGoogleMaps()
     }
 
@@ -411,6 +414,25 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                 } else {
                     getString(R.string.share_and_join_event)
                 }
+            }
+        }
+    }
+
+    private fun setupRegisteredBanner() {
+        binding.registeredBanner.isVisible = event?.member == true && !iAmOrganiser
+    }
+
+    private fun handleRegisteredBanner() {
+        binding.registeredBanner.setOnClickListener {
+            CustomAlertDialog.showWithNoDefined(
+                requireContext(),
+                getString(R.string.event_unregister_dialog_title),
+                "",
+                getString(R.string.event_unregister_dialog_confirm),
+                getString(R.string.event_unregister_dialog_stay)
+            ) {
+                isUnregisteringFromBanner = true
+                eventPresenter.leaveEvent(eventId)
             }
         }
     }
@@ -755,10 +777,27 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
 
     }
 
-    private fun handleLeaveResponse(isParticipating: Boolean) {
-        if (isParticipating) {
+    private fun handleLeaveResponse(hasLeft: Boolean) {
+        if (isUnregisteringFromBanner) {
+            isUnregisteringFromBanner = false
+            handleUnregisterFromBannerResponse(hasLeft)
+        } else if (hasLeft) {
             requireActivity().finish()
         }
+    }
+
+    private fun handleUnregisterFromBannerResponse(hasLeft: Boolean) {
+        if (!isAdded || _binding == null) return
+        if (!hasLeft) {
+            Toast.makeText(requireContext(), R.string.event_unregister_error_toast, Toast.LENGTH_LONG).show()
+            return
+        }
+        event?.member = false
+        setupRegisteredBanner()
+        setupEventJoinButton()
+        updateDiscussionVisibility()
+        Toast.makeText(requireContext(), R.string.event_unregister_success_toast, Toast.LENGTH_LONG).show()
+        eventPresenter.getEvent(eventId.toString())
     }
 
     private fun showLimitPlacePopUp() {

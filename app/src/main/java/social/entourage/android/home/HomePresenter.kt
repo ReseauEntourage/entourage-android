@@ -10,6 +10,7 @@ import social.entourage.android.api.model.Action
 import social.entourage.android.api.model.Events
 import social.entourage.android.api.model.Group
 import social.entourage.android.api.model.Pedago
+import social.entourage.android.api.model.Status
 import social.entourage.android.api.model.SuggestionResponse
 import social.entourage.android.api.model.Summary
 import social.entourage.android.api.model.notification.InAppNotification
@@ -27,6 +28,9 @@ import social.entourage.android.api.request.PedagogicSingleResponse
 import social.entourage.android.api.request.SummaryResponse
 import social.entourage.android.api.request.UnreadCountWrapper
 import social.entourage.android.events.list.EVENTS_PER_PAGE
+import java.util.Date
+
+private const val MY_EVENTS_PER_PAGE = 50
 
 class HomePresenter: ViewModel() {
     var getSummarySuccess = MutableLiveData<Boolean>()
@@ -46,6 +50,9 @@ class HomePresenter: ViewModel() {
 
     var getAllEvents = MutableLiveData<MutableList<Events>>()
     var getAllActions = MutableLiveData<MutableList<Action>>()
+
+    /** Événements à venir auxquels l'utilisateur est inscrit (bloc « Mes événements »). Inchangé si l'appel échoue. */
+    val myEvents = MutableLiveData<List<Events>>()
 
     var suggestionData = MutableLiveData<SuggestionResponse?>()
 
@@ -118,6 +125,34 @@ class HomePresenter: ViewModel() {
 
                 override fun onFailure(call: Call<EventsListWrapper>, t: Throwable) {
                 }
+            })
+    }
+
+    /**
+     * Charge toutes les pages de `users/me/outings`, puis ne garde que les événements à venir ou en cours : le back
+     * renvoie aussi ceux qui ont commencé plus tôt dans la journée. Les événements annulés sont écartés.
+     */
+    fun getMyUpcomingEvents(page: Int = 1, loaded: List<Events> = emptyList()) {
+        EntourageApplication.get().apiModule.eventsRequest.getMyUpcomingEvents(page, MY_EVENTS_PER_PAGE)
+            .enqueue(object : Callback<EventsListWrapper> {
+                override fun onResponse(
+                    call: Call<EventsListWrapper>,
+                    response: Response<EventsListWrapper>
+                ) {
+                    val pageEvents = response.body()?.allEvents ?: return
+                    val events = loaded + pageEvents
+                    if (pageEvents.size >= MY_EVENTS_PER_PAGE) {
+                        getMyUpcomingEvents(page + 1, events)
+                        return
+                    }
+                    val now = Date()
+                    myEvents.postValue(events.filter { event ->
+                        val end = event.metadata?.endsAt ?: event.metadata?.startsAt
+                        end?.after(now) == true && event.status != Status.CLOSED && event.status != Status.CANCELLED
+                    })
+                }
+
+                override fun onFailure(call: Call<EventsListWrapper>, t: Throwable) {}
             })
     }
 

@@ -14,6 +14,12 @@
         android:title="@string/title_donations" />
 
     <item
+        android:id="@+id/navigation_events"
+        android:contentDescription="@string/title_events"
+        android:icon="@drawable/bottom_navigation_events"
+        android:title="@string/title_events" />
+
+    <item
         android:id="@+id/navigation_messages"
         android:contentDescription="@string/title_messages"
         android:icon="@drawable/bottom_navigation_messages"
@@ -24,11 +30,5 @@
         android:contentDescription="@string/title_groups"
         android:icon="@drawable/bottom_navigation_groups"
         android:title="@string/title_groups" />
-
-    <item
-        android:id="@+id/navigation_events"
-        android:contentDescription="@string/title_events"
-        android:icon="@drawable/bottom_navigation_events"
-        android:title="@string/title_events" />
 
 </menu>

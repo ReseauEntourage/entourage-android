@@ -348,6 +348,15 @@ private fun HomeList(
                 val position = order++
                 item(key = "explorer", contentType = "explorer") { Box(Modifier.fallDownIn(position, revealing)) { suggestionSection.ExplorerItem() } }
             }
+            // Mes événements : sous « Votre prochain pas » et « Pour vous aujourd'hui »
+            ui.myEvents?.let { myEvents ->
+                val position = order++
+                item(key = "myEvents", contentType = "myEvents") {
+                    Box(Modifier.fallDownIn(position, revealing)) {
+                        HomeMyEvents(events = myEvents, onSeeEvents = actions.onEventsAll)
+                    }
+                }
+            }
         } else {
             // Sensibilisation
             if (ui.initialPedagoVisible) {

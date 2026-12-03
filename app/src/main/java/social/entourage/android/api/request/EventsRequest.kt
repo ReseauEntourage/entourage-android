@@ -42,6 +42,13 @@ interface EventsRequest {
     @GET("entourage_images")
     fun getEventsImages(): Call<EventsImagesResponse>
 
+    /** Événements auxquels l'utilisateur connecté est inscrit (statut accepté), du début de la journée à venir. */
+    @GET("users/me/outings")
+    fun getMyUpcomingEvents(
+        @Query("page") page: Int,
+        @Query("per") per: Int,
+    ): Call<EventsListWrapper>
+
     @GET("users/{user_id}/outings")
     fun getMyEvents(
         @Path("user_id") userId: Int,

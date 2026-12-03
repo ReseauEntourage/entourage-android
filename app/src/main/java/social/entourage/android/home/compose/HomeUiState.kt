@@ -60,6 +60,9 @@ class HomeUiState {
     var events by mutableStateOf<List<Events>>(emptyList())
     var eventsVisible by mutableStateOf(false)
 
+    /** Événements à venir auxquels l'utilisateur est inscrit (bloc « Mes événements ») ; `null` tant qu'ils ne sont pas chargés : le bloc reste masqué. */
+    var myEvents by mutableStateOf<List<Events>?>(null)
+
     // Suggestions héritées (carte « connexion » et « prochain pas » du back, hors moteur)
     var connectionSuggestion by mutableStateOf<Suggestion?>(null)
     var nextStepSuggestion by mutableStateOf<Suggestion?>(null)

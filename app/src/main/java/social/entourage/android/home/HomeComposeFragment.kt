@@ -916,6 +916,7 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
                     currentFilters.longitude(),
                     "future"
                 )
+                homePresenter.getMyUpcomingEvents()
                 homePresenter.getPedagogicalResources()
                 homePresenter.getInitialPedagogicalResources()
                 homePresenter.getNotificationsCount()
@@ -946,6 +947,7 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
     private fun setupPresenterObservers() {
         homePresenter.summary.observe(viewLifecycleOwner) { updateContributionsView(it) }
         homePresenter.getAllEvents.observe(viewLifecycleOwner) { handleEvent(it) }
+        homePresenter.myEvents.observe(viewLifecycleOwner) { ui.myEvents = it }
         homePresenter.getAllActions.observe(viewLifecycleOwner) { handleAction(it) }
         homePresenter.pedagogicalContent.observe(viewLifecycleOwner) { handlePedago(it) }
         homePresenter.pedagogicalInitialContent.observe(viewLifecycleOwner) { handleInitialPedago(it) }

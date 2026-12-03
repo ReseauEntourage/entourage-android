@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,6 +55,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -80,6 +82,7 @@ import social.entourage.android.api.model.Events
 import social.entourage.android.api.model.Group
 import social.entourage.android.api.model.Status
 import social.entourage.android.events.EventsFragment
+import social.entourage.android.events.create.CreateEventActivity
 import social.entourage.android.events.details.feed.EventFeedActivity
 import social.entourage.android.groups.details.feed.GroupFeedActivity
 import social.entourage.android.tools.displayDistance
@@ -612,6 +615,171 @@ private fun EventSocialRow(event: Events, totalCount: Int, grey: Color) {
         HomeText(
             text = pluralStringResource(R.plurals.number_of_people, totalCount, totalCount),
             style = textStyle(NunitoSansRegular, 13.sp, grey),
+            forceDirection = false,
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bloc « Mes événements » : sous « Votre prochain pas » et « Pour vous aujourd'hui »
+// ---------------------------------------------------------------------------------------------
+
+/** Tous les événements à venir auxquels l'utilisateur est inscrit, en liste horizontale ; sans événement, une illustration et deux accès. */
+@Composable
+fun HomeMyEvents(events: List<Events>, onSeeEvents: () -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        HomeSectionHeader(title = stringResource(R.string.home_my_events_title), subtitle = null)
+        if (events.isEmpty()) {
+            HomeMyEventsEmptyState(onSeeEvents)
+        } else {
+            HomeHorizontalList { homeMyEventCards(events) }
+        }
+    }
+}
+
+fun LazyListScope.homeMyEventCards(events: List<Events>) = homeCards(events) { HomeMyEventCard(it) }
+
+/** Même carte que [HomeActionCard] (fond blanc, bordure beige, 280 dp), image à gauche, titre, date, lieu et pastille « Inscrit ». */
+@Composable
+fun HomeMyEventCard(event: Events) {
+    val context = LocalContext.current
+    val black = colorResource(R.color.black)
+    val grey = colorResource(R.color.grey)
+    val green = colorResource(R.color.green)
+    val cardShape = RoundedCornerShape(5.dp)
+
+    Box(
+        modifier = Modifier
+            .padding(start = 4.dp, top = 10.dp)
+            .width(280.dp)
+            .background(Color.White)
+            .border(1.dp, colorResource(R.color.beige), cardShape)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
+                EventsFragment.isFromDetails = true
+                AnalyticsEvents.logEvent(AnalyticsEvents.Action_Home_Event_Detail)
+                EventFeedActivity.isFromMyEvent = true
+                context.startActivity(
+                    Intent(context, EventFeedActivity::class.java).putExtra(Const.EVENT_ID, event.id),
+                )
+            }
+            .padding(12.dp),
+    ) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            val imageUrl = event.metadata?.landscapeThumbnailUrl ?: event.metadata?.landscapeUrl
+            HomeCardImage(
+                model = imageUrl?.let { Uri.parse(it) } ?: R.drawable.ic_event_placeholder,
+                modifier = Modifier.size(80.dp).clip(RoundedCornerShape(8.dp)),
+                scaleType = ImageView.ScaleType.CENTER_CROP,
+                placeholder = if (imageUrl != null) R.drawable.ic_event_placeholder else null,
+                error = if (imageUrl != null) R.drawable.ic_event_placeholder else null,
+                transformations = listOf(CenterCrop()),
+            )
+            Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                HomeText(
+                    text = event.title.orEmpty(),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = textStyle(QuicksandBold, 15.sp, black),
+                    minLines = 2,
+                    maxLines = 2,
+                )
+                Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_date_grey),
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 6.dp).size(15.dp),
+                    )
+                    HomeText(
+                        text = event.metadata?.startsAt?.let { Utils.formatEventDateWithTime(it, context) }.orEmpty(),
+                        style = textStyle(NunitoSansRegular, 13.sp, grey),
+                        maxLines = 1,
+                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_location_grey),
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 6.dp).size(15.dp),
+                    )
+                    HomeText(
+                        text = if (event.online == true) {
+                            stringResource(R.string.home_my_events_online)
+                        } else {
+                            event.metadata?.displayAddress?.let { it.split(",").lastOrNull()?.trim() ?: it }.orEmpty()
+                        },
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = textStyle(NunitoSansRegular, 13.sp, grey),
+                        maxLines = 1,
+                    )
+                }
+                HomeText(
+                    text = stringResource(R.string.home_my_events_registered_badge),
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .background(colorResource(R.color.green_light), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 10.dp, vertical = 3.dp),
+                    style = textStyle(QuicksandBold, 12.sp, green),
+                    forceDirection = false,
+                )
+            }
+        }
+    }
+}
+
+/** Aucun événement à venir : illustration, accroche et deux accès (liste des événements, création d'un événement ouverte à tous). */
+@Composable
+private fun HomeMyEventsEmptyState(onSeeEvents: () -> Unit) {
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 20.dp)
+            .background(Color.White)
+            .border(1.dp, colorResource(R.color.beige), RoundedCornerShape(5.dp))
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.illu_event_empty_state),
+            contentDescription = null,
+        )
+        HomeText(
+            text = stringResource(R.string.home_my_events_empty_title),
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            style = textStyle(QuicksandBold, spRes(R.dimen.entourage_font_medium), colorResource(R.color.black), TextAlign.Center),
+            forceDirection = false,
+        )
+        HomeMyEventsButton(text = stringResource(R.string.home_my_events_empty_see), filled = true, onClick = onSeeEvents)
+        HomeMyEventsButton(
+            text = stringResource(R.string.home_my_events_empty_create),
+            filled = false,
+            onClick = {
+                AnalyticsEvents.logEvent(AnalyticsEvents.Action__Event__New)
+                context.startActivity(Intent(context, CreateEventActivity::class.java))
+            },
+        )
+    }
+}
+
+@Composable
+private fun HomeMyEventsButton(text: String, filled: Boolean, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val orange = Color(context.a11yColor(R.attr.a11yButtonFill, R.color.orange))
+    val orangeText = Color(context.a11yColor(R.attr.a11yTextOrange, R.color.orange))
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .then(if (filled) Modifier.background(orange) else Modifier.border(1.dp, orange, shape))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        HomeText(
+            text = text,
+            style = textStyle(QuicksandBold, 14.sp, if (filled) Color.White else orangeText, TextAlign.Center),
             forceDirection = false,
         )
     }

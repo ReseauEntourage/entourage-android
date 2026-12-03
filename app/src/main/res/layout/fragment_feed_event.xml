@@ -331,6 +331,57 @@
                                 android:layout_marginTop="12dp"
                                 app:icon="@{@drawable/ic_location}" />
 
+                            <LinearLayout
+                                android:id="@+id/registered_banner"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="16dp"
+                                android:background="@drawable/bg_event_registered_banner"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:foreground="?android:attr/selectableItemBackground"
+                                android:gravity="center_vertical"
+                                android:minHeight="48dp"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="16dp"
+                                android:paddingVertical="12dp"
+                                android:visibility="gone"
+                                tools:visibility="visible">
+
+                                <ImageView
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_event_registered_check" />
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="12dp"
+                                    android:layout_weight="1"
+                                    android:fontFamily="@font/quicksand_bold"
+                                    android:text="@string/event_registered_banner_title"
+                                    android:textColor="@color/green"
+                                    android:textSize="15sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="12dp"
+                                    android:fontFamily="@font/nunitosans_regular"
+                                    android:text="@string/event_registered_banner_action"
+                                    android:textColor="@color/green"
+                                    android:textSize="15sp" />
+
+                                <ImageView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_arrow_right"
+                                    app:tint="@color/green" />
+                            </LinearLayout>
+
                             <include
                                 android:id="@+id/organizer"
                                 layout="@layout/layout_event_information"

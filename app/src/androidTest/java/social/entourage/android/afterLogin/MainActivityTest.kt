@@ -9,6 +9,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -52,6 +54,30 @@ class MainActivityTest : EntourageTestAfterLogin() {
                 composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onAllNodesWithText(title)[0].assertIsDisplayed()
+        }
+    }
+
+    /** EN-9898 : Accueil | Entraide | Événements | Discussions | Groupes. */
+    @Test
+    fun testBottomNavigationOrder() {
+        checkUserIsLoggedIn()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            checkNoOnboarding()
+            var ids = emptyList<Int>()
+            scenario.onActivity { activity ->
+                val menu = activity.findViewById<BottomNavigationView>(R.id.nav_view).menu
+                ids = (0 until menu.size()).map { menu.getItem(it).itemId }
+            }
+            assertEquals(
+                listOf(
+                    R.id.navigation_home,
+                    R.id.navigation_donations,
+                    R.id.navigation_events,
+                    R.id.navigation_messages,
+                    R.id.navigation_groups,
+                ),
+                ids
+            )
         }
     }
 

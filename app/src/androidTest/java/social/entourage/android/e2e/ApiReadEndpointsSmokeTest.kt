@@ -127,6 +127,7 @@ class ApiReadEndpointsSmokeTest : EntourageTestAfterLogin() {
         // --- Événements
         val events = call("outings") { api.eventsRequest.getAllEvents(1, 10, 100, lat, lng, "future") }?.allEvents
         call("users/{me}/outings") { api.eventsRequest.getMyEvents(myId, 1, 10, 100, lat, lng) }
+        call("users/me/outings") { api.eventsRequest.getMyUpcomingEvents(1, 10) }
         call("outings/week_average") { api.eventsRequest.getEventsWeekAverage(lat, lng, 100) }
         call("outings/papotages") { api.eventsRequest.getEventsPapotages() }
         call("outings/webinar") { api.eventsRequest.getEventsWebinar() }
