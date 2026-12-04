@@ -84,7 +84,9 @@ workflows:
             - app_file_include_filter: "*.apk"
             - gradle_options: "--stacktrace"
             - gradle_task: "$GRADLE_TASK"
-      - deploy-to-bitrise-io: {}
+      - deploy-to-bitrise-io@3:
+          inputs:
+            - is_enable_public_page: 'true'
       - slack:
           inputs:
             - webhook_url: ''
