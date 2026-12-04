@@ -39,10 +39,19 @@ class OnboardingEndScreenTest {
         assertEquals("no_event", screen.category)
     }
 
-    @Test fun askingProfileUnchangedWhateverTheInvolvements() {
-        assertEquals(OnboardingEndScreen.ASK_HELP, resolve("outings", "both_actions", asking = true))
+    @Test fun askingProfileWithOutingsShowsOutings() {
+        assertEquals(OnboardingEndScreen.OUTINGS_WITH_EVENTS, resolve("both_actions", "outings", asking = true))
+        assertEquals(OnboardingEndScreen.OUTINGS_WITH_EVENTS, resolve("outings", asking = true))
+        assertEquals(
+            OnboardingEndScreen.OUTINGS_WITHOUT_EVENTS,
+            resolve("both_actions", "outings", asking = true, haveEvent = false),
+        )
+    }
+
+    @Test fun askingProfileWithoutOutingsUnchanged() {
+        assertEquals(OnboardingEndScreen.ASK_HELP, resolve("both_actions", asking = true))
         assertEquals(OnboardingEndScreen.ASK_HELP, resolve(asking = true))
-        assertEquals("ask_help", resolve("outings", asking = true).category)
+        assertEquals("ask_help", resolve("resources", asking = true).category)
     }
 
     @Test fun emptyInvolvementsShowDefaultEventScreen() {

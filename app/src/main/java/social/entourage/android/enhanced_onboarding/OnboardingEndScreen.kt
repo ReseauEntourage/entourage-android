@@ -14,17 +14,18 @@ enum class OnboardingEndScreen(val category: String) {
 }
 
 /**
- * Priorité : profil qui sollicite (précaire) > liste vide > `outings` > `both_actions` > `resources` > `neighborhoods`.
+ * Priorité : `outings` (tous profils, précaire compris) > profil qui sollicite (précaire) > liste vide
+ * > `both_actions` > `resources` > `neighborhoods`.
  */
 fun resolveOnboardingEndScreen(
     involvements: List<String>,
     isAskingProfile: Boolean,
     haveEvent: Boolean,
 ): OnboardingEndScreen = when {
-    isAskingProfile -> OnboardingEndScreen.ASK_HELP
-    involvements.isEmpty() -> OnboardingEndScreen.DEFAULT
     involvements.contains("outings") ->
         if (haveEvent) OnboardingEndScreen.OUTINGS_WITH_EVENTS else OnboardingEndScreen.OUTINGS_WITHOUT_EVENTS
+    isAskingProfile -> OnboardingEndScreen.ASK_HELP
+    involvements.isEmpty() -> OnboardingEndScreen.DEFAULT
     involvements.contains("both_actions") -> OnboardingEndScreen.BOTH_ACTIONS
     involvements.contains("resources") -> OnboardingEndScreen.RESOURCES
     involvements.contains("neighborhoods") -> OnboardingEndScreen.NEIGHBORHOODS
