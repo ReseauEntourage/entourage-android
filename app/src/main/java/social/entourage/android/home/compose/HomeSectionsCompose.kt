@@ -646,6 +646,8 @@ private val MyEventsMuted = Color(0xFF6A6A6A)
 private val MyEventsBadgeBackground = Color(0xFFDEF1E8)
 private val MyEventsBadgeText = Color(0xFF208054)
 private val MyEventsCardShape = RoundedCornerShape(20.dp)
+// Même gabarit que les cartes « D'autres occasions de se retrouver » (290 dp, titre 15 sp, détails 14 sp), à la demande du PM.
+private val MyEventsPhotoWidth = 96.dp
 
 /** Ombre orange douce de la maquette (`1px 1px 4px rgba(255,156,93,.35)`) sur une forme à coins de 20 dp. */
 private fun Modifier.myEventsShadow() = shadow(
@@ -689,7 +691,7 @@ fun HomeMyEvents(events: List<Events>, onSeeEvents: () -> Unit) {
 fun LazyListScope.homeMyEventCards(events: List<Events>) = homeCards(events) { HomeMyEventCard(it) }
 
 /**
- * Carte « Mes événements » de la maquette : coins de 20 dp et ombre orange, photo pleine hauteur à gauche (77 dp,
+ * Carte « Mes événements » de la maquette : coins de 20 dp et ombre orange, photo pleine hauteur à gauche (96 dp,
  * teintée sans image), puis pastille « Inscrit », titre (2 lignes), date · heure et lieu ou « En visio ».
  */
 @Composable
@@ -700,7 +702,7 @@ fun HomeMyEventCard(event: Events) {
     Box(
         modifier = Modifier
             .padding(start = 4.dp, end = 6.dp, top = 6.dp, bottom = 10.dp) // place de l'ombre dans la liste
-            .width(220.dp)
+            .width(290.dp)
             .myEventsShadow()
             .clip(MyEventsCardShape)
             .background(Color.White)
@@ -713,28 +715,28 @@ fun HomeMyEventCard(event: Events) {
                 )
             },
     ) {
-        // Le texte donne la hauteur de la carte ; la photo la remplit sur 77 dp de large.
+        // Le texte donne la hauteur de la carte ; la photo la remplit sur 96 dp de large.
         Row(modifier = Modifier.fillMaxWidth()) {
-            Spacer(Modifier.width(77.dp))
+            Spacer(Modifier.width(MyEventsPhotoWidth))
             Column(
-                modifier = Modifier.weight(1f).padding(start = 9.dp, end = 11.dp, top = 10.dp, bottom = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier.weight(1f).padding(start = 12.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Row(
                     modifier = Modifier
                         .background(MyEventsBadgeBackground, CircleShape)
-                        .padding(horizontal = 7.dp, vertical = 2.dp),
+                        .padding(horizontal = 9.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_home_event_registered_check),
                         contentDescription = null,
-                        modifier = Modifier.size(9.dp),
+                        modifier = Modifier.size(12.dp),
                     )
                     HomeText(
                         text = stringResource(R.string.home_my_events_registered_badge),
-                        style = textStyle(NunitoSansBold, 10.sp, MyEventsBadgeText),
+                        style = textStyle(NunitoSansBold, 12.sp, MyEventsBadgeText),
                         maxLines = 1,
                         forceDirection = false,
                     )
@@ -742,21 +744,21 @@ fun HomeMyEventCard(event: Events) {
                 HomeText(
                     text = event.title.orEmpty(),
                     modifier = Modifier.fillMaxWidth(),
-                    style = textStyle(QuicksandBold, 12.sp, MyEventsInk),
+                    style = textStyle(QuicksandBold, 15.sp, MyEventsInk),
                     minLines = 2,
                     maxLines = 2,
                 )
                 HomeText(
                     text = event.metadata?.startsAt?.let { Utils.formatEventDateWithTime(it, context) }.orEmpty(),
                     modifier = Modifier.fillMaxWidth(),
-                    style = textStyle(NunitoSansRegular, 10.sp, MyEventsMuted),
+                    style = textStyle(NunitoSansRegular, 14.sp, MyEventsMuted),
                     maxLines = 1,
                 )
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(R.drawable.ic_location_grey),
                         contentDescription = null,
-                        modifier = Modifier.padding(end = 3.dp).size(9.dp),
+                        modifier = Modifier.padding(end = 5.dp).size(14.dp),
                     )
                     HomeText(
                         text = if (event.online == true) {
@@ -765,7 +767,7 @@ fun HomeMyEventCard(event: Events) {
                             event.metadata?.displayAddress?.let { it.split(",").lastOrNull()?.trim() ?: it }.orEmpty()
                         },
                         modifier = Modifier.weight(1f, fill = false),
-                        style = textStyle(NunitoSansRegular, 10.sp, MyEventsMuted),
+                        style = textStyle(NunitoSansRegular, 14.sp, MyEventsMuted),
                         maxLines = 1,
                     )
                 }
@@ -777,7 +779,7 @@ fun HomeMyEventCard(event: Events) {
                 .wrapContentSize(Alignment.CenterStart),
         ) {
             Box(
-                modifier = Modifier.width(77.dp).fillMaxHeight().background(MyEventsPhotoTint),
+                modifier = Modifier.width(MyEventsPhotoWidth).fillMaxHeight().background(MyEventsPhotoTint),
                 contentAlignment = Alignment.Center,
             ) {
                 if (imageUrl != null) {
@@ -791,7 +793,7 @@ fun HomeMyEventCard(event: Events) {
                     Image(
                         painter = painterResource(R.drawable.ic_onboarding_event_calendar),
                         contentDescription = null,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(34.dp),
                         alpha = 0.7f,
                     )
                 }
