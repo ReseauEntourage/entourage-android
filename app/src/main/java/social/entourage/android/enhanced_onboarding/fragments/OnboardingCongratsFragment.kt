@@ -3,6 +3,7 @@ package social.entourage.android.enhanced_onboarding.fragments
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.VisibleForTesting
@@ -174,6 +175,9 @@ class OnboardingCongratsFragment: Fragment() {
         binding.lottieAnimation.visibility = View.GONE
         binding.cardOutingsIllustration.visibility = View.VISIBLE
         binding.composeEvents.visibility = View.VISIBLE
+        // Maquette : description en gris 15 sp (le layout, commun à tous les profils, la veut noire en 18 sp).
+        binding.tvDescription.setTextColor(0xFF707070.toInt())
+        binding.tvDescription.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         binding.tvTitle.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             topMargin = (20 * resources.displayMetrics.density).toInt()
         }

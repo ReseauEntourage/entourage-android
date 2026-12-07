@@ -856,7 +856,8 @@ private fun HomeMyEventsButton(text: String, filled: Boolean, onClick: () -> Uni
             .padding(top = 12.dp)
             .heightIn(min = 48.dp)
             .clip(shape)
-            .then(if (filled) Modifier.background(orange) else Modifier.border(1.dp, orange, shape))
+            // Maquette : le bouton secondaire est un simple lien orange, sans bordure.
+            .then(if (filled) Modifier.background(orange) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
