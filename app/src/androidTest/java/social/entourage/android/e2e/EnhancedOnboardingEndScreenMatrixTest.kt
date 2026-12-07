@@ -159,6 +159,8 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
     @Test fun offerHelp_c08_resourcesOnly() = endScreenCase(UserType.OFFER, RESOURCES_ONLY, Expected.RESOURCES)
     @Test fun offerHelp_c09_neighborhoodsOnly() = endScreenCase(UserType.OFFER, NEIGHBORHOODS_ONLY, Expected.NEIGHBORHOODS)
     @Test fun offerHelp_c10_noInvolvement() = endScreenCase(UserType.OFFER, NO_INVOLVEMENT, Expected.DEFAULT)
+    @Test fun offerHelp_c12_outingsBothActionsAndResources() = endScreenCase(UserType.OFFER, OUTINGS_BOTH_RESOURCES, Expected.OUTINGS_WITH_EVENTS)
+    @Test fun offerHelp_c13_bothActionsAndResources() = endScreenCase(UserType.OFFER, BOTH_AND_RESOURCES, Expected.BOTH_ACTIONS)
     @Test fun offerHelp_c11_outingsNoInterestsAllPages() = endScreenCase(UserType.OFFER, NO_INTERESTS, Expected.OUTINGS_WITH_EVENTS)
 
     // =================================================================== DEMANDER DE L'AIDE (isolé / précaire)
@@ -173,6 +175,8 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
     @Test fun askHelp_c08_resourcesOnly() = endScreenCase(UserType.ASK, RESOURCES_ONLY, Expected.RESOURCES)
     @Test fun askHelp_c09_neighborhoodsOnly() = endScreenCase(UserType.ASK, NEIGHBORHOODS_ONLY, Expected.NEIGHBORHOODS)
     @Test fun askHelp_c10_noInvolvement() = endScreenCase(UserType.ASK, NO_INVOLVEMENT, Expected.DEFAULT)
+    @Test fun askHelp_c12_outingsBothActionsAndResources() = endScreenCase(UserType.ASK, OUTINGS_BOTH_RESOURCES, Expected.OUTINGS_WITH_EVENTS)
+    @Test fun askHelp_c13_bothActionsAndResources() = endScreenCase(UserType.ASK, BOTH_AND_RESOURCES, Expected.ASK_HELP)
     @Test fun askHelp_c11_outingsNoInterestsAllPages() = endScreenCase(UserType.ASK, NO_INTERESTS, Expected.OUTINGS_WITH_EVENTS)
 
     /** Signal A du profil précaire : `preference == "contribution"` alors que l'objectif de l'utilisateur n'est pas « isolé » (les disponibilités ne sont pas sautées). */
@@ -678,6 +682,21 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
             zone = emptyList(),
             expectedCards = listOf("Evt sport 1", "Evt sport 2"),
             expectedCalls = listOf(1 to "sport"),
+        )
+
+        val OUTINGS_BOTH_RESOURCES = Config(
+            "c12_outings_both_actions_and_resources",
+            involvements = listOf("resources", "both_actions", "outings"), interests = INTERESTS,
+            matching = listOf(ev(1, "Evt sport 1", 3), ev(2, "Evt sport 2", 4)),
+            zone = emptyList(),
+            expectedCards = listOf("Evt sport 1", "Evt sport 2"),
+            expectedCalls = listOf(1 to "sport"),
+        )
+
+        val BOTH_AND_RESOURCES = Config(
+            "c13_both_actions_and_resources",
+            involvements = listOf("resources", "both_actions"), interests = INTERESTS,
+            matching = listOf(ev(1, "Evt sport 1", 3)), zone = listOf(ev(2, "Evt zone 2", 2)),
         )
 
         val BOTH_ONLY = Config(
