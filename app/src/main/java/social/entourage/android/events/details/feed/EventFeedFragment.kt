@@ -434,13 +434,17 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
     private fun handleRegisteredBanner() {
         binding.registeredBanner.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         binding.registeredBanner.setContent {
+            // Accord « inscrit / inscrite / inscrit·e » selon le genre du profil connecté
+            val wording = registrationWordingFor(EntourageApplication.me(requireContext())?.gender)
             EventRegistrationStatus(
                 state = registrationStatus.value,
+                wording = wording,
                 onUnregisterClick = { isUnregisterSheetVisible.value = true },
                 onToastDismiss = { registrationStatus.value = RegistrationStatusState.HIDDEN },
             )
             if (isUnregisterSheetVisible.value) {
                 UnregisterEventSheet(
+                    wording = wording,
                     onConfirm = {
                         isUnregisterSheetVisible.value = false
                         isUnregisteringFromBanner = true

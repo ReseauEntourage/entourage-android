@@ -332,14 +332,6 @@
                                 android:layout_marginTop="12dp"
                                 app:icon="@{@drawable/ic_location}" />
 
-                            <!-- Statut d'inscription (EN-9897) : Compose, pleine largeur (marges négatives = le padding de 28dp d'event_layout). -->
-                            <androidx.compose.ui.platform.ComposeView
-                                android:id="@+id/registered_banner"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="-28dp"
-                                android:layout_marginEnd="-28dp" />
-
                             <include
                                 android:id="@+id/organizer"
                                 layout="@layout/layout_event_information"
@@ -359,6 +351,14 @@
                                 android:textColor="?attr/a11yTextOrange"
                                 android:fontFamily="@font/nunitosans_regular"
                                 android:visibility="gone"/>
+
+                            <!-- Statut d'inscription (EN-9897) : Compose, sous le bloc « Organisé par », pleine largeur (marges négatives = le padding de 28dp d'event_layout). -->
+                            <androidx.compose.ui.platform.ComposeView
+                                android:id="@+id/registered_banner"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="-28dp"
+                                android:layout_marginEnd="-28dp" />
 
                             <include
                                 android:id="@+id/places_limit"

@@ -1,5 +1,6 @@
 package social.entourage.android.events.details.feed
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -50,7 +51,7 @@ import social.entourage.android.ui.theme.NunitoSansRegular
 import social.entourage.android.ui.theme.NunitoSansSemiBold
 import social.entourage.android.ui.theme.QuicksandBold
 
-/** Ce que la zone « statut d'inscription » affiche sous les infos de l'événement (EN-9897). */
+/** Ce que la zone « statut d'inscription » affiche sous le bloc « Organisé par » (EN-9897). */
 enum class RegistrationStatusState {
     /** Non inscrit, ou organisateur : rien. */
     HIDDEN,
@@ -63,6 +64,30 @@ enum class RegistrationStatusState {
 }
 
 // Valeurs de la maquette Claude Design « Inscrit — Statut visible » (écrans principal, modale, après désinscription).
+/** Accord de « inscrit·e » selon le genre de l'utilisateur connecté (`User.gender` : `female` / `male` / `secret`). */
+enum class RegistrationWording { FEMININE, MASCULINE, NEUTRAL }
+
+/** `female` → féminin, `male` → masculin ; `secret`, vide ou inconnu → forme neutre « inscrit·e ». */
+fun registrationWordingFor(gender: String?): RegistrationWording = when (gender) {
+    "female" -> RegistrationWording.FEMININE
+    "male" -> RegistrationWording.MASCULINE
+    else -> RegistrationWording.NEUTRAL
+}
+
+@StringRes
+private fun RegistrationWording.bannerTitleRes(): Int = when (this) {
+    RegistrationWording.FEMININE -> R.string.event_registered_banner_title_female
+    RegistrationWording.MASCULINE -> R.string.event_registered_banner_title_male
+    RegistrationWording.NEUTRAL -> R.string.event_registered_banner_title
+}
+
+@StringRes
+private fun RegistrationWording.stayRes(): Int = when (this) {
+    RegistrationWording.FEMININE -> R.string.event_unregister_dialog_stay_female
+    RegistrationWording.MASCULINE -> R.string.event_unregister_dialog_stay_male
+    RegistrationWording.NEUTRAL -> R.string.event_unregister_dialog_stay
+}
+
 private val BannerBackground = Color(0xFFDEF1E8)
 private val BannerBorder = Color(0xFFC4E3CF)
 private val CheckGreen = Color(0xFF208054)
@@ -73,10 +98,11 @@ private val Danger = Color(0xFFC42B30)
 
 private const val TOAST_DURATION_MS = 5_000L
 
-/** Zone de statut d'inscription : à placer pleine largeur juste sous titre / date / lieu. Vide quand [state] vaut [RegistrationStatusState.HIDDEN]. */
+/** Zone de statut d'inscription : à placer pleine largeur sous le bloc « Organisé par ». Vide quand [state] vaut [RegistrationStatusState.HIDDEN]. */
 @Composable
 fun EventRegistrationStatus(
     state: RegistrationStatusState,
+    wording: RegistrationWording,
     onUnregisterClick: () -> Unit,
     onToastDismiss: () -> Unit,
 ) {
@@ -84,7 +110,7 @@ fun EventRegistrationStatus(
     Column(Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(14.dp))
         when (state) {
-            RegistrationStatusState.REGISTERED -> RegisteredBanner(onUnregisterClick)
+            RegistrationStatusState.REGISTERED -> RegisteredBanner(wording, onUnregisterClick)
             RegistrationStatusState.CANCELLED -> CancelledToast(onToastDismiss)
             RegistrationStatusState.HIDDEN -> Unit
         }
@@ -92,8 +118,8 @@ fun EventRegistrationStatus(
 }
 
 @Composable
-private fun RegisteredBanner(onClick: () -> Unit) {
-    val title = stringResource(R.string.event_registered_banner_title)
+private fun RegisteredBanner(wording: RegistrationWording, onClick: () -> Unit) {
+    val title = stringResource(wording.bannerTitleRes())
     val action = stringResource(R.string.event_registered_banner_action)
     val description = "$title — $action"
     Row(
@@ -229,10 +255,11 @@ private fun CheckMark(
     }
 }
 
-/** Modale de confirmation (bottom sheet) ouverte par le bandeau : « Me désinscrire » ou « Rester inscrit·e ». */
+/** Modale de confirmation (bottom sheet) ouverte par le bandeau : « Me désinscrire » ou « Rester inscrit·e » (accordé selon le genre). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UnregisterEventSheet(
+    wording: RegistrationWording,
     onConfirm: () -> Unit,
     onStay: () -> Unit,
 ) {
@@ -292,7 +319,7 @@ fun UnregisterEventSheet(
                     onClick = onConfirm,
                 )
                 SheetButton(
-                    text = stringResource(R.string.event_unregister_dialog_stay),
+                    text = stringResource(wording.stayRes()),
                     containerColor = Color.White,
                     contentColor = ColorOrange,
                     border = BorderStroke(1.5.dp, SheetHandle),

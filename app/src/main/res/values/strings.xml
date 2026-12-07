@@ -3811,11 +3811,15 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="accessibility_state_on">Contraste amélioré activé</string>
     <string name="accessibility_state_off">Contraste amélioré désactivé</string>
     <string name="event_registered_banner_title">Vous êtes inscrit·e</string>
+    <string name="event_registered_banner_title_female">Vous êtes inscrite</string>
+    <string name="event_registered_banner_title_male">Vous êtes inscrit</string>
     <string name="event_registered_banner_action">Se désinscrire</string>
     <string name="event_unregister_dialog_title">Annuler votre inscription ?</string>
     <string name="event_unregister_dialog_body">Votre place sera libérée pour d\'autres participants.</string>
     <string name="event_unregister_dialog_confirm">Me désinscrire</string>
     <string name="event_unregister_dialog_stay">Rester inscrit·e</string>
+    <string name="event_unregister_dialog_stay_female">Rester inscrite</string>
+    <string name="event_unregister_dialog_stay_male">Rester inscrit</string>
     <string name="event_unregister_success_toast">Votre inscription a été annulée.</string>
     <string name="event_unregister_error_toast">Impossible d\'annuler votre inscription. Veuillez réessayer.</string>
     <string name="home_my_events_title">Mes événements</string>

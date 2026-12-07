@@ -2261,11 +2261,15 @@
     <string name="accessibility_state_on">Enhanced contrast on</string>
     <string name="accessibility_state_off">Enhanced contrast off</string>
     <string name="event_registered_banner_title">You\'re registered</string>
+    <string name="event_registered_banner_title_female">You\'re registered</string>
+    <string name="event_registered_banner_title_male">You\'re registered</string>
     <string name="event_registered_banner_action">Unregister</string>
     <string name="event_unregister_dialog_title">Cancel your registration?</string>
     <string name="event_unregister_dialog_body">Your spot will be freed up for other participants.</string>
     <string name="event_unregister_dialog_confirm">Unregister me</string>
     <string name="event_unregister_dialog_stay">Stay registered</string>
+    <string name="event_unregister_dialog_stay_female">Stay registered</string>
+    <string name="event_unregister_dialog_stay_male">Stay registered</string>
     <string name="event_unregister_success_toast">Your registration has been cancelled.</string>
     <string name="event_unregister_error_toast">Unable to cancel your registration. Please try again.</string>
     <string name="home_my_events_title">My events</string>
