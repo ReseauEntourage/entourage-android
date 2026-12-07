@@ -170,9 +170,9 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
     @Test fun askHelp_c05_outingsNoEventAtAll() = endScreenCase(UserType.ASK, NO_EVENT, Expected.NO_EVENT)
     @Test fun askHelp_c06_outingsAndBothActions() = endScreenCase(UserType.ASK, OUTINGS_AND_BOTH, Expected.OUTINGS_WITH_EVENTS)
     @Test fun askHelp_c07_bothActionsOnly() = endScreenCase(UserType.ASK, BOTH_ONLY, Expected.ASK_HELP)
-    @Test fun askHelp_c08_resourcesOnly() = endScreenCase(UserType.ASK, RESOURCES_ONLY, Expected.ASK_HELP)
-    @Test fun askHelp_c09_neighborhoodsOnly() = endScreenCase(UserType.ASK, NEIGHBORHOODS_ONLY, Expected.ASK_HELP)
-    @Test fun askHelp_c10_noInvolvement() = endScreenCase(UserType.ASK, NO_INVOLVEMENT, Expected.ASK_HELP)
+    @Test fun askHelp_c08_resourcesOnly() = endScreenCase(UserType.ASK, RESOURCES_ONLY, Expected.RESOURCES)
+    @Test fun askHelp_c09_neighborhoodsOnly() = endScreenCase(UserType.ASK, NEIGHBORHOODS_ONLY, Expected.NEIGHBORHOODS)
+    @Test fun askHelp_c10_noInvolvement() = endScreenCase(UserType.ASK, NO_INVOLVEMENT, Expected.DEFAULT)
     @Test fun askHelp_c11_outingsNoInterestsAllPages() = endScreenCase(UserType.ASK, NO_INTERESTS, Expected.OUTINGS_WITH_EVENTS)
 
     /** Signal A du profil précaire : `preference == "contribution"` alors que l'objectif de l'utilisateur n'est pas « isolé » (les disponibilités ne sont pas sautées). */

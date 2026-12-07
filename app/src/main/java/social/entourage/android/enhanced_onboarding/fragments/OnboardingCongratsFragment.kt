@@ -196,8 +196,8 @@ class OnboardingCongratsFragment: Fragment() {
                     "categoriesList=$categoriesList"
         )
 
-        // Profil "solliciter" (préférence contribution ou personne isolée) : toujours une demande d'aide, quels que
-        // soient les souhaits sélectionnés (ce profil ne peut que solliciter, jamais contribuer)
+        // Même ordre pour tous les profils ; le profil "solliciter" (préférence contribution ou personne isolée)
+        // voit seulement la variante « demande » de l'écran both_actions (il ne peut que solliciter, jamais contribuer)
         val screen = resolveOnboardingEndScreen(
             involvements = categoriesList,
             isAskingProfile = viewModel.isAskingProfile(),

@@ -14,8 +14,9 @@ enum class OnboardingEndScreen(val category: String) {
 }
 
 /**
- * Priorité : `outings` (tous profils, précaire compris) > profil qui sollicite (précaire) > liste vide
- * > `both_actions` > `resources` > `neighborhoods`.
+ * Priorité, identique pour tous les profils : `outings` > liste vide > `both_actions` > `resources` > `neighborhoods`.
+ * Un profil qui sollicite (précaire, isolé) suit le même ordre ; seul l'écran `both_actions` change de contenu
+ * (`ASK_HELP` : « première demande » au lieu de « première action solidaire »).
  */
 fun resolveOnboardingEndScreen(
     involvements: List<String>,
@@ -24,9 +25,9 @@ fun resolveOnboardingEndScreen(
 ): OnboardingEndScreen = when {
     involvements.contains("outings") ->
         if (haveEvent) OnboardingEndScreen.OUTINGS_WITH_EVENTS else OnboardingEndScreen.OUTINGS_WITHOUT_EVENTS
-    isAskingProfile -> OnboardingEndScreen.ASK_HELP
     involvements.isEmpty() -> OnboardingEndScreen.DEFAULT
-    involvements.contains("both_actions") -> OnboardingEndScreen.BOTH_ACTIONS
+    involvements.contains("both_actions") ->
+        if (isAskingProfile) OnboardingEndScreen.ASK_HELP else OnboardingEndScreen.BOTH_ACTIONS
     involvements.contains("resources") -> OnboardingEndScreen.RESOURCES
     involvements.contains("neighborhoods") -> OnboardingEndScreen.NEIGHBORHOODS
     else -> OnboardingEndScreen.UNKNOWN

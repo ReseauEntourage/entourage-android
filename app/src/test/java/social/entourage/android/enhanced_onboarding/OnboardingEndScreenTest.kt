@@ -48,10 +48,13 @@ class OnboardingEndScreenTest {
         )
     }
 
-    @Test fun askingProfileWithoutOutingsUnchanged() {
+    @Test fun askingProfileWithoutOutingsFollowsTheNormalOrder() {
         assertEquals(OnboardingEndScreen.ASK_HELP, resolve("both_actions", asking = true))
-        assertEquals(OnboardingEndScreen.ASK_HELP, resolve(asking = true))
-        assertEquals("ask_help", resolve("resources", asking = true).category)
+        assertEquals(OnboardingEndScreen.ASK_HELP, resolve("resources", "both_actions", asking = true))
+        assertEquals(OnboardingEndScreen.RESOURCES, resolve("resources", asking = true))
+        assertEquals(OnboardingEndScreen.RESOURCES, resolve("neighborhoods", "resources", asking = true))
+        assertEquals(OnboardingEndScreen.NEIGHBORHOODS, resolve("neighborhoods", asking = true))
+        assertEquals(OnboardingEndScreen.DEFAULT, resolve(asking = true))
     }
 
     @Test fun emptyInvolvementsShowDefaultEventScreen() {
