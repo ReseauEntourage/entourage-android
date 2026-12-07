@@ -2262,6 +2262,7 @@
     <string name="event_registered_banner_title">You\'re registered</string>
     <string name="event_registered_banner_action">Unregister</string>
     <string name="event_unregister_dialog_title">Cancel your registration?</string>
+    <string name="event_unregister_dialog_body">Your spot will be freed up for other participants.</string>
     <string name="event_unregister_dialog_confirm">Unregister me</string>
     <string name="event_unregister_dialog_stay">Stay registered</string>
     <string name="event_unregister_success_toast">Your registration has been cancelled.</string>

@@ -16,6 +16,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.getColor
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.setFragmentResultListener
@@ -98,6 +100,8 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
     ) { }
     private var signable = false
     private var isUnregisteringFromBanner = false
+    private val registrationStatus = mutableStateOf(RegistrationStatusState.HIDDEN)
+    private val isUnregisterSheetVisible = mutableStateOf(false)
 
     private var memberList: MutableList<EntourageUser> = mutableListOf()
 
@@ -418,21 +422,32 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         }
     }
 
+    /** Inscrit (et pas organisateur) : bandeau. Sinon rien, sauf le toast « inscription annulée » qui reste jusqu'à sa fermeture. */
     private fun setupRegisteredBanner() {
-        binding.registeredBanner.isVisible = event?.member == true && !iAmOrganiser
+        registrationStatus.value = when {
+            event?.member == true && !iAmOrganiser -> RegistrationStatusState.REGISTERED
+            registrationStatus.value == RegistrationStatusState.CANCELLED -> RegistrationStatusState.CANCELLED
+            else -> RegistrationStatusState.HIDDEN
+        }
     }
 
     private fun handleRegisteredBanner() {
-        binding.registeredBanner.setOnClickListener {
-            CustomAlertDialog.showWithNoDefined(
-                requireContext(),
-                getString(R.string.event_unregister_dialog_title),
-                "",
-                getString(R.string.event_unregister_dialog_confirm),
-                getString(R.string.event_unregister_dialog_stay)
-            ) {
-                isUnregisteringFromBanner = true
-                eventPresenter.leaveEvent(eventId)
+        binding.registeredBanner.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        binding.registeredBanner.setContent {
+            EventRegistrationStatus(
+                state = registrationStatus.value,
+                onUnregisterClick = { isUnregisterSheetVisible.value = true },
+                onToastDismiss = { registrationStatus.value = RegistrationStatusState.HIDDEN },
+            )
+            if (isUnregisterSheetVisible.value) {
+                UnregisterEventSheet(
+                    onConfirm = {
+                        isUnregisterSheetVisible.value = false
+                        isUnregisteringFromBanner = true
+                        eventPresenter.leaveEvent(eventId)
+                    },
+                    onStay = { isUnregisterSheetVisible.value = false },
+                )
             }
         }
     }
@@ -793,10 +808,10 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
             return
         }
         event?.member = false
-        setupRegisteredBanner()
+        // Le toast sombre remplace le bandeau vert (maquette « Après désinscription »).
+        registrationStatus.value = RegistrationStatusState.CANCELLED
         setupEventJoinButton()
         updateDiscussionVisibility()
-        Toast.makeText(requireContext(), R.string.event_unregister_success_toast, Toast.LENGTH_LONG).show()
         eventPresenter.getEvent(eventId.toString())
     }
 

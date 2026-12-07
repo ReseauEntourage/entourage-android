@@ -3812,6 +3812,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="event_registered_banner_title">Vous êtes inscrit·e</string>
     <string name="event_registered_banner_action">Se désinscrire</string>
     <string name="event_unregister_dialog_title">Annuler votre inscription ?</string>
+    <string name="event_unregister_dialog_body">Votre place sera libérée pour d\'autres participants.</string>
     <string name="event_unregister_dialog_confirm">Me désinscrire</string>
     <string name="event_unregister_dialog_stay">Rester inscrit·e</string>
     <string name="event_unregister_success_toast">Votre inscription a été annulée.</string>
