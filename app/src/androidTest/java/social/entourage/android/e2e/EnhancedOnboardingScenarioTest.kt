@@ -207,14 +207,14 @@ class EnhancedOnboardingScenarioTest : EntourageTestAfterLogin() {
         eventually { onView(withId(R.id.tv_title)).check(matches(withText(R.string.onboarding_experience_event_title))) }
         onView(withId(R.id.tv_description)).check(matches(withText(R.string.onboarding_experience_event_content)))
         onView(withId(R.id.button_start)).check(matches(withText(R.string.onboarding_experience_event_button)))
-        onView(withId(R.id.button_skip)).check(matches(withText(R.string.onboarding_congrats_skip)))
+        onView(withId(R.id.button_skip)).check(matches(withText(R.string.onboarding_experience_event_skip)))
         onView(withId(R.id.button_start)).check(matches(isDisplayed()))
         onView(withId(R.id.button_skip)).check(matches(isDisplayed()))
         onView(withId(R.id.btn_back)).check(matches(not(isDisplayed())))
 
-        // Illustration + badge à la place de l'animation
+        // Illustration (avec croix de fermeture, sans badge) à la place de l'animation
         onView(withId(R.id.card_outings_illustration)).check(matches(isDisplayed()))
-        onView(withId(R.id.tv_outings_badge)).check(matches(withText(R.string.onboarding_experience_event_badge)))
+        onView(withId(R.id.btn_outings_close)).check(matches(isDisplayed()))
         onView(withId(R.id.lottie_animation)).check(matches(not(isDisplayed())))
         endShots.shoot("outings_avec_evenements_haut")
 

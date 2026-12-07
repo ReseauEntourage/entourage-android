@@ -92,7 +92,8 @@ fun OnboardingEventRow(event: OnboardingEventUi, onClick: () -> Unit) {
             Icon(
                 painter = painterResource(R.drawable.ic_onboarding_event_calendar),
                 contentDescription = null,
-                tint = ColorOrange,
+                // Orange déjà dans le vecteur : pas de teinte, donc rien qui puisse le rendre transparent
+                tint = Color.Unspecified,
                 modifier = Modifier.size(22.dp),
             )
         }

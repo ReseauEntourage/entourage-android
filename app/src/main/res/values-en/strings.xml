@@ -1630,9 +1630,10 @@
     <string name="onboarding_congrats_leave">Browse events</string>
     <string name="onboarding_congrats_skip">Later</string>
     <string name="onboarding_experience_event_title">Friendly activities are waiting for you!</string>
-    <string name="onboarding_experience_event_content">To build real friendships, on an equal footing. Simple moments, in person or online.</string>
+    <string name="onboarding_experience_event_content">Simple moments, in person or online. To experience meetings on an equal footing.</string>
     <string name="onboarding_experience_event_button">See all events</string>
-    <string name="onboarding_experience_event_badge">Between members · Peer to peer</string>
+    <string name="onboarding_experience_event_skip">Go to the home page</string>
+    <string name="onboarding_experience_event_close">Close</string>
     <string name="onboarding_congrats_temporary_title">Your personalized experience is (almost) ready!</string>
     <string name="onboarding_congrats_temporary_content">Thank you for sharing your enthusiasm and interests. We look forward to offering you personalized events soon.\nStay tuned!</string>
     <string name="notif_ask_page_title">Enable notifications to stay updated on everything</string>

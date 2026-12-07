@@ -2880,9 +2880,10 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="onboarding_experience_resource_button">Démarrer le quiz</string>
 
     <string name="onboarding_experience_event_title">Des activités conviviales vous attendent !</string>
-    <string name="onboarding_experience_event_content">Pour créer de vrais liens d\'amitié, d\'égal à égal. Des moments simples, en présentiel ou en ligne.</string>
+    <string name="onboarding_experience_event_content">Des moments simples, en présentiel ou en ligne. Pour vivre des rencontres d\'égal à égal.</string>
     <string name="onboarding_experience_event_button">Voir tous les événements</string>
-    <string name="onboarding_experience_event_badge">Entre membres · D\'égal à égal</string>
+    <string name="onboarding_experience_event_skip">Aller à la page d\'accueil</string>
+    <string name="onboarding_experience_event_close">Fermer</string>
 
     <string name="onboarding_no_event_title">Pas d’événements près de chez vous ? Créez le vôtre !</string>
     <string name="onboarding_no_event_content">Aucun événement est prévu près de chez vous pour l’instant, mais vous pouvez proposer un moment de partage et inviter vos voisins à participer.</string>

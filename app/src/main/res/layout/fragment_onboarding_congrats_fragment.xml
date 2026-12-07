@@ -65,19 +65,17 @@
                             android:importantForAccessibility="no"
                             android:src="@drawable/onboarding_outings_end"/>
 
-                        <TextView
-                            android:id="@+id/tv_outings_badge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="bottom|start"
-                            android:layout_margin="12dp"
-                            android:background="@drawable/shape_onboarding_badge"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="6dp"
-                            android:text="@string/onboarding_experience_event_badge"
-                            android:textColor="?attr/a11yTextOrange"
-                            android:textSize="12sp"
-                            android:fontFamily="@font/quicksand_bold"/>
+                        <ImageButton
+                            android:id="@+id/btn_outings_close"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:layout_gravity="top|end"
+                            android:layout_margin="4dp"
+                            android:background="@drawable/bg_onboarding_close_button"
+                            android:contentDescription="@string/onboarding_experience_event_close"
+                            android:padding="18dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_onboarding_close_white"/>
                     </FrameLayout>
                 </com.google.android.material.card.MaterialCardView>
 

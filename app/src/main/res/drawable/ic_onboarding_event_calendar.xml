@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material « calendar_view_month » (24 dp), teinté en orange du design system par l'appelant. -->
+<!--
+    Pictogramme calendrier de l'écran de fin d'onboarding (EN-9894), en orange du design system.
+    Volontairement rudimentaire : uniquement des commandes absolues M/H/V/Z, jamais de courbe, d'arc ni de
+    « m » relatif après un « Z », et des sous-tracés qui ne se chevauchent pas, pour que tous les parseurs de
+    vecteurs (AAPT2, VectorDrawable, ImageVector Compose) le rendent à l'identique.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#FF000000"
-        android:pathData="M4,20q-0.82,0-1.41-0.59T2,18V6Q2,5.18 2.59,4.59T4,4H20q0.83,0 1.41,0.59Q22,5.18 22,6V18q0,0.82-0.59,1.41T20,20H4Zm0-9H8V6H4v5Zm6,0h4V6H10v5Zm6,0h4V6H16v5ZM8,18V13H4v5H8Zm2,0h4V13H10v5Zm6,0h4V13H16v5Z"/>
+        android:fillColor="#FF9739"
+        android:fillType="evenOdd"
+        android:pathData="M3,5H21V21H3Z M5,10V19H19V10Z" />
+    <path
+        android:fillColor="#FF9739"
+        android:pathData="M7,2H9V7H7Z M15,2H17V7H15Z M7,12H9V14H7Z M11,12H13V14H11Z M15,12H17V14H15Z M7,15H9V17H7Z M11,15H13V17H11Z" />
 </vector>

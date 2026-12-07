@@ -73,11 +73,9 @@ class OnboardingCongratsFragment: Fragment() {
         binding.lottieAnimation.setAnimation(R.raw.congrats_animation)
         binding.lottieAnimation.playAnimation()
         binding.buttonStart.setOnClickListener { onPrimaryButtonClick() }
-        binding.buttonSkip.setOnClickListener {
-            AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_skip_clic)
-            // "Plus tard" doit fermer l'onboarding vers la home, pas suivre le même CTA que le bouton principal
-            viewModel.registerAndQuit(null)
-        }
+        binding.buttonSkip.setOnClickListener { onSkipClick() }
+        // Croix de l'illustration : même action que le lien secondaire
+        binding.btnOutingsClose.setOnClickListener { onSkipClick() }
         binding.composeEvents.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         binding.composeEvents.setContent {
             OnboardingEventsList(eventCards, onClick = { onEventClick(it) })
@@ -110,12 +108,18 @@ class OnboardingCongratsFragment: Fragment() {
 
     /**
      * Un tap sur une card ouvre la fiche de l'événement par-dessus l'écran de fin, qui reste en place :
-     * l'onboarding ne se ferme que par le bouton principal ou « Plus tard ». Sans id exploitable : comme le bouton principal.
+     * l'onboarding ne se ferme que par le bouton principal, le lien secondaire ou la croix. Sans id exploitable : comme le bouton principal.
      */
     private fun onEventClick(event: OnboardingEventUi) {
         val eventId = event.id ?: return onPrimaryButtonClick()
         AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_congrats_clic_on_ + category)
         startActivity(Intent(requireContext(), EventFeedActivity::class.java).putExtra(Const.EVENT_ID, eventId))
+    }
+
+    /** Lien secondaire et croix : ferment l'onboarding vers la home, sans catégorie, pas comme le bouton principal. */
+    private fun onSkipClick() {
+        AnalyticsEvents.logEvent(AnalyticsEvents.onboarding_end_skip_clic)
+        viewModel.registerAndQuit(null)
     }
 
     private fun onPrimaryButtonClick() {
@@ -164,7 +168,7 @@ class OnboardingCongratsFragment: Fragment() {
         binding.viewParent.visibility = View.VISIBLE
     }
 
-    /** Illustration, badge et mini-cards à la place de l'animation (EN-9894). */
+    /** Illustration (avec sa croix) et mini-cards à la place de l'animation (EN-9894). */
     private fun showOutingsWithEventsContent() {
         binding.lottieAnimation.cancelAnimation()
         binding.lottieAnimation.visibility = View.GONE
@@ -213,6 +217,7 @@ class OnboardingCongratsFragment: Fragment() {
                 titleRes = R.string.onboarding_experience_event_title
                 contentRes = R.string.onboarding_experience_event_content
                 buttonTextRes = R.string.onboarding_experience_event_button
+                binding.buttonSkip.setText(R.string.onboarding_experience_event_skip)
             }
             OnboardingEndScreen.OUTINGS_WITHOUT_EVENTS -> {
                 titleRes = R.string.onboarding_no_event_title
