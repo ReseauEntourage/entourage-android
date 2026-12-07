@@ -3,7 +3,9 @@ package social.entourage.android.enhanced_onboarding
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import social.entourage.android.api.model.EventMetadata
 import social.entourage.android.api.model.Events
+import java.util.Date
 
 /** Chargement des événements de l'écran de fin d'onboarding (EN-9894, design D3). */
 class OnboardingEventsLoaderTest {
@@ -91,17 +93,27 @@ class OnboardingEventsLoaderTest {
         assertEquals(listOf(1 to "sport", 2 to "sport", 3 to "sport"), script.calls)
     }
 
-    @Test fun paginationKeepsTheFilterThatProducedTheFirstPage() {
-        val script = Script(
-            mapOf(
-                (1 to "sport") to emptyList(),
-                (1 to "") to events(1..3),
-                (2 to "") to events(4..4),
-            )
-        )
-        val result = run(script, "sport")
-        assertEquals(events(1..4), result.all)
-        assertEquals(listOf(1 to "sport", 1 to "", 2 to ""), script.calls)
+    @Test fun fallbackKeepsTheFiveSoonestEventsAndLoadsNoMore() {
+        // 7 événements de la zone, dans le désordre : seuls les 5 plus proches dans le temps sont gardés, du plus proche au plus éloigné.
+        val zone = listOf(5, 1, 7, 3, 2, 6, 4).map { Events(id = it, title = "e$it", metadata = EventMetadata(startsAt = Date(it * 1000L))) }
+        val script = Script(mapOf((1 to "sport") to emptyList(), (1 to "") to zone))
+        val result = run(script, "sport", OnboardingEventsLoader(perPage = 7, fetchPage = script::fetch))
+        assertEquals(listOf(1, 2, 3, 4, 5), result.firstPage?.map { it.id })
+        assertEquals(false, result.filteredByInterests)
+        assertTrue(result.nextPages.isEmpty())
+        assertEquals(listOf(1 to "sport", 1 to ""), script.calls)
+    }
+
+    @Test fun fallbackPutsEventsWithoutDateLast() {
+        val zone = listOf(Events(id = 9, title = "sans date")) + (1..5).map { Events(id = it, title = "e$it", metadata = EventMetadata(startsAt = Date(it * 1000L))) }
+        val script = Script(mapOf((1 to "sport") to emptyList(), (1 to "") to zone))
+        val result = run(script, "sport", OnboardingEventsLoader(perPage = 10, fetchPage = script::fetch))
+        assertEquals(listOf(1, 2, 3, 4, 5), result.firstPage?.map { it.id })
+    }
+
+    @Test fun matchingInterestsStayUnlimited() {
+        val script = Script(mapOf((1 to "sport") to events(1..3), (2 to "sport") to events(4..6), (3 to "sport") to events(7..8)))
+        assertEquals(8, run(script, "sport").all.size)
     }
 
     @Test fun incompleteFirstPageDoesNotLoadMore() {
