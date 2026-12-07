@@ -719,14 +719,8 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                         eventPresenter.cancelEvent(eventId)
                     }
                 } else {
-                    CustomAlertDialog.showWithCancelFirst(
-                        requireContext(),
-                        getString(R.string.leave_event),
-                        getString(R.string.leave_event_dialog_content),
-                        getString(R.string.exit)
-                    ) {
-                        eventPresenter.leaveEvent(eventId)
-                    }
+                    // Même feuille de confirmation que le bandeau « Vous êtes inscrit·e » (EN-9897)
+                    isUnregisterSheetVisible.value = true
                 }
                 return@setOnClickListener
             }
@@ -878,6 +872,10 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
     private fun onFragmentResult() {
         setFragmentResultListener(Const.REQUEST_KEY_SHOULD_REFRESH) { _, bundle ->
             if (bundle.getBoolean(Const.SHOULD_REFRESH)) eventPresenter.getEvent(eventId.toString())
+        }
+        // « Quitter l'événement » du menu « … » : même feuille de confirmation que le bandeau (EN-9897)
+        setFragmentResultListener(Const.REQUEST_KEY_UNREGISTER_EVENT) { _, _ ->
+            isUnregisterSheetVisible.value = true
         }
     }
 

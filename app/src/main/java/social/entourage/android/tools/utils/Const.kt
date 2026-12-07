@@ -32,6 +32,8 @@ object Const {
     const val AMBASSADOR = "ambassador"
     const val SHOULD_REFRESH = "should_refresh"
     const val REQUEST_KEY_SHOULD_REFRESH = "request_key_should_refresh"
+    /** Demande à la page événement d'ouvrir la feuille « Annuler votre inscription ? » (EN-9897). */
+    const val REQUEST_KEY_UNREGISTER_EVENT = "request_key_unregister_event"
     const val ROUNDED_CORNERS_IMAGES = 14
     const val SHOULD_OPEN_KEYBOARD = "should_open_keyboard"
     const val IS_MEMBER = "is_member"

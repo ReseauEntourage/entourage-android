@@ -680,6 +680,10 @@ class ActionSheetFragment : BottomSheetDialogFragment() {
                             dismiss()
                             activity?.finish()
                         }
+                    } else if (headerFromEventFeed) {
+                        // Depuis la page événement : même feuille de confirmation que le bandeau (EN-9897)
+                        parentFragmentManager.setFragmentResult(Const.REQUEST_KEY_UNREGISTER_EVENT, Bundle())
+                        dismiss()
                     } else {
                         CustomAlertDialog.showWithCancelFirst(
                             requireContext(),
