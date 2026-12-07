@@ -2273,9 +2273,11 @@
     <string name="event_unregister_success_toast">Your registration has been cancelled.</string>
     <string name="event_unregister_error_toast">Unable to cancel your registration. Please try again.</string>
     <string name="home_my_events_title">My events</string>
-    <string name="home_my_events_registered_badge">✓ Registered</string>
+    <string name="home_my_events_see_all">See all</string>
+    <string name="home_my_events_registered_badge">Registered</string>
     <string name="home_my_events_online">Online</string>
     <string name="home_my_events_empty_title">Meet your neighbors</string>
+    <string name="home_my_events_empty_subtitle">Meetups near you to share friendly moments.</string>
     <string name="home_my_events_empty_see">See events</string>
     <string name="home_my_events_empty_create">Suggest an event</string>
 </resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Illustration de l'état vide de « Mes événements » sur la home (EN-9899), d'après la maquette Claude Design. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#FFF5EB"
+        android:pathData="M48,4 C72.301,4 92,23.699 92,48 C92,72.301 72.301,92 48,92 C23.699,92 4,72.301 4,48 C4,23.699 23.699,4 48,4Z" />
+    <path
+        android:fillColor="#FFEADC"
+        android:pathData="M30,28 H66 C70.418,28 74,31.582 74,36 V62 C74,66.418 70.418,70 66,70 H30 C25.582,70 22,66.418 22,62 V36 C22,31.582 25.582,28 30,28Z" />
+    <path
+        android:fillColor="#FF9739"
+        android:pathData="M22,42 V36 C22,31.582 25.582,28 30,28 H66 C70.418,28 74,31.582 74,36 V42 Z M22,38 H74 V42 H22 Z" />
+    <path
+        android:fillColor="#FF9739"
+        android:fillAlpha="0.4"
+        android:pathData="M32,50 H36 C37.105,50 38,50.895 38,52 V54 C38,55.105 37.105,56 36,56 H32 C30.895,56 30,55.105 30,54 V52 C30,50.895 30.895,50 32,50Z" />
+    <path
+        android:fillColor="#FF9739"
+        android:fillAlpha="0.4"
+        android:pathData="M46,50 H50 C51.105,50 52,50.895 52,52 V54 C52,55.105 51.105,56 50,56 H46 C44.895,56 44,55.105 44,54 V52 C44,50.895 44.895,50 46,50Z" />
+    <path
+        android:fillColor="#FF9739"
+        android:fillAlpha="0.4"
+        android:pathData="M60,50 H64 C65.105,50 66,50.895 66,52 V54 C66,55.105 65.105,56 64,56 H60 C58.895,56 58,55.105 58,54 V52 C58,50.895 58.895,50 60,50Z" />
+    <path
+        android:fillColor="#FF9739"
+        android:fillAlpha="0.25"
+        android:pathData="M32,62 H36 C37.105,62 38,62.895 38,64 V66 C38,67.105 37.105,68 36,68 H32 C30.895,68 30,67.105 30,66 V64 C30,62.895 30.895,62 32,62Z" />
+    <path
+        android:fillColor="#FF9739"
+        android:fillAlpha="0.25"
+        android:pathData="M46,62 H50 C51.105,62 52,62.895 52,64 V66 C52,67.105 51.105,68 50,68 H46 C44.895,68 44,67.105 44,66 V64 C44,62.895 44.895,62 46,62Z" />
+    <path
+        android:fillColor="#222222"
+        android:fillAlpha="0.25"
+        android:pathData="M36,22 H36 C37.105,22 38,22.895 38,24 V32 C38,33.105 37.105,34 36,34 H36 C34.895,34 34,33.105 34,32 V24 C34,22.895 34.895,22 36,22Z" />
+    <path
+        android:fillColor="#222222"
+        android:fillAlpha="0.25"
+        android:pathData="M60,22 H60 C61.105,22 62,22.895 62,24 V32 C62,33.105 61.105,34 60,34 H60 C58.895,34 58,33.105 58,32 V24 C58,22.895 58.895,22 60,22Z" />
+    <path
+        android:fillColor="#FFC849"
+        android:pathData="M72,26 C74.209,26 76,27.791 76,30 C76,32.209 74.209,34 72,34 C69.791,34 68,32.209 68,30 C68,27.791 69.791,26 72,26Z" />
+    <path
+        android:pathData="M72,26 V34 M68,30 H76"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeColor="#FFFFFF" />
+</vector>

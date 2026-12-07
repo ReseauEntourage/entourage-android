@@ -3823,9 +3823,11 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="event_unregister_success_toast">Votre inscription a été annulée.</string>
     <string name="event_unregister_error_toast">Impossible d\'annuler votre inscription. Veuillez réessayer.</string>
     <string name="home_my_events_title">Mes événements</string>
-    <string name="home_my_events_registered_badge">✓ Inscrit</string>
+    <string name="home_my_events_see_all">Tout voir</string>
+    <string name="home_my_events_registered_badge">Inscrit</string>
     <string name="home_my_events_online">En visio</string>
     <string name="home_my_events_empty_title">Rencontrez vos voisins</string>
+    <string name="home_my_events_empty_subtitle">Des rencontres près de chez vous pour vivre des moments de convivialité.</string>
     <string name="home_my_events_empty_see">Voir les événements</string>
     <string name="home_my_events_empty_create">Proposer un événement</string>
 </resources>

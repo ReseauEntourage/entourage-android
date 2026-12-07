@@ -136,9 +136,11 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
         composeRule.onNodeWithText(titre).assertIsDisplayed()
         if (events.isEmpty()) {
             composeRule.onNodeWithText(string(R.string.home_my_events_empty_title)).assertIsDisplayed()
+            composeRule.onNodeWithText(string(R.string.home_my_events_empty_subtitle)).assertIsDisplayed()
             composeRule.onNodeWithText(string(R.string.home_my_events_empty_see)).assertIsDisplayed()
             composeRule.onNodeWithText(string(R.string.home_my_events_empty_create)).assertIsDisplayed()
         } else {
+            composeRule.onNodeWithText(string(R.string.home_my_events_see_all)).assertIsDisplayed()
             composeRule.onAllNodesWithText(string(R.string.home_my_events_registered_badge))[0].assertIsDisplayed()
         }
         screenshot.shoot("accueil_mes_evenements")
