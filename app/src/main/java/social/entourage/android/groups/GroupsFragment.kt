@@ -395,7 +395,7 @@ class GroupsFragment : Fragment(), UpdateGroupInter {
         isLoading = false
         presenter.getAllGroups(page, PER_PAGE)
         if (myId != null) {
-            presenter.getMyGroups(pageMy, 100, myId!!)
+            presenter.getMyGroups(pageMy, 100, myId!!, trackLastPage = false)
         }
     }
 

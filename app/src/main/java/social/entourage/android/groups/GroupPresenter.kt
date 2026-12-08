@@ -162,7 +162,8 @@ class GroupPresenter: ViewModel() {
             .enqueue(object : Callback<GroupsListWrapper> {
                 override fun onResponse(call: Call<GroupsListWrapper>, response: Response<GroupsListWrapper>) {
                     response.body()?.let { allGroupsWrapper ->
-                        if (allGroupsWrapper.allGroups.size < groupPerPage) isLastPage = true
+                        // Ne touche pas à isLastPage : il pilote la pagination de « tous les groupes »,
+                        // alors que « mes groupes » est chargé d'un bloc (100) et compte souvent moins de 10 entrées.
                         getAllMyGroups.value = allGroupsWrapper.allGroups
                     }
                 }
@@ -362,7 +363,12 @@ class GroupPresenter: ViewModel() {
             })
     }
 
-    fun getMyGroups(page: Int, per: Int, userId: Int) {
+    /**
+     * @param trackLastPage true pour la liste paginée « Mes groupes » (MyGroupsListFragment) ; false quand
+     * l'appel charge « mes groupes » d'un bloc à côté de « tous les groupes » (GroupsFragment), pour ne pas
+     * marquer à tort la dernière page de la liste principale.
+     */
+    fun getMyGroups(page: Int, per: Int, userId: Int, trackLastPage: Boolean = true) {
         EntourageApplication.get().apiModule.groupRequest.getMyGroups(userId, page, per)
             .enqueue(object : Callback<GroupsListWrapper> {
                 override fun onResponse(
@@ -370,7 +376,7 @@ class GroupPresenter: ViewModel() {
                     response: Response<GroupsListWrapper>
                 ) {
                     response.body()?.let { allGroupsWrapper ->
-                        if (allGroupsWrapper.allGroups.size < groupPerPage) isLastPage = true
+                        if (trackLastPage && allGroupsWrapper.allGroups.size < per) isLastPage = true
                         getAllMyGroups.value = allGroupsWrapper.allGroups
                     }
                 }
