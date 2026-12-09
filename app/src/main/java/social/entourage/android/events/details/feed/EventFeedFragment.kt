@@ -52,6 +52,7 @@ import social.entourage.android.comment.SurveyInteractionListener
 import social.entourage.android.databinding.FragmentFeedEventBinding
 import social.entourage.android.discussions.DetailConversationActivity
 import social.entourage.android.discussions.DiscussionsPresenter
+import social.entourage.android.events.joined.EventJoinedActivity
 import social.entourage.android.events.details.EventDetailVisibility
 import social.entourage.android.events.details.EventViewerRole
 import social.entourage.android.events.sheets.EventSheet
@@ -101,6 +102,10 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
     private var myId: Int? = null
     private val args: EventFeedFragmentArgs by navArgs()
     private var shouldShowPopUp = true
+
+    private val joinedLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) goDiscussion()
+    }
     private var mMap: GoogleMap? = null
     private var iAmOrganiser = false
     private val activityResultLauncher = registerForActivityResult(
@@ -858,14 +863,19 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                 event.member = !event.member
                 //handleCreatePostButton()
                 eventPresenter.getEvent(eventId.toString())
-                goDiscussion()
-                if (event.metadata?.placeLimit != null && event.metadata.placeLimit != 0) {
-                    Toast.makeText(
+                // Écran de confirmation (S02-Inscription) à la place de la conversation : celle-ci s'ouvre
+                // seulement si le message de bienvenue a été publié (RESULT_OK).
+                joinedLauncher.launch(
+                    EventJoinedActivity.intent(
                         requireContext(),
-                        R.string.event_limited_places_request_sent_toast,
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
+                        eventId,
+                        event.title,
+                        event.metadata?.startsAt,
+                        event.metadata?.endsAt,
+                        event.metadata?.displayAddress,
+                        event.metadata?.landscapeUrl,
+                    )
+                )
                 shouldShowPopUp = false
             }
         }

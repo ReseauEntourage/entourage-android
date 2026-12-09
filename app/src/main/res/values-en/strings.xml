@@ -2327,4 +2327,5 @@
     <string name="event_sheet_faq_title">Frequently asked questions</string>
     <string name="event_detail_settings_a11y">Event settings</string>
     <string name="event_detail_map_a11y">Event location on the map</string>
+    <string name="event_joined_message_template_noname">Hello everyone! I\'m looking forward to meeting you!</string>
 </resources>
