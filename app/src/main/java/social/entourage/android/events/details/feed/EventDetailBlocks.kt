@@ -32,6 +32,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import social.entourage.android.R
+import social.entourage.android.home.compose.HomeGlideImage
 import social.entourage.android.events.sheets.EventSheet
 import social.entourage.android.events.sheets.EventSheetCatalog
 import social.entourage.android.ui.theme.ColorOrange
@@ -44,6 +45,7 @@ private val SoftBackground = Color(0xFFFEF5EB)
 private val Ink = Color(0xFF222222)
 private val Muted = Color(0xFF6A6A6A)
 private val Separator = Color(0xFFF3F0EC)
+private val Faint = Color(0xFF9A9A9A)
 
 /**
  * Bloc « La garantie conviviale » du visiteur : bandeau « Première fois ? » (commentaire Jira EN-9906, absent
@@ -151,6 +153,96 @@ private fun GuaranteeRow(@DrawableRes icon: Int, @StringRes boldRes: Int, @Strin
             fontSize = 13.sp,
             lineHeight = 19.sp,
         )
+    }
+}
+
+/**
+ * Encart « Avant l'événement » de l'inscrit (écran `V2-S01b-Inscrit`, change add-participant-before-you-come) :
+ * se présenter dans la discussion (ouvre la conversation), l'organisateur qui accueille (nom « Prénom N. » et photo),
+ * venir comme on est. [hostName] absent : la ligne de l'organisateur n'est pas affichée.
+ */
+@Composable
+fun EventBeforeTheEventBlock(
+    hostName: String?,
+    hostAvatarUrl: String?,
+    onIntroClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(SoftBackground)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.event_before_title),
+            modifier = Modifier.semantics { heading() },
+            color = Ink,
+            fontFamily = QuicksandBold,
+            fontSize = 15.sp,
+            lineHeight = 22.sp,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onIntroClick),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BeforeTile { Icon(painterResource(R.drawable.ic_event_messages), null, tint = ColorOrange, modifier = Modifier.size(20.dp)) }
+            Spacer(Modifier.width(12.dp))
+            BeforeText(R.string.event_before_intro_title, stringResource(R.string.event_before_intro_desc), Modifier.weight(1f))
+            Icon(painterResource(R.drawable.ic_event_chevron), null, tint = Faint, modifier = Modifier.size(16.dp))
+        }
+        if (!hostName.isNullOrBlank()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BeforeTile {
+                    HomeGlideImage(
+                        url = hostAvatarUrl,
+                        modifier = Modifier.size(28.dp),
+                        placeholder = R.drawable.placeholder_user,
+                        circleCrop = true,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                BeforeText(
+                    titleRes = R.string.event_before_host_title,
+                    description = stringResource(R.string.event_before_host_desc),
+                    modifier = Modifier.weight(1f),
+                    titleArg = hostName,
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BeforeTile { Icon(painterResource(R.drawable.ic_event_heart), null, tint = ColorOrange, modifier = Modifier.size(20.dp)) }
+            Spacer(Modifier.width(12.dp))
+            BeforeText(R.string.event_before_asis_title, stringResource(R.string.event_before_asis_desc), Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun BeforeTile(content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(Color.White),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+@Composable
+private fun BeforeText(
+    @StringRes titleRes: Int,
+    description: String,
+    modifier: Modifier = Modifier,
+    titleArg: String? = null,
+) {
+    Column(modifier) {
+        Text(
+            text = if (titleArg != null) stringResource(titleRes, titleArg) else stringResource(titleRes),
+            color = Ink,
+            fontFamily = NunitoSansBold,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+        )
+        Text(text = description, color = Muted, fontFamily = NunitoSansRegular, fontSize = 12.sp, lineHeight = 17.sp)
     }
 }
 

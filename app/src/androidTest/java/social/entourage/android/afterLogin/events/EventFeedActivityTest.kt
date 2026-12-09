@@ -7,6 +7,9 @@ import androidx.test.espresso.Espresso
 import androidx.test.espresso.assertion.ViewAssertions
 import androidx.test.espresso.matcher.ViewMatchers
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
@@ -110,6 +113,7 @@ class EventFeedActivityTest : EntourageTestAfterLogin() {
         assumeTrue("Aucun événement à venir où le compte de test n'est pas inscrit", event != null)
         openEventAndCheck(event!!, "visiteur") {
             visibility(R.id.guarantee_block, ViewMatchers.Visibility.VISIBLE)
+            visibility(R.id.before_block, ViewMatchers.Visibility.GONE)
             visibility(R.id.good_to_know_block, ViewMatchers.Visibility.VISIBLE)
             visibility(R.id.tv_write_organizer, ViewMatchers.Visibility.VISIBLE)
             Espresso.onView(ViewMatchers.withId(R.id.button_join))
@@ -124,6 +128,8 @@ class EventFeedActivityTest : EntourageTestAfterLogin() {
         assumeTrue("Aucun événement à venir où le compte de test est inscrit sans être organisateur", event != null)
         openEventAndCheck(event!!, "inscrit") {
             visibility(R.id.guarantee_block, ViewMatchers.Visibility.GONE)
+            // Événement à venir : l'encart « Avant l'événement » reste affiché jusqu'à la fin du jour de l'événement.
+            visibility(R.id.before_block, ViewMatchers.Visibility.VISIBLE)
             visibility(R.id.good_to_know_block, ViewMatchers.Visibility.VISIBLE)
             visibility(R.id.tv_write_organizer, ViewMatchers.Visibility.VISIBLE)
             Espresso.onView(ViewMatchers.withId(R.id.button_join))
@@ -144,7 +150,7 @@ class EventFeedActivityTest : EntourageTestAfterLogin() {
                 // Le bloc « Bon à savoir » est dans une île Compose : on ouvre la fiche par le même point d'entrée que ses lignes.
                 social.entourage.android.events.sheets.EventSheetActivity.open(activity, "how-it-works")
             }
-            val device = androidx.test.uiautomator.UiDevice.getInstance(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation())
+            val device = androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
             val title = "Comment ça se passe, un événement Entourage ?"
             org.junit.Assert.assertTrue(
                 "Fiche non affichée",
@@ -159,12 +165,50 @@ class EventFeedActivityTest : EntourageTestAfterLogin() {
     }
 
     @Test
+    fun inscrit_se_presenter_ouvre_la_conversation_de_l_evenement() {
+        val me = EntourageApplication.get().me()?.id
+        val event = fetchFutureEvents().firstOrNull { it.member == true && it.author?.userID != me }
+        assumeTrue("Aucun événement à venir où le compte de test est inscrit sans être organisateur", event != null)
+        val intent = Intent(ApplicationProvider.getApplicationContext(), EventFeedActivity::class.java)
+            .putExtra(Const.EVENT_ID, event!!.id)
+        ActivityScenario.launch<EventFeedActivity>(intent).use { scenario ->
+            scenario.onActivity { activity -> super.setUp(activity) }
+            Thread.sleep(2_000)
+            val device = androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+            val tip = androidx.test.uiautomator.By.text("Présentez-vous dans la discussion")
+            // L'encart est sous la description : on fait défiler la page jusqu'au conseil.
+            var tries = 0
+            while (!device.hasObject(tip) && tries < 8) {
+                device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 20)
+                tries++
+            }
+            org.junit.Assert.assertTrue("Conseil « Présentez-vous dans la discussion » introuvable", device.hasObject(tip))
+            screenshot.shoot("avant_l_evenement")
+            device.findObject(tip).click()
+            var opened = false
+            repeat(20) {
+                if (!opened) {
+                    InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                        opened = ActivityLifecycleMonitorRegistry.getInstance()
+                            .getActivitiesInStage(Stage.RESUMED)
+                            .any { it is social.entourage.android.discussions.DetailConversationActivity }
+                    }
+                    if (!opened) Thread.sleep(500)
+                }
+            }
+            org.junit.Assert.assertTrue("La conversation de l'événement doit s'ouvrir", opened)
+            screenshot.shoot("conversation_de_l_evenement")
+        }
+    }
+
+    @Test
     fun organisateur_ne_voit_aucun_bloc_participant() {
         val me = EntourageApplication.get().me()?.id
         val event = fetchFutureEvents().firstOrNull { it.author?.userID == me }
         assumeTrue("Aucun événement à venir organisé par le compte de test", event != null)
         openEventAndCheck(event!!, "organisateur") {
             visibility(R.id.guarantee_block, ViewMatchers.Visibility.GONE)
+            visibility(R.id.before_block, ViewMatchers.Visibility.GONE)
             visibility(R.id.good_to_know_block, ViewMatchers.Visibility.GONE)
             visibility(R.id.tv_write_organizer, ViewMatchers.Visibility.GONE)
         }

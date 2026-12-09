@@ -493,6 +493,14 @@ purus dui, aliquet cursus tellus a, dictum hen." />
                                 android:layout_marginTop="20dp"
                                 android:visibility="gone" />
 
+                            <!-- Encart « Avant l'événement » (inscrit, jusqu'à la fin du jour) — Compose, add-participant-before-you-come. -->
+                            <androidx.compose.ui.platform.ComposeView
+                                android:id="@+id/before_block"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="20dp"
+                                android:visibility="gone" />
+
                             <!-- Bloc « Bon à savoir » (visiteur et inscrit) — Compose. -->
                             <androidx.compose.ui.platform.ComposeView
                                 android:id="@+id/good_to_know_block"

@@ -462,6 +462,18 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                 }
             }
 
+            beforeBlock.isVisible = blocks.showsBeforeTheEvent
+            if (blocks.showsBeforeTheEvent) {
+                beforeBlock.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                beforeBlock.setContent {
+                    EventBeforeTheEventBlock(
+                        hostName = event?.author?.userName,
+                        hostAvatarUrl = event?.author?.avatarURLAsString,
+                        onIntroClick = { goDiscussion() },
+                    )
+                }
+            }
+
             goodToKnowBlock.isVisible = blocks.showsGoodToKnow
             if (blocks.showsGoodToKnow) {
                 goodToKnowBlock.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
