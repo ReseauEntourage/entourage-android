@@ -144,7 +144,7 @@ class EventFeedActivityTest : EntourageTestAfterLogin() {
                 // Le bloc « Bon à savoir » est dans une île Compose : on ouvre la fiche par le même point d'entrée que ses lignes.
                 social.entourage.android.events.sheets.EventSheetActivity.open(activity, "how-it-works")
             }
-            val device = androidx.test.uiautomator.UiDevice.getInstance(androidx.test.platform.InstrumentationRegistry.getInstrumentation())
+            val device = androidx.test.uiautomator.UiDevice.getInstance(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation())
             val title = "Comment ça se passe, un événement Entourage ?"
             org.junit.Assert.assertTrue(
                 "Fiche non affichée",
