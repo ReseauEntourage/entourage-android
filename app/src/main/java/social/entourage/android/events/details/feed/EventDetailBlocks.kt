@@ -1,0 +1,238 @@
+package social.entourage.android.events.details.feed
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import social.entourage.android.R
+import social.entourage.android.events.sheets.EventSheet
+import social.entourage.android.events.sheets.EventSheetCatalog
+import social.entourage.android.ui.theme.ColorOrange
+import social.entourage.android.ui.theme.NunitoSansBold
+import social.entourage.android.ui.theme.NunitoSansRegular
+import social.entourage.android.ui.theme.QuicksandBold
+
+// Valeurs des écrans `V2-S01-Detail` et `V2-S01b-Inscrit` de la maquette Claude Design.
+private val SoftBackground = Color(0xFFFEF5EB)
+private val Ink = Color(0xFF222222)
+private val Muted = Color(0xFF6A6A6A)
+private val Separator = Color(0xFFF3F0EC)
+
+/**
+ * Bloc « La garantie conviviale » du visiteur : bandeau « Première fois ? » (commentaire Jira EN-9906, absent
+ * du markup de la maquette), trois lignes, puis « Contacter l'organisateur » (si [showsContactOrganizer]).
+ */
+@Composable
+fun EventGuaranteeBlock(
+    showsContactOrganizer: Boolean,
+    onFirstTimeLinkClick: () -> Unit,
+    onContactOrganizerClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(SoftBackground)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.event_detail_guarantee_title),
+            modifier = Modifier.semantics { heading() },
+            color = Ink,
+            fontFamily = QuicksandBold,
+            fontSize = 15.sp,
+            lineHeight = 22.sp,
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.event_detail_first_time_title),
+                color = Ink,
+                fontFamily = QuicksandBold,
+                fontSize = 14.sp,
+            )
+            Text(
+                text = stringResource(R.string.event_detail_first_time_body),
+                color = Muted,
+                fontFamily = NunitoSansRegular,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+            )
+            Text(
+                text = stringResource(R.string.event_detail_first_time_link),
+                modifier = Modifier.clickable(onClick = onFirstTimeLinkClick),
+                color = ColorOrange,
+                fontFamily = NunitoSansBold,
+                fontSize = 13.sp,
+            )
+        }
+
+        GuaranteeRow(R.drawable.ic_event_gift, R.string.event_detail_guarantee_free, R.string.event_detail_guarantee_free_desc)
+        GuaranteeRow(R.drawable.ic_event_heart, R.string.event_detail_guarantee_inclusive, R.string.event_detail_guarantee_inclusive_desc)
+        GuaranteeRow(R.drawable.ic_event_messages, R.string.event_detail_guarantee_friendly, R.string.event_detail_guarantee_friendly_desc)
+
+        if (showsContactOrganizer) {
+            Row(modifier = Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.event_detail_contact_prompt) + " ",
+                    color = Muted,
+                    fontFamily = NunitoSansRegular,
+                    fontSize = 13.sp,
+                )
+                Text(
+                    text = stringResource(R.string.event_detail_contact_link),
+                    modifier = Modifier.clickable(onClick = onContactOrganizerClick),
+                    color = ColorOrange,
+                    fontFamily = NunitoSansBold,
+                    fontSize = 13.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuaranteeRow(@DrawableRes icon: Int, @StringRes boldRes: Int, @StringRes descRes: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painter = painterResource(icon), contentDescription = null, tint = ColorOrange, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        // Les chaînes de description commencent par « · » : l'espace de tête est retiré par Android, on le remet.
+        Text(
+            text = buildAnnotatedString {
+                withStyle(SpanStyle(fontFamily = NunitoSansBold)) { append(stringResource(boldRes)) }
+                append(" ")
+                append(stringResource(descRes).trim())
+            },
+            color = Ink,
+            fontFamily = NunitoSansRegular,
+            fontSize = 13.sp,
+            lineHeight = 19.sp,
+        )
+    }
+}
+
+/** Bloc « Bon à savoir » : une ligne par fiche livrée (catalogue [EventSheetCatalog]). */
+@Composable
+fun EventGoodToKnowBlock(
+    sheets: List<EventSheet> = EventSheetCatalog.participantSheets,
+    onSheetClick: (EventSheet) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(SoftBackground)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.event_detail_good_to_know),
+            modifier = Modifier.semantics { heading() },
+            color = Ink,
+            fontFamily = QuicksandBold,
+            fontSize = 15.sp,
+            lineHeight = 22.sp,
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White),
+        ) {
+            sheets.forEachIndexed { index, sheet ->
+                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Separator))
+                SheetRow(sheet, onClick = { onSheetClick(sheet) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun SheetRow(sheet: EventSheet, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color(sheet.tileBackground)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(sheet.iconRes),
+                contentDescription = null,
+                tint = Color(sheet.tileForeground),
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(sheet.titleRes),
+                color = Ink,
+                fontFamily = NunitoSansBold,
+                fontSize = 14.sp,
+            )
+            Text(
+                text = stringResource(R.string.event_sheet_read_time, sheet.readMinutes),
+                color = Muted,
+                fontFamily = NunitoSansRegular,
+                fontSize = 12.sp,
+            )
+        }
+        Icon(
+            painter = painterResource(R.drawable.ic_event_chevron),
+            contentDescription = null,
+            tint = ColorOrange,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}

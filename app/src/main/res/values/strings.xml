@@ -3870,4 +3870,11 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="event_before_host_desc">Repérez-le en arrivant.</string>
     <string name="event_before_asis_title">Venez comme vous êtes</string>
     <string name="event_before_asis_desc">Pas besoin de connaître qui que ce soit ni de préparer quoi que ce soit.</string>
+    <string name="event_sheet_welcome_title">Vous êtes bienvenu·e</string>
+    <string name="event_sheet_how_title">Comment ça se passe</string>
+    <string name="event_sheet_safe_title">Un espace bienveillant</string>
+    <string name="event_sheet_alone_title">Et si j\'y vais seul·e ?</string>
+    <string name="event_sheet_faq_title">Questions fréquentes</string>
+    <string name="event_detail_settings_a11y">Paramètres de l\'événement</string>
+    <string name="event_detail_map_a11y">Lieu de l\'événement sur la carte</string>
 </resources>
