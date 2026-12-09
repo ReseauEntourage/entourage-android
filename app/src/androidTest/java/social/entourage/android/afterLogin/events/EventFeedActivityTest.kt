@@ -132,6 +132,33 @@ class EventFeedActivityTest : EntourageTestAfterLogin() {
     }
 
     @Test
+    fun fiche_s_ouvre_et_revient_a_l_evenement() {
+        val me = EntourageApplication.get().me()?.id
+        val event = fetchFutureEvents().firstOrNull { it.author?.userID != me }
+        assumeTrue("Aucun événement à venir pour ouvrir une fiche", event != null)
+        val intent = Intent(ApplicationProvider.getApplicationContext(), EventFeedActivity::class.java)
+            .putExtra(Const.EVENT_ID, event!!.id)
+        ActivityScenario.launch<EventFeedActivity>(intent).use { scenario ->
+            scenario.onActivity { activity ->
+                super.setUp(activity)
+                // Le bloc « Bon à savoir » est dans une île Compose : on ouvre la fiche par le même point d'entrée que ses lignes.
+                social.entourage.android.events.sheets.EventSheetActivity.open(activity, "how-it-works")
+            }
+            val device = androidx.test.uiautomator.UiDevice.getInstance(androidx.test.platform.InstrumentationRegistry.getInstrumentation())
+            val title = "Comment ça se passe, un événement Entourage ?"
+            org.junit.Assert.assertTrue(
+                "Fiche non affichée",
+                device.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.text(title)), 10_000)
+            )
+            screenshot.shoot("fiche_comment_ca_se_passe")
+            device.findObject(androidx.test.uiautomator.By.text("Retour à l'événement")).click()
+            Espresso.onView(ViewMatchers.withId(R.id.event_name))
+                .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
+            screenshot.shoot("retour_a_l_evenement")
+        }
+    }
+
+    @Test
     fun organisateur_ne_voit_aucun_bloc_participant() {
         val me = EntourageApplication.get().me()?.id
         val event = fetchFutureEvents().firstOrNull { it.author?.userID == me }

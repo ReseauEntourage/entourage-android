@@ -399,6 +399,25 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
     ))
 
     @Test
+    fun httpsAppLinkEventSheet() = runDeeplinkTestCase(DeeplinkTestCase(
+        description = "HTTPS App link - Event sheet",
+        uriString = "https://$domain/app/event-sheets/welcome",
+        expectedView = DeepLinksManager.DeepLinksView.EVENT_SHEETS,
+        settleMs = 1_000
+    )) {
+        // La fiche est un écran Compose : on vise son titre et son bouton de retour par le texte.
+        val device = uiDevice()
+        Assert.assertTrue(
+            "Fiche « Vous êtes bienvenu·e » non affichée",
+            device.wait(Until.hasObject(By.text("Vous êtes bienvenu·e")), 10_000)
+        )
+        Assert.assertTrue(
+            "Bouton « Retour à l'événement » absent",
+            device.hasObject(By.text(targetString(R.string.event_sheet_back_to_event)))
+        )
+    }
+
+    @Test
     fun httpsAppLinkConversations() = runDeeplinkTestCase(DeeplinkTestCase(
         description = "HTTPS App link - Conversations",
         uriString = "https://$domain/app/conversation-message",

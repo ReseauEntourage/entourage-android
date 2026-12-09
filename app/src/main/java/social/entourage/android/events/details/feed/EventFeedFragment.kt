@@ -55,6 +55,8 @@ import social.entourage.android.discussions.DiscussionsPresenter
 import social.entourage.android.events.details.EventDetailVisibility
 import social.entourage.android.events.details.EventViewerRole
 import social.entourage.android.events.sheets.EventSheet
+import social.entourage.android.events.sheets.EventSheetActivity
+import social.entourage.android.events.sheets.EventSheetCatalog
 import social.entourage.android.events.EventsPresenter
 import social.entourage.android.groups.details.feed.CallbackReportFragment
 import social.entourage.android.groups.details.feed.GroupMembersPhotosAdapter
@@ -449,7 +451,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                 guaranteeBlock.setContent {
                     EventGuaranteeBlock(
                         showsContactOrganizer = blocks.showsContactOrganizer && hasAuthor,
-                        onFirstTimeLinkClick = { openSheet(social.entourage.android.events.sheets.EventSheetCatalog.HOW_IT_WORKS) },
+                        onFirstTimeLinkClick = { openSheet(EventSheetCatalog.HOW_IT_WORKS) },
                         onContactOrganizerClick = { writeToOrganizer() },
                     )
                 }
@@ -499,7 +501,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
 
     /** Ouvre une fiche « Bon à savoir » (écran des fiches : tâche 5.4). */
     private fun openSheet(sheetId: String) {
-        // Branché avec l'écran des fiches.
+        EventSheetActivity.open(requireContext(), sheetId)
     }
 
     /** Inscrit (et pas organisateur) : bandeau. Sinon rien, sauf le toast « inscription annulée » qui reste jusqu'à sa fermeture. */

@@ -151,6 +151,8 @@ object DeepLinksManager {
         CREATE_ACTION("create-action"),
         TUTORIAL("tutorial"),
         GUIDE_MAP("guidemap"),
+        /** Fiche « Bon à savoir » : `/app/event-sheets/<identifiant>`. */
+        EVENT_SHEETS("event-sheets"),
         APPLINK_ACTION("actions"); //Deeplink from https web link
     }
 

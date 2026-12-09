@@ -35,7 +35,8 @@ object EventSheetCatalog {
         EventSheet(HOW_IT_WORKS, R.string.event_sheet_how_title, 1, 0xFFFEEAE3, 0xFFF55F24, R.drawable.ic_event_sheet_calendar),
         EventSheet(SAFE_SPACE, R.string.event_sheet_safe_title, 2, 0xFFFDE7EF, 0xFFD0507E, R.drawable.ic_event_sheet_shield),
         EventSheet(GOING_ALONE, R.string.event_sheet_alone_title, 2, 0xFFFFF3D1, 0xFFC98A00, R.drawable.ic_event_sheet_users),
-        EventSheet(FAQ, R.string.event_sheet_faq_title, 3, 0xFFECE9FB, 0xFF6A5ACD, R.drawable.ic_event_sheet_help),
+        // « Questions fréquentes » (FAQ, pastille 0xFFECE9FB / 0xFF6A5ACD, icône ic_event_sheet_help) : listée quand ses
+        // textes seront livrés (une seule réponse sur sept est écrite dans la maquette).
     )
 
     fun sheet(id: String): EventSheet? = participantSheets.firstOrNull { it.id == id }

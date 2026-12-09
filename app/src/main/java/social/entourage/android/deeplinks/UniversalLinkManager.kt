@@ -23,6 +23,7 @@ import social.entourage.android.badges.BadgeIntroBottomSheet
 import social.entourage.android.badges.BadgesListActivity
 import social.entourage.android.comment.CommentActivity
 import social.entourage.android.discussions.DetailConversationActivity
+import social.entourage.android.events.sheets.EventSheetActivity
 import social.entourage.android.events.create.CreateEventActivity
 import social.entourage.android.events.details.feed.EventFeedActivity
 import social.entourage.android.events.details.feed.EventFeedFragment
@@ -206,6 +207,11 @@ class UniversalLinkManager(val context: Context) : UniversalLinksPresenterCallba
                     val intent = Intent(context, GDSMainActivity::class.java)
                     context.startActivity(intent)
                     (context as Activity).overrideTransitionCompat(R.anim.slide_in_right, R.anim.slide_out_left)
+                }
+                // Fiches « Bon à savoir » : https://www.entourage.social/app/event-sheets/<identifiant>
+                pathSegments.contains("event-sheets") -> {
+                    val sheetId = pathSegments.getOrNull(pathSegments.indexOf("event-sheets") + 1)
+                    if (sheetId != null) EventSheetActivity.open(context, sheetId)
                 }
                 // Charte des événements : https://www.entourage.social/app/chart-event
                 pathSegments.contains("chart-event") -> {
