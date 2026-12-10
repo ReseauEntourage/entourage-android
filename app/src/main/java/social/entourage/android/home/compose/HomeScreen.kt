@@ -348,12 +348,18 @@ private fun HomeList(
                 val position = order++
                 item(key = "explorer", contentType = "explorer") { Box(Modifier.fallDownIn(position, revealing)) { suggestionSection.ExplorerItem() } }
             }
-            // Mes événements : sous « Votre prochain pas » et « Pour vous aujourd'hui »
-            ui.myEvents?.let { myEvents ->
+            // Événements à venir : sous « Votre prochain pas » et « D'autres occasions de se retrouver ». Sans aucune
+            // suggestion, la section remonte d'elle-même juste sous le parcours de bienvenue (ou en tête sans parcours).
+            ui.upcomingEvents?.let { upcoming ->
                 val position = order++
-                item(key = "myEvents", contentType = "myEvents") {
+                item(key = "upcomingEvents", contentType = "upcomingEvents") {
                     Box(Modifier.fallDownIn(position, revealing)) {
-                        HomeMyEvents(events = myEvents, onSeeEvents = actions.onEventsAll)
+                        HomeUpcomingEvents(
+                            events = upcoming,
+                            onSeeAll = actions.onEventsAll,
+                            onCreateEvent = actions.onEventCreate,
+                            onReadGuide = actions.onEventGuide,
+                        )
                     }
                 }
             }

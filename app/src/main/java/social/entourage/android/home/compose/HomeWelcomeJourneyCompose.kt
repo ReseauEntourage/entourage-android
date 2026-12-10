@@ -397,11 +397,11 @@ private fun JourneyStepCard(
                 JourneyBadge(badgeText, badgeColor, badgeBackground, badgeBorder)
             }
         }
-        // Sous-titre limité à 2 lignes, coupé après la deuxième
+        // Sous-titre limité à 2 lignes, coupé après la deuxième (en entier avec une police système très agrandie)
         Text(
             text = descText,
             modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
-            maxLines = 2,
+            maxLines = homeMaxLines(2),
             overflow = TextOverflow.Ellipsis,
             style = journeyText(NunitoSansRegular, 13.sp, descColor),
         )

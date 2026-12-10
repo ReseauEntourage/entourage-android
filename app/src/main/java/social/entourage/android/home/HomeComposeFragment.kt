@@ -34,6 +34,9 @@ import social.entourage.android.api.model.Action
 import social.entourage.android.api.model.ActionSectionFilters
 import social.entourage.android.api.model.EventActionLocationFilters
 import social.entourage.android.api.model.Events
+import social.entourage.android.events.create.CreateEventActivity
+import social.entourage.android.events.list.EVENTS_PER_PAGE
+import social.entourage.android.main_filter.MainFilterActivity
 import social.entourage.android.api.model.Group
 import social.entourage.android.api.model.Pedago
 import social.entourage.android.api.model.Summary
@@ -83,13 +86,17 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
     private val userPresenter: UserPresenter by lazy { UserPresenter() }
     private val discussionsPresenter: DiscussionsPresenter by lazy { DiscussionsPresenter() }
     private lateinit var mainPresenter: MainPresenter
-    private var pageEvent = 0
-    private var nbOfItemForHozrizontalList = 10
     private var nbOfItemForVerticalList = 3
     private var currentFilters = EventActionLocationFilters()
     private var currentSectionsFilters = ActionSectionFilters()
     private var user: User? = null
     private var pedagoItemForCreateEvent: Pedago? = null
+
+    // Section « Événements à venir » : les deux sources, tant que l'une n'a pas répondu la section reste masquée
+    private var registeredEvents: List<Events>? = null
+    private var nearbyEvents: List<Events>? = null
+    private var registeredFailed = false
+    private var nearbyFailed = false
     private var pedagoItemForCreateGroup: Pedago? = null
     private var totalchecksum = 0
     private var isActionEmpty = false
@@ -618,6 +625,21 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
             AnalyticsEvents.logEvent(AnalyticsEvents.Action_Home_Event_All)
             (requireActivity() as? MainActivity)?.goEvent()
         },
+        onEventCreate = {
+            AnalyticsEvents.logEvent(AnalyticsEvents.Action__Event__New)
+            startActivity(Intent(requireContext(), CreateEventActivity::class.java))
+        },
+        // Fiche pédagogique « créer un événement » : l'identifiant vient du BuildConfig (il diffère entre debug et release),
+        // sans passer par `resources/tag/outing` qui marquerait le contenu comme lu.
+        onEventGuide = {
+            PedagoDetailActivity.setHtmlContent("")
+            PedagoDetailActivity.setPedagoId(BuildConfig.PEDAGO_CREATE_EVENT_ID)
+            startActivity(
+                Intent(requireActivity(), PedagoDetailActivity::class.java)
+                    .putExtra(Const.ID, BuildConfig.PEDAGO_CREATE_EVENT_ID)
+            )
+            requireActivity().overrideTransitionCompat(R.anim.slide_in_right, R.anim.slide_out_left)
+        },
         onToolsMap = {
             AnalyticsEvents.logEvent(AnalyticsEvents.Action__Home__Map)
             val intent = Intent(requireContext(), GDSMainActivity::class.java)
@@ -904,12 +926,14 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
     private fun callToInitHome() {
         if (isAdded) {
             EntourageApplication.get().me()?.id?.let { meId ->
+                // Événements proches : même appel que l'onglet Événements dans son état par défaut (page 1, "future",
+                // rayon et position du filtre enregistré, sinon ceux du profil).
                 homePresenter.getAllEvents(
-                    pageEvent,
-                    nbOfItemForHozrizontalList,
-                    currentFilters.travel_distance(),
-                    currentFilters.latitude(),
-                    currentFilters.longitude(),
+                    1,
+                    EVENTS_PER_PAGE,
+                    MainFilterActivity.savedRadius.takeIf { it != 0 } ?: currentFilters.travel_distance(),
+                    MainFilterActivity.savedLocation?.lat ?: currentFilters.latitude(),
+                    MainFilterActivity.savedLocation?.lng ?: currentFilters.longitude(),
                     "future"
                 )
                 homePresenter.getMyUpcomingEvents()
@@ -943,7 +967,19 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
     private fun setupPresenterObservers() {
         homePresenter.summary.observe(viewLifecycleOwner) { updateContributionsView(it) }
         homePresenter.getAllEvents.observe(viewLifecycleOwner) { handleEvent(it) }
-        homePresenter.myEvents.observe(viewLifecycleOwner) { ui.myEvents = it }
+        homePresenter.myEvents.observe(viewLifecycleOwner) {
+            registeredEvents = it
+            registeredFailed = false
+            refreshUpcomingEvents()
+        }
+        homePresenter.myEventsFailed.observe(viewLifecycleOwner) {
+            registeredFailed = true
+            refreshUpcomingEvents()
+        }
+        homePresenter.allEventsFailed.observe(viewLifecycleOwner) {
+            nearbyFailed = true
+            refreshUpcomingEvents()
+        }
         homePresenter.getAllActions.observe(viewLifecycleOwner) { handleAction(it) }
         homePresenter.pedagogicalContent.observe(viewLifecycleOwner) { handlePedago(it) }
         homePresenter.pedagogicalInitialContent.observe(viewLifecycleOwner) { handleInitialPedago(it) }
@@ -989,6 +1025,18 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
 
         ui.events = allEvent.toList()
         ui.eventsVisible = allEvent.isNotEmpty()
+
+        nearbyEvents = allEvent.toList()
+        nearbyFailed = false
+        refreshUpcomingEvents()
+    }
+
+    /**
+     * Fusionne les inscriptions et les événements proches dès que les deux appels ont répondu (succès ou échec). Un
+     * appel en échec laisse l'autre liste s'afficher seule ; si les deux échouent, la section reste masquée.
+     */
+    private fun refreshUpcomingEvents() {
+        homeUpcomingSection(registeredEvents, registeredFailed, nearbyEvents, nearbyFailed)?.let { ui.upcomingEvents = it }
     }
 
     fun handleAction(allAction: MutableList<Action>?) {
