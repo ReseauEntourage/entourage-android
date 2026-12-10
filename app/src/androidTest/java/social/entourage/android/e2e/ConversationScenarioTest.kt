@@ -132,13 +132,22 @@ class ConversationScenarioTest : EntourageTestAfterLogin() {
         }
     }
 
-    private fun openedConversationId(): Int {
+    /**
+     * Le clic UiAutomator sur la conversation passe par un appel réseau (création / récupération de la
+     * conversation) avant d'ouvrir DetailConversationActivity : on attend qu'elle soit au premier plan,
+     * sinon l'id vaut -1 et ni la vérification ni le nettoyage (@After) ne visent la bonne conversation.
+     */
+    private fun openedConversationId(timeoutMs: Long = 10_000): Int {
         var id = -1
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            id = ActivityLifecycleMonitorRegistry.getInstance()
-                .getActivitiesInStage(Stage.RESUMED)
-                .firstOrNull { it is DetailConversationActivity }
-                ?.intent?.getIntExtra(Const.ID, -1) ?: -1
+        val deadline = SystemClock.elapsedRealtime() + timeoutMs
+        while (id < 0 && SystemClock.elapsedRealtime() < deadline) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                id = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED)
+                    .firstOrNull { it is DetailConversationActivity }
+                    ?.intent?.getIntExtra(Const.ID, -1) ?: -1
+            }
+            if (id < 0) SystemClock.sleep(200)
         }
         return id
     }

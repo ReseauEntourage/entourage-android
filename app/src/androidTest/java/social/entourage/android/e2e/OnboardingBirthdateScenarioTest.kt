@@ -4,6 +4,7 @@ import androidx.fragment.app.testing.FragmentScenario
 import androidx.fragment.app.testing.launchFragmentInContainer
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -68,6 +69,8 @@ class OnboardingBirthdateScenarioTest {
         // Bascule en saisie manuelle (plus fiable en test que de taper une cellule du calendrier)
         onView(withId(MaterialR.id.mtrl_picker_header_toggle)).perform(click())
         onView(withId(MaterialR.id.mtrl_picker_edit_text_date)).perform(replaceText(pickerInputFor(15, 6, 1990)))
+        // Le clavier ouvert par la saisie manuelle peut recouvrir "OK" : Espresso cliquerait alors sur le clavier
+        onView(withId(MaterialR.id.mtrl_picker_edit_text_date)).perform(closeSoftKeyboard())
         onView(withId(MaterialR.id.confirm_button)).perform(click())
 
         onView(withId(R.id.ui_onboard_birthdate)).check(matches(withText("15/06/1990")))
