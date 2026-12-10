@@ -60,6 +60,25 @@ class EventDetailVisibilityTest {
     }
 
     @Test
+    fun `un inscrit ne voit plus Avant l'evenement, Bon a savoir ni se desinscrire apres l'evenement`() {
+        val b = blocks(EventViewerRole.PARTICIPANT, date("2026-12-06 17:00"), "2026-12-07 08:00")
+        assertFalse(b.showsBeforeTheEvent)
+        assertFalse(b.showsGoodToKnow)
+        assertFalse(b.showsLeave)
+        assertTrue(b.showsWriteToOrganizer)
+        assertTrue(blocks(EventViewerRole.PARTICIPANT, date("2026-12-06 17:00"), "2026-12-06 23:30").showsLeave)
+    }
+
+    @Test
+    fun `un visiteur apres l'evenement garde la garantie et ecrire mais plus contacter ni Bon a savoir`() {
+        val b = blocks(EventViewerRole.VISITOR, date("2026-12-06 17:00"), "2026-12-07 08:00")
+        assertTrue(b.showsWelcomeGuarantee)
+        assertTrue(b.showsWriteToOrganizer)
+        assertFalse(b.showsContactOrganizer)
+        assertFalse(b.showsGoodToKnow)
+    }
+
+    @Test
     fun `sans date de fin l'encart reste affiche`() {
         assertTrue(blocks(EventViewerRole.PARTICIPANT, null, "2026-12-07 08:00").showsBeforeTheEvent)
     }

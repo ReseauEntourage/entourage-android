@@ -40,6 +40,8 @@ data class EventDetailBlocks(
     val showsBeforeTheEvent: Boolean = false,
     /** Bloc « Bon à savoir » (fiches du participant). */
     val showsGoodToKnow: Boolean = false,
+    /** « Se désinscrire » (bandeau) et « Quitter l'événement » : sans objet une fois l'événement passé. */
+    val showsLeave: Boolean = true,
 )
 
 object EventDetailVisibility {
@@ -54,23 +56,29 @@ object EventDetailVisibility {
         eventEnd: Date?,
         now: Date = Date(),
         calendarFactory: () -> Calendar = { Calendar.getInstance() },
-    ): EventDetailBlocks = when (role) {
-        EventViewerRole.VISITOR -> EventDetailBlocks(
-            showsWelcomeGuarantee = true,
-            showsContactOrganizer = true,
-            showsWriteToOrganizer = true,
-            showsBeforeTheEvent = false,
-            showsGoodToKnow = true,
-        )
-        EventViewerRole.PARTICIPANT -> EventDetailBlocks(
-            showsWelcomeGuarantee = false,
-            showsContactOrganizer = false,
-            showsWriteToOrganizer = true,
-            showsBeforeTheEvent = isBeforeEndOfEventDay(eventEnd, now, calendarFactory),
-            showsGoodToKnow = true,
-        )
-        // Aucun des blocs du participant : la page de l'organisateur reste celle d'aujourd'hui.
-        EventViewerRole.ORGANIZER -> EventDetailBlocks()
+    ): EventDetailBlocks {
+        val isUpcoming = isBeforeEndOfEventDay(eventEnd, now, calendarFactory)
+        return when (role) {
+            // Passé : « Bon à savoir » n'a plus lieu d'être et on ne peut plus contacter l'organisateur depuis la garantie
+            // (« Écrire » reste). La garantie, elle, rassure toujours sur ce qu'est un événement Entourage.
+            EventViewerRole.VISITOR -> EventDetailBlocks(
+                showsWelcomeGuarantee = true,
+                showsContactOrganizer = isUpcoming,
+                showsWriteToOrganizer = true,
+                showsBeforeTheEvent = false,
+                showsGoodToKnow = isUpcoming,
+            )
+            EventViewerRole.PARTICIPANT -> EventDetailBlocks(
+                showsWelcomeGuarantee = false,
+                showsContactOrganizer = false,
+                showsWriteToOrganizer = true,
+                showsBeforeTheEvent = isUpcoming,
+                showsGoodToKnow = isUpcoming,
+                showsLeave = isUpcoming,
+            )
+            // Aucun des blocs du participant : la page de l'organisateur reste celle d'aujourd'hui.
+            EventViewerRole.ORGANIZER -> EventDetailBlocks()
+        }
     }
 
     /** Vrai jusqu'à la fin du jour de l'événement (23 h 59 de la date de fin). */

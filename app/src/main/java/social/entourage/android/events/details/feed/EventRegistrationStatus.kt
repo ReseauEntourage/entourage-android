@@ -105,12 +105,14 @@ fun EventRegistrationStatus(
     wording: RegistrationWording,
     onUnregisterClick: () -> Unit,
     onToastDismiss: () -> Unit,
+    /** Faux une fois l'événement passé : le bandeau reste, sans « Se désinscrire ». */
+    canUnregister: Boolean = true,
 ) {
     if (state == RegistrationStatusState.HIDDEN) return
     Column(Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(14.dp))
         when (state) {
-            RegistrationStatusState.REGISTERED -> RegisteredBanner(wording, onUnregisterClick)
+            RegistrationStatusState.REGISTERED -> RegisteredBanner(wording, canUnregister, onUnregisterClick)
             RegistrationStatusState.CANCELLED -> CancelledToast(onToastDismiss)
             RegistrationStatusState.HIDDEN -> Unit
         }
@@ -118,10 +120,10 @@ fun EventRegistrationStatus(
 }
 
 @Composable
-private fun RegisteredBanner(wording: RegistrationWording, onClick: () -> Unit) {
+private fun RegisteredBanner(wording: RegistrationWording, canUnregister: Boolean, onClick: () -> Unit) {
     val title = stringResource(wording.bannerTitleRes())
     val action = stringResource(R.string.event_registered_banner_action)
-    val description = "$title — $action"
+    val description = if (canUnregister) "$title — $action" else title
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -132,7 +134,7 @@ private fun RegisteredBanner(wording: RegistrationWording, onClick: () -> Unit) 
                 drawLine(BannerBorder, Offset(0f, stroke / 2), Offset(size.width, stroke / 2), stroke)
                 drawLine(BannerBorder, Offset(0f, size.height - stroke / 2), Offset(size.width, size.height - stroke / 2), stroke)
             }
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (canUnregister) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(horizontal = 20.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -167,14 +169,16 @@ private fun RegisteredBanner(wording: RegistrationWording, onClick: () -> Unit) 
                 fontSize = 15.sp,
             )
         }
-        Text(
-            text = action,
-            modifier = Modifier.padding(start = 12.dp),
-            color = ColorOrange,
-            fontFamily = NunitoSansSemiBold,
-            fontSize = 14.sp,
-            maxLines = 1,
-        )
+        if (canUnregister) {
+            Text(
+                text = action,
+                modifier = Modifier.padding(start = 12.dp),
+                color = ColorOrange,
+                fontFamily = NunitoSansSemiBold,
+                fontSize = 14.sp,
+                maxLines = 1,
+            )
+        }
     }
 }
 
