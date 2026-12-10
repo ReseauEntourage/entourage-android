@@ -18,7 +18,7 @@ class EventHostInitialsTest {
 
     @Test
     fun `seules les deux premieres initiales sont gardees`() {
-        assertEquals("JD", EventHostInitials.of("Jean Pierre Dupont"))
+        assertEquals("JP", EventHostInitials.of("Jean Pierre Dupont"))
     }
 
     @Test
