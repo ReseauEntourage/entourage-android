@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import social.entourage.android.EntourageApplication
 import social.entourage.android.R
+import social.entourage.android.api.ApiErrorInterceptor
 import social.entourage.android.base.BaseActivity
 import social.entourage.android.events.EventsPresenter
 import social.entourage.android.events.details.EventGenderWording
@@ -87,6 +88,13 @@ class EventJoinedActivity : BaseActivity() {
     private val eventsPresenter: EventsPresenter by viewModels()
     private var isSending by mutableStateOf(false)
     private var hasError by mutableStateOf(false)
+    private var silencedPostPath: String? = null
+
+    override fun onDestroy() {
+        silencedPostPath?.let { ApiErrorInterceptor.unsilence("POST", it) }
+        silencedPostPath = null
+        super.onDestroy()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -96,6 +104,8 @@ class EventJoinedActivity : BaseActivity() {
             finish()
             return
         }
+        // L'échec de l'envoi s'affiche ici, sous le message : l'écran d'erreur global ne doit pas le recouvrir (EN-9912).
+        silencedPostPath = "outings/$eventId/chat_messages".also { ApiErrorInterceptor.silence("POST", it) }
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
         val startsAt = intent.getLongExtra(EXTRA_STARTS_AT, -1L).takeIf { it >= 0 }?.let(::Date)
         val endsAt = intent.getLongExtra(EXTRA_ENDS_AT, -1L).takeIf { it >= 0 }?.let(::Date)
