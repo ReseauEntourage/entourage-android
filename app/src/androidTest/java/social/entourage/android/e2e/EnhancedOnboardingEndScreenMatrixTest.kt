@@ -149,7 +149,7 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
 
     // =================================================================== OFFRIR DE L'AIDE (riverain)
 
-    @Test fun offerHelp_c01_outingsEventsMatchingInterests() = endScreenCase(UserType.OFFER, MATCHING, Expected.OUTINGS_WITH_EVENTS)
+    @Test fun offerHelp_c01_outingsEventsMatchingInterests() = endScreenCase(UserType.OFFER, MATCHING, Expected.OUTINGS_WITH_EVENTS, walk = true)
     @Test fun offerHelp_c02_outingsMoreThan10Events() = endScreenCase(UserType.OFFER, OVER_10, Expected.OUTINGS_WITH_EVENTS)
     @Test fun offerHelp_c03_outingsFallback5Soonest() = endScreenCase(UserType.OFFER, FALLBACK_MANY, Expected.OUTINGS_WITH_EVENTS)
     @Test fun offerHelp_c04_outingsFallbackAtMost5() = endScreenCase(UserType.OFFER, FALLBACK_FEW, Expected.OUTINGS_WITH_EVENTS)
@@ -165,7 +165,7 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
 
     // =================================================================== DEMANDER DE L'AIDE (isolé / précaire)
 
-    @Test fun askHelp_c01_outingsEventsMatchingInterests() = endScreenCase(UserType.ASK, MATCHING, Expected.OUTINGS_WITH_EVENTS)
+    @Test fun askHelp_c01_outingsEventsMatchingInterests() = endScreenCase(UserType.ASK, MATCHING, Expected.OUTINGS_WITH_EVENTS, walk = true)
     @Test fun askHelp_c02_outingsMoreThan10Events() = endScreenCase(UserType.ASK, OVER_10, Expected.OUTINGS_WITH_EVENTS)
     @Test fun askHelp_c03_outingsFallback5Soonest() = endScreenCase(UserType.ASK, FALLBACK_MANY, Expected.OUTINGS_WITH_EVENTS)
     @Test fun askHelp_c04_outingsFallbackAtMost5() = endScreenCase(UserType.ASK, FALLBACK_FEW, Expected.OUTINGS_WITH_EVENTS)
@@ -181,10 +181,10 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
 
     /** Signal A du profil précaire : `preference == "contribution"` alors que l'objectif de l'utilisateur n'est pas « isolé » (les disponibilités ne sont pas sautées). */
     @Test fun askHelp_signalAPreferenceContribution_bothActions() =
-        endScreenCase(UserType.ASK, BOTH_ONLY, Expected.ASK_HELP, signalAOnly = true)
+        endScreenCase(UserType.ASK, BOTH_ONLY, Expected.ASK_HELP, signalAOnly = true, walk = true)
 
     @Test fun askHelp_signalAPreferenceContribution_outingsWithEvents() =
-        endScreenCase(UserType.ASK, MATCHING, Expected.OUTINGS_WITH_EVENTS, signalAOnly = true)
+        endScreenCase(UserType.ASK, MATCHING, Expected.OUTINGS_WITH_EVENTS, signalAOnly = true, walk = true)
 
     // =================================================================== ASSOCIATION
 
@@ -217,12 +217,17 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
 
     // =================================================================== Cas
 
-    private fun endScreenCase(type: UserType, config: Config, expected: Expected, signalAOnly: Boolean = false) {
+    /**
+     * [walk] : parcourt toutes les étapes jusqu'à l'écran de fin. Réservé à un cas par profil (et aux cas du
+     * signal A, dont l'enchaînement des étapes diffère) : les autres cas sautent directement à l'écran de fin,
+     * le parcours étant aussi couvert par EnhancedOnboardingScenarioTest.
+     */
+    private fun endScreenCase(type: UserType, config: Config, expected: Expected, signalAOnly: Boolean = false, walk: Boolean = false) {
         val name = if (signalAOnly) "${type.tag}__signalA_${config.tag}" else "${type.tag}__${config.tag}"
         shots = E2EScreenshot(name)
         prepare(config)
         launch(type, signalAOnly, config)
-        walkJourney(type, signalAOnly)
+        if (walk) walkJourney(type, signalAOnly) else jumpToEnd(config.involvements)
         waitForEndScreen()
         assertEndScreen(expected, config)
     }
@@ -366,7 +371,7 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
         }
     }
 
-    /** Pour les cas de clics : saute au dernier écran sans le parcours (déjà couvert par les cas de la matrice). */
+    /** Saute au dernier écran sans le parcours (couvert par les cas `walk` et EnhancedOnboardingScenarioTest). */
     private fun jumpToEnd(involvements: List<String>) {
         waitForView(R.id.button_start)
         requireNotNull(scenario).onActivity { activity ->
