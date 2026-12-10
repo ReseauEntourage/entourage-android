@@ -422,8 +422,9 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
             }
         }
         if (expected != Expected.OUTINGS_WITH_EVENTS) {
-            // Le Lottie des autres écrans est conservé (profils inchangés)
-            onView(withId(R.id.lottie_animation)).check(matches(isDisplayed()))
+            // Le Lottie des autres écrans est conservé (profils inchangés). Sa largeur est posée après l'affichage
+            // de l'écran : sans capture d'écran avant, la vérification peut tomber pendant la mise en page.
+            eventually { onView(withId(R.id.lottie_animation)).check(matches(isDisplayed())) }
         }
         config.expectedCalls?.let { assertEquals("appels au fetcher d'événements", it, fetchCalls.toList()) }
         config.interestsAfter?.let { assertEquals("intérêts d'onboarding mémorisés", it, MainFilterActivity.savedGroupInterestsFromOnboarding.toList()) }
