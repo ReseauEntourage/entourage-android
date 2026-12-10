@@ -118,7 +118,6 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
     private val registrationStatus = mutableStateOf(RegistrationStatusState.HIDDEN)
     private val isUnregisterSheetVisible = mutableStateOf(false)
     private val canUnregisterFromBanner = mutableStateOf(true)
-    private var isJoinBarBackgroundSetUp = false
 
     private var memberList: MutableList<EntourageUser> = mutableListOf()
 
@@ -199,7 +198,6 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         }
         binding.progressBar.visibility = View.GONE
         handleImageViewAnimation()
-        handleJoinBarBackground()
         setupEventMap()
         updateDiscussionVisibility()
     }
@@ -273,25 +271,6 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         }else{
             binding.discussionBox.visibility = View.GONE
         }
-    }
-
-    /**
-     * Barre du bouton « Participer » : transparente en haut de page, fond blanc et ombre dès que le contenu défile
-     * dessous (la page elle-même défile avec l'en-tête, d'où les deux sources).
-     */
-    private fun handleJoinBarBackground() {
-        if (isJoinBarBackgroundSetUp) return
-        isJoinBarBackgroundSetUp = true
-        var appBarOffset = 0
-        fun update() {
-            val scrolled = appBarOffset != 0 || binding.scrollView.scrollY > 0
-            val bar = binding.layoutJoin
-            bar.setBackgroundColor(if (scrolled) getColor(requireContext(), R.color.white) else android.graphics.Color.TRANSPARENT)
-            bar.elevation = if (scrolled) resources.displayMetrics.density * 8 else 0f
-        }
-        binding.appBar.addOnOffsetChangedListener { _, verticalOffset -> appBarOffset = verticalOffset; update() }
-        binding.scrollView.setOnScrollChangeListener(androidx.core.widget.NestedScrollView.OnScrollChangeListener { _, _, _, _, _ -> update() })
-        update()
     }
 
     private fun handleImageViewAnimation() {
@@ -513,7 +492,9 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                     EventBeforeTheEventBlock(
                         hostName = event?.author?.userName,
                         hostAvatarUrl = event?.author?.avatarURLAsString,
+                        showsContactOrganizer = blocks.showsContactOrganizer && hasAuthor,
                         onIntroClick = { goDiscussion() },
+                        onContactOrganizerClick = { writeToOrganizer() },
                     )
                 }
             }
