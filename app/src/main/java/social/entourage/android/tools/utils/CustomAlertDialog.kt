@@ -506,19 +506,14 @@ object CustomAlertDialog {
     }
 
     /**
-     * Modale "événement à places limitées" (EN-9446) : badge, titre, intro, 3 étapes
-     * numérotées et nudge anti-no-show, conformes à la maquette EN-9376. Le comportement de
-     * fond (rejoindre la discussion) reste celui d'avant cette modale — [onDecline] ne fait
-     * que fermer la modale, sans annuler l'inscription déjà effectuée par l'appelant.
+     * Modale "événement à places limitées" (improve-event-journey, EN-9903) : titre, texte et nudge anti-no-show.
+     * Le serveur inscrit tout de suite la personne : aucune notion de « demande ». [onDecline] ne fait que fermer
+     * la modale, sans inscrire.
      */
     fun showLimitedPlacesEvent(
         context: Context,
-        badge: String,
         title: String,
         intro: String,
-        step1: String,
-        step2: String,
-        step3: String,
         nudge: String,
         actionPrimary: String,
         actionSecondary: String,
@@ -534,12 +529,8 @@ object CustomAlertDialog {
         builder.setView(customDialog)
         val alertDialog = builder.create()
 
-        customDialog.findViewById<TextView>(R.id.badge).text = badge
         customDialog.findViewById<TextView>(R.id.title).text = title
         customDialog.findViewById<TextView>(R.id.intro).text = intro
-        customDialog.findViewById<TextView>(R.id.step1_text).text = step1.toStyledText()
-        customDialog.findViewById<TextView>(R.id.step2_text).text = step2.toStyledText()
-        customDialog.findViewById<TextView>(R.id.step3_text).text = step3.toStyledText()
         customDialog.findViewById<TextView>(R.id.nudge).text = nudge.toStyledText()
         customDialog.findViewById<Button>(R.id.yes).text = actionPrimary
         customDialog.findViewById<TextView>(R.id.no).apply {

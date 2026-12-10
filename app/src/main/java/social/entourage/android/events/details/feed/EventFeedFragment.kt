@@ -920,12 +920,8 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
     private fun showLimitPlacePopUp() {
         CustomAlertDialog.showLimitedPlacesEvent(
             requireContext(),
-            badge = getString(R.string.event_limited_places_badge),
             title = getString(R.string.event_limited_places_modal_title),
             intro = getString(R.string.event_limited_places_modal_intro),
-            step1 = getString(R.string.event_limited_places_step1),
-            step2 = getString(R.string.event_limited_places_step2),
-            step3 = getString(R.string.event_limited_places_step3),
             nudge = getString(R.string.event_limited_places_nudge),
             actionPrimary = getString(R.string.event_limited_places_cta_primary),
             actionSecondary = getString(R.string.event_limited_places_cta_secondary),
