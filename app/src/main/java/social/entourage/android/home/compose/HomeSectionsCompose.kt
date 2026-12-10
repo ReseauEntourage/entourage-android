@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyListScope
@@ -246,6 +247,31 @@ fun HomeSectionButton(text: String, onClick: () -> Unit) {
             painter = painterResource(R.drawable.arrow_light_orange),
             contentDescription = null, // importantForAccessibility="no"
             modifier = Modifier.size(25.dp),
+        )
+    }
+}
+
+/**
+ * Lien « Voir tout » à droite du titre d'une section (maquette de la refonte de la home) : texte orange en gras,
+ * zone tactile d'au moins 44 dp de haut. À passer en `action` de [HomeSectionHeader].
+ */
+@Composable
+fun HomeSeeAllLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val orange = Color(context.a11yColor(R.attr.a11yTextOrange, R.color.orange))
+    Box(
+        modifier = modifier
+            .heightIn(min = 44.dp)
+            .widthIn(min = 44.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 12.dp),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        HomeText(
+            text = stringResource(R.string.home_see_all),
+            style = textStyle(QuicksandBold, 13.sp, orange),
+            maxLines = 1,
+            forceDirection = false,
         )
     }
 }

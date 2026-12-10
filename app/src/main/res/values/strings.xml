@@ -3876,4 +3876,5 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="event_detail_settings_a11y">Paramètres de l\'événement</string>
     <string name="event_detail_map_a11y">Lieu de l\'événement sur la carte</string>
     <string name="event_joined_message_template_noname">Bonjour à tous ! J\'ai hâte de vous rencontrer !</string>
+    <string name="home_see_all">Voir tout</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToIndex
@@ -19,7 +20,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -30,6 +34,7 @@ import social.entourage.android.R
 import social.entourage.android.afterLogin.EntourageTestAfterLogin
 import social.entourage.android.home.HomeComposeFragment
 import social.entourage.android.home.compose.HomeUiState
+import social.entourage.android.home.pedago.PedagoListActivity
 
 /**
  * Scénario E2E "connecté" : affichage de la home (Compose, [HomeComposeFragment]).
@@ -144,6 +149,65 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
             composeRule.onAllNodesWithText(string(R.string.home_my_events_registered_badge))[0].assertIsDisplayed()
         }
         screenshot.shoot("accueil_mes_evenements")
+    }
+
+    /**
+     * EN-9940 : « Voir tout » à droite du titre « Contenus à découvrir » ouvre la liste complète des contenus ; le
+     * lien du bas « Voir tous les contenus » n'existe plus. Sans contenu non lu (le compte de test peut les avoir
+     * tous lus), ni le titre ni « Voir tout » ne sont affichés. Les deux cas sont vérifiés, rien n'est ignoré.
+     */
+    @Test
+    fun voirToutDesContenusOuvreLaListeComplete() {
+        checkNoPopUpOnHome()
+        val contentCount = waitForPedagoSection()
+        val titre = string(R.string.home_title_discover_contents)
+        val voirTout = string(R.string.home_see_all)
+        val list = composeRule.onNode(homeListMatcher())
+
+        assertTrue("Au plus 3 contenus sur l'accueil (trouvés : $contentCount)", contentCount <= 3)
+        if (contentCount == 0) {
+            list.performScrollToIndex(lastIndexOfHomeList())
+            composeRule.waitForIdle()
+            composeRule.onNodeWithText(titre).assertDoesNotExist()
+            composeRule.onNodeWithText("Voir tous les contenus").assertDoesNotExist()
+            screenshot.shoot("sans_contenu_non_lu_ni_titre_ni_voir_tout")
+            return
+        }
+
+        list.performScrollToNode(hasText(titre))
+        composeRule.onNodeWithText(titre).assertIsDisplayed()
+        // « Voir tout » est sur la même ligne que le titre (d'autres sections peuvent avoir leur propre lien)
+        val titleCenterY = composeRule.onNodeWithText(titre).fetchSemanticsNode().boundsInRoot.center.y
+        val seeAllNodes = composeRule.onAllNodesWithText(voirTout).fetchSemanticsNodes()
+        val index = seeAllNodes.indexOfFirst { kotlin.math.abs(it.boundsInRoot.center.y - titleCenterY) < 60f }
+        assertTrue("Aucun \"Voir tout\" à droite du titre \"Contenus à découvrir\"", index >= 0)
+        val link = composeRule.onAllNodesWithText(voirTout)[index]
+        link.assertIsDisplayed()
+        val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+        assertTrue(
+            "Zone tactile de « Voir tout » d'au moins 44 dp (trouvé : ${seeAllNodes[index].boundsInRoot.height / density} dp)",
+            seeAllNodes[index].boundsInRoot.height >= 44f * density - 1f
+        )
+        composeRule.onNodeWithText("Voir tous les contenus").assertDoesNotExist()
+        screenshot.shoot("contenus_a_decouvrir_voir_tout")
+
+        link.performClick()
+        waitForActivity(PedagoListActivity::class.java)
+        screenshot.shoot("liste_complete_des_contenus", settleMs = 1_000)
+    }
+
+    private fun waitForActivity(clazz: Class<*>) {
+        val start = System.currentTimeMillis()
+        while (System.currentTimeMillis() - start < 15_000) {
+            var found = false
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                found = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .any { clazz.isInstance(it) }
+            }
+            if (found) return
+            Thread.sleep(250)
+        }
+        error("${clazz.simpleName} ne s'est jamais affichée")
     }
 
     // ---------------------------------------------------------------- helpers
