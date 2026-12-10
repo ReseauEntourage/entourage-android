@@ -3,12 +3,14 @@ package social.entourage.android.enhanced_onboarding
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import social.entourage.android.EntourageApplication
@@ -83,6 +85,15 @@ class EnhancedOnboarding : BaseActivity() {
             val navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars())
             val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
             view.updatePadding(bottom = maxOf(navBars.bottom, ime.bottom))
+            windowInsets
+        }
+        // Edge-to-edge : la flèche retour passe sous la barre d'état, on la décale de l'inset du haut
+        val backTopMargin = (binding.btnBack.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+        ViewCompat.setOnApplyWindowInsetsListener(binding.btnBack) { view, windowInsets ->
+            val top = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            ).top
+            view.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = backTopMargin + top }
             windowInsets
         }
     }

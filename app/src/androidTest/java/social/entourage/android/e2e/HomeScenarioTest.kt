@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
@@ -135,9 +136,14 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
         composeRule.onNode(homeListMatcher()).performScrollToNode(hasText(titre))
         composeRule.onNodeWithText(titre).assertIsDisplayed()
         if (events.isEmpty()) {
+            // L'état vide est sous l'illustration, dans le même item que le titre : il peut être hors écran.
+            // On amène son dernier élément à l'écran, les autres sont juste au-dessus.
+            composeRule.onNode(homeListMatcher())
+                .performScrollToNode(hasText(string(R.string.home_my_events_empty_create)))
             composeRule.onNodeWithText(string(R.string.home_my_events_empty_title)).assertIsDisplayed()
             composeRule.onNodeWithText(string(R.string.home_my_events_empty_subtitle)).assertIsDisplayed()
-            composeRule.onNodeWithText(string(R.string.home_my_events_empty_see)).assertIsDisplayed()
+            // "Voir les événements" est aussi le bouton de l'étape 4 du parcours de bienvenue, plus haut dans la liste
+            composeRule.onAllNodesWithText(string(R.string.home_my_events_empty_see)).onLast().assertIsDisplayed()
             composeRule.onNodeWithText(string(R.string.home_my_events_empty_create)).assertIsDisplayed()
         } else {
             composeRule.onNodeWithText(string(R.string.home_my_events_see_all)).assertIsDisplayed()

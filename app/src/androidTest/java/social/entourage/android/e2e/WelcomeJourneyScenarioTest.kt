@@ -374,15 +374,17 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
 
     private fun packageName() = InstrumentationRegistry.getInstrumentation().targetContext.packageName
 
-    // Les libellés de bouton / lien sont uniques par étape (les liens "Passer" et "Découvrir" se répètent :
-    // on retrouve la carte de l'étape par son titre).
-    private fun buttonNode(step: WelcomeJourneyStep) = composeRule.onNodeWithText(
-        when (step) {
-            WelcomeJourneyStep.VIDEO -> string(R.string.welcome_video_cta)
-            WelcomeJourneyStep.NATIONAL_GROUP -> "Voir les groupes"
-            WelcomeJourneyStep.WEBINAR -> "Voir les prochaines dates"
-            WelcomeJourneyStep.PAPOTAGES -> string(R.string.welcome_step4_cta)
-        }
+    // Le bouton est cherché dans la carte de l'étape : "Voir les événements" (étape 4) est aussi le lien de
+    // l'état vide du bloc "Mes événements" de la home, affiché quand le compte de test n'a aucun événement.
+    private fun buttonNode(step: WelcomeJourneyStep) = composeRule.onNode(
+        hasText(
+            when (step) {
+                WelcomeJourneyStep.VIDEO -> string(R.string.welcome_video_cta)
+                WelcomeJourneyStep.NATIONAL_GROUP -> "Voir les groupes"
+                WelcomeJourneyStep.WEBINAR -> "Voir les prochaines dates"
+                WelcomeJourneyStep.PAPOTAGES -> string(R.string.welcome_step4_cta)
+            }
+        ) and hasAncestorCard(step)
     )
 
     private fun skipNode(step: WelcomeJourneyStep) = linkNode(step, string(R.string.welcome_journey_skip_step))
