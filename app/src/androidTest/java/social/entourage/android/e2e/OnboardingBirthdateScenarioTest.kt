@@ -11,16 +11,18 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import com.google.android.material.R as MaterialR
 import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import social.entourage.android.R
+import social.entourage.android.FailFastRule
+import social.entourage.android.onboarding.onboard.OnboardingPhase1Fragment
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import org.junit.Test
-import org.junit.runner.RunWith
-import social.entourage.android.R
-import social.entourage.android.onboarding.onboard.OnboardingPhase1Fragment
+import com.google.android.material.R as MaterialR
 
 /**
  * Scénario E2E "sans connexion préalable" : sélection de la date de naissance à l'étape 1 de
@@ -42,6 +44,9 @@ import social.entourage.android.onboarding.onboard.OnboardingPhase1Fragment
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 class OnboardingBirthdateScenarioTest {
+
+    @get:Rule(order = Int.MIN_VALUE)
+    val failFastRule = FailFastRule()
 
     private lateinit var scenario: FragmentScenario<OnboardingPhase1Fragment>
 

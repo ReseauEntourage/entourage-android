@@ -17,6 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import org.hamcrest.Matcher
 import org.hamcrest.TypeSafeMatcher
+import org.junit.ClassRule
 import org.junit.Rule
 import org.junit.rules.TestWatcher
 import timber.log.Timber
@@ -30,6 +31,10 @@ open class EntourageTestWithAPI {
     protected var resource: IdlingResource? = null
     private val shouldTakeSnapshot = false
     private var isNetworkDisabled = false
+    private var isSetUp = false
+
+    @get:Rule(order = Int.MIN_VALUE)
+    val failFastRule = FailFastRule()
 
     @get:Rule
     val screenshotWatcher = object : TestWatcher() {
@@ -85,17 +90,22 @@ open class EntourageTestWithAPI {
         resource = OkHttpIdlingResource.create("OkHttp", client)
         IdlingRegistry.getInstance().register(resource)
 
+        isSetUp = true
         enableWifiAndData(true)
     }
 
     open fun tearDown() {
-        IdlingRegistry.getInstance().unregister(resource)
-        if (SHOULD_DISABLE_GOOGLE_PWD_MGR && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { // Autofill settings are relevant
-            try {
-                val instrumentation = InstrumentationRegistry.getInstrumentation()
-                instrumentation.uiAutomation.executeShellCommand("settings put secure autofill_service com.google.android.gms/com.google.android.gms.autofill.service.AutofillService")
-            } catch (e: Exception) {
-                Timber.e("TestSetup", "Failed to enable autofill_service via UiAutomation", e)
+        // Ne défait que ce que setUp() a fait : un test qui ne l'appelle pas ne doit pas toucher aux réglages de l'appareil
+        if (isSetUp) {
+            isSetUp = false
+            IdlingRegistry.getInstance().unregister(resource)
+            if (SHOULD_DISABLE_GOOGLE_PWD_MGR && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { // Autofill settings are relevant
+                try {
+                    val instrumentation = InstrumentationRegistry.getInstrumentation()
+                    instrumentation.uiAutomation.executeShellCommand("settings put secure autofill_service com.google.android.gms/com.google.android.gms.autofill.service.AutofillService")
+                } catch (e: Exception) {
+                    Timber.e("TestSetup", "Failed to enable autofill_service via UiAutomation", e)
+                }
             }
         }
         enableWifiAndData(true)
@@ -193,5 +203,9 @@ open class EntourageTestWithAPI {
         const val SHOULD_SET_WIFI_STATE = true
         const val SHOULD_DISABLE_GOOGLE_PWD_MGR = true
         private var animationsDisabled = false
+
+        @JvmField
+        @field:ClassRule(order = Int.MIN_VALUE)
+        val failFastClassRule = FailFastRule()
     }
 }
