@@ -464,7 +464,12 @@ private fun HomeList(
             val position = order++
             item(key = "pedagoHeader", contentType = "pedagoHeader") {
                 Box(Modifier.fallDownIn(position, revealing)) {
-                    HomeSectionHeader(title = stringResource(R.string.home_title_discover_contents), subtitle = null)
+                    // « Voir tout » à droite du titre : ouvre la liste complète des contenus pédagogiques (celle des outils solidaires).
+                    HomeSectionHeader(
+                        title = stringResource(R.string.home_title_discover_contents),
+                        subtitle = null,
+                        action = { HomeSeeAllLink(onClick = actions.onToolsPedago) },
+                    )
                 }
             }
         }

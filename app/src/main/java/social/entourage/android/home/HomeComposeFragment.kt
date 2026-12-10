@@ -1053,15 +1053,7 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
         if (allPedago == null) return
         doTotalchecksumToDisplayHomeFirstTime()
 
-        val pedagos: MutableList<Pedago> = mutableListOf()
-        for (pedago in allPedago) {
-            if (pedagos.size > 2) {
-                break
-            }
-            if (pedago.watched == false) {
-                pedagos.add(pedago)
-            }
-        }
+        val pedagos = homePedagosToDiscover(allPedago)
 
         for (pedago in allPedago) {
             pedago.id?.let { id ->
