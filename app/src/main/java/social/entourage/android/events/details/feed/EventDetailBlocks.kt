@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import social.entourage.android.R
+import social.entourage.android.events.details.EventHostInitials
 import social.entourage.android.home.compose.HomeGlideImage
 import social.entourage.android.events.sheets.EventSheet
 import social.entourage.android.events.sheets.EventSheetCatalog
@@ -42,6 +44,7 @@ import social.entourage.android.ui.theme.QuicksandBold
 
 // Valeurs des écrans `V2-S01-Detail` et `V2-S01b-Inscrit` de la maquette Claude Design.
 private val SoftBackground = Color(0xFFFEF5EB)
+private val AccentSoft = Color(0xFFFEEAE3)
 private val Ink = Color(0xFF222222)
 private val Muted = Color(0xFF6A6A6A)
 private val Separator = Color(0xFFF3F0EC)
@@ -195,12 +198,27 @@ fun EventBeforeTheEventBlock(
         if (!hostName.isNullOrBlank()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BeforeTile {
-                    HomeGlideImage(
-                        url = hostAvatarUrl,
-                        modifier = Modifier.size(28.dp),
-                        placeholder = R.drawable.placeholder_user,
-                        circleCrop = true,
-                    )
+                    if (hostAvatarUrl.isNullOrBlank()) {
+                        // Sans photo : initiales sur un disque de couleur (maquette V2-S01b-Inscrit).
+                        Box(
+                            modifier = Modifier.size(28.dp).clip(CircleShape).background(AccentSoft),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = EventHostInitials.of(hostName),
+                                color = ColorOrange,
+                                fontFamily = QuicksandBold,
+                                fontSize = 12.sp,
+                            )
+                        }
+                    } else {
+                        HomeGlideImage(
+                            url = hostAvatarUrl,
+                            modifier = Modifier.size(28.dp),
+                            placeholder = R.drawable.placeholder_user,
+                            circleCrop = true,
+                        )
+                    }
                 }
                 Spacer(Modifier.width(12.dp))
                 BeforeText(
