@@ -298,12 +298,12 @@ private val DecelerateEasing = Easing { t -> 1f - (1f - t) * (1f - t) }
  * décalage de 15 % de la durée, soit 45 ms, entre deux items).
  */
 @Composable
-fun HomeHorizontalList(content: LazyListScope.() -> Unit) {
+fun HomeHorizontalList(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
     val entrance = remember { EntranceState() }
     val listState = rememberLazyListState()
     CompositionLocalProvider(LocalEntranceState provides entrance) {
         LazyRow(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
                 .padding(top = 20.dp),
             state = listState,

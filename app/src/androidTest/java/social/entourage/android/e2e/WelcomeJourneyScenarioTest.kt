@@ -15,9 +15,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.core.content.edit
 import androidx.fragment.app.Fragment
@@ -62,6 +62,7 @@ import social.entourage.android.home.HomeComposeFragment
 import social.entourage.android.home.NationalGroupsActivity
 import social.entourage.android.home.WelcomeJourneyApi
 import social.entourage.android.home.WelcomeJourneyStep
+import social.entourage.android.home.compose.JOURNEY_CAROUSEL_TAG
 
 /**
  * Scénario E2E "connecté" : parcours de bienvenue facultatif de la home Compose (EN-9653).
@@ -71,7 +72,7 @@ import social.entourage.android.home.WelcomeJourneyStep
  * rien n'est modifié sur le compte de test côté serveur. On vérifie que
  *  - aucune étape n'est verrouillée,
  *  - chaque bouton / lien envoie vers le bon écran,
- *  - chaque "Passer cette étape" envoie le bon argument et passe l'étape en "Passée",
+ *  - chaque "Passer" envoie le bon argument et passe l'étape en "Passée",
  *  - le menu "Masquer le parcours" demande confirmation puis masque le parcours,
  *  - le tableau de debug (clic sur le logo) se met à jour à chaque clic.
  *
@@ -104,7 +105,14 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
     private val skipRequests = mutableListOf<String>()
     private var hideRequests = 0
 
-    private fun string(id: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+    /** L'app s'affiche toujours en français (langue choisie dans l'app) : les libellés se lisent en français quelle que soit la langue de l'appareil. */
+    private fun string(id: Int): String {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val fr = base.createConfigurationContext(
+            android.content.res.Configuration(base.resources.configuration).apply { setLocale(java.util.Locale.FRENCH) }
+        )
+        return fr.getString(id)
+    }
 
     @Before
     fun setUp() {
@@ -144,16 +152,19 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         showJourney(emptyList())
         screenshot.shoot("parcours_vierge")
 
-        // Aucune étape verrouillée : les 4 boutons et liens "Passer" sont actifs dès le premier affichage
+        // Carrousel : les 4 cartes existent, on les fait défiler une à une. Aucune étape verrouillée : les 4
+        // boutons et liens "Passer" sont actifs dès le premier affichage.
         WelcomeJourneyStep.entries.forEach { step ->
-            val skip = skipNode(step)
-            skip.performScrollTo().assertIsDisplayed()
+            reveal(step)
+            skipNode(step).assertIsDisplayed()
             buttonNode(step).assertIsDisplayed().assertIsEnabled()
+            screenshot.shoot("carrousel_etape_${step.index}")
         }
 
         stubDestinations()
 
-        buttonNode(WelcomeJourneyStep.WEBINAR).performScrollTo().performClick()
+        reveal(WelcomeJourneyStep.WEBINAR)
+        buttonNode(WelcomeJourneyStep.WEBINAR).performClick()
         intended(
             allOf(
                 hasComponent(WelcomeEventsListActivity::class.java.name),
@@ -161,12 +172,14 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
             )
         )
 
-        buttonNode(WelcomeJourneyStep.NATIONAL_GROUP).performScrollTo().performClick()
+        reveal(WelcomeJourneyStep.NATIONAL_GROUP)
+        buttonNode(WelcomeJourneyStep.NATIONAL_GROUP).performClick()
         intended(hasComponent(NationalGroupsActivity::class.java.name))
         screenshot.shoot("destinations_verifiees")
 
         // Étape 1 : ouvre la vidéo de bienvenue (bottom sheet)
-        buttonNode(WelcomeJourneyStep.VIDEO).performScrollTo().performClick()
+        reveal(WelcomeJourneyStep.VIDEO)
+        buttonNode(WelcomeJourneyStep.VIDEO).performClick()
         assertTrue(
             "La vidéo de bienvenue ne s'est pas ouverte",
             device.wait(Until.hasObject(By.res(packageName(), "webview_video")), 10_000)
@@ -175,7 +188,8 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         device.pressBack()
 
         // Étape 4 « premier événement » : page événements classique (onglet Événements), sans filtre
-        buttonNode(WelcomeJourneyStep.PAPOTAGES).performScrollTo().performClick()
+        reveal(WelcomeJourneyStep.PAPOTAGES)
+        buttonNode(WelcomeJourneyStep.PAPOTAGES).performClick()
         onView(withId(R.id.navigation_events)).check(matches(isSelected()))
     }
 
@@ -184,7 +198,8 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         showJourney(emptyList())
 
         WelcomeJourneyStep.entries.forEach { step ->
-            skipNode(step).performScrollTo().performClick()
+            reveal(step)
+            skipNode(step).performClick()
             composeRule.waitForIdle()
 
             // L'étape passe en "Passée" avec le lien "Découvrir cette étape", sans bouton ni "Passer"
@@ -201,8 +216,15 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         )
         // Tout est passé : les 4 étapes sont "Passées", aucune n'est comptée comme faite
         scrollToJourneyTop()
-        composeRule.onAllNodesWithText(string(R.string.welcome_journey_badge_skipped)).assertCountEquals(4)
+        // Le carrousel ne compose que les cartes proches de l'écran : on les passe en revue une à une
+        WelcomeJourneyStep.entries.forEach { step ->
+            reveal(step)
+            composeRule.onNode(
+                hasText(STEP_TITLES[step.index - 1]) and hasText(string(R.string.welcome_journey_badge_skipped))
+            ).assertExists()
+        }
         composeRule.onNodeWithContentDescription("0 étape faite sur 4").assertExists()
+        reveal(WelcomeJourneyStep.VIDEO)
         screenshot.shoot("tout_passe")
     }
 
@@ -218,14 +240,22 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
 
         scrollToJourneyTop()
         composeRule.onNodeWithContentDescription("1 étape faite sur 4").assertExists()
+        reveal(WelcomeJourneyStep.VIDEO)
         composeRule.onNode(hasText(STEP_TITLES[0]) and hasText("Terminé")).assertExists()
+        // Étape vidéo terminée : plus aucun bouton, ni « Regarder la vidéo » ni « Revoir la vidéo », ni « Passer »
+        buttonNode(WelcomeJourneyStep.VIDEO).assertDoesNotExist()
+        composeRule.onNodeWithText("Revoir la vidéo").assertDoesNotExist()
+        skipNode(WelcomeJourneyStep.VIDEO).assertDoesNotExist()
+        reveal(WelcomeJourneyStep.NATIONAL_GROUP)
         composeRule.onNode(hasText(STEP_TITLES[1]) and hasText(string(R.string.welcome_journey_badge_skipped)))
-            .performScrollTo().assertExists()
+            .assertExists()
         redoNode(WelcomeJourneyStep.NATIONAL_GROUP).assertIsDisplayed()
         // Les étapes restantes restent actives et passables
-        skipNode(WelcomeJourneyStep.WEBINAR).performScrollTo().assertIsDisplayed()
+        reveal(WelcomeJourneyStep.WEBINAR)
+        skipNode(WelcomeJourneyStep.WEBINAR).assertIsDisplayed()
         buttonNode(WelcomeJourneyStep.WEBINAR).assertIsDisplayed().assertIsEnabled()
-        skipNode(WelcomeJourneyStep.PAPOTAGES).performScrollTo().assertIsDisplayed()
+        reveal(WelcomeJourneyStep.PAPOTAGES)
+        skipNode(WelcomeJourneyStep.PAPOTAGES).assertIsDisplayed()
         buttonNode(WelcomeJourneyStep.PAPOTAGES).assertIsDisplayed().assertIsEnabled()
     }
 
@@ -234,7 +264,8 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         showJourney(listOf(WelcomeJourneyStep.PAPOTAGES.doneEvent))
         screenshot.shoot("derniere_etape_faite")
 
-        composeRule.onNode(hasText(STEP_TITLES[3]) and hasText("Terminé")).performScrollTo().assertExists()
+        reveal(WelcomeJourneyStep.PAPOTAGES)
+        composeRule.onNode(hasText(STEP_TITLES[3]) and hasText("Terminé")).assertExists()
         buttonNode(WelcomeJourneyStep.PAPOTAGES).assertDoesNotExist()
         skipNode(WelcomeJourneyStep.PAPOTAGES).assertDoesNotExist()
     }
@@ -249,7 +280,8 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         )
         stubDestinations()
 
-        redoNode(WelcomeJourneyStep.WEBINAR).performScrollTo().performClick()
+        reveal(WelcomeJourneyStep.WEBINAR)
+        redoNode(WelcomeJourneyStep.WEBINAR).performClick()
         intended(
             allOf(
                 hasComponent(WelcomeEventsListActivity::class.java.name),
@@ -257,8 +289,43 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
             )
         )
 
-        redoNode(WelcomeJourneyStep.NATIONAL_GROUP).performScrollTo().performClick()
+        reveal(WelcomeJourneyStep.NATIONAL_GROUP)
+        redoNode(WelcomeJourneyStep.NATIONAL_GROUP).performClick()
         intended(hasComponent(NationalGroupsActivity::class.java.name))
+    }
+
+    /**
+     * EN-9938 : le parcours ne masque plus la suggestion. Le moteur du compte de staging peut ne rien proposer
+     * (et le back ne renvoie pas encore de prochain pas pendant le parcours) : le test s'ignore alors proprement.
+     * Ce même ordre est vérifié de façon déterministe dans `HomeRefonteComposeTest`.
+     */
+    @Test
+    fun parcoursEtSuggestionSontAffichesEnsembleQuandLeMoteurEnPropose() {
+        showJourney(emptyList())
+        var visible = false
+        val start = System.currentTimeMillis()
+        while (!visible && System.currentTimeMillis() - start < 20_000) {
+            composeRule.activityRule.scenario.onActivity { activity ->
+                val home = findHomeFragment(activity.supportFragmentManager) ?: return@onActivity
+                val section = HomeComposeFragment::class.java.getDeclaredField("suggestionSection")
+                    .apply { isAccessible = true }.get(home) as? social.entourage.android.suggestion.HomeSuggestionSlots
+                visible = section != null && (section.heroVisibleInCompose || section.explorerVisibleInCompose)
+            }
+            if (!visible) Thread.sleep(500)
+        }
+        org.junit.Assume.assumeTrue("Le moteur de suggestions ne propose rien à ce compte de test", visible)
+        composeRule.waitForIdle()
+        scrollToJourneyTop()
+        composeRule.onNodeWithText(JOURNEY_TITLE).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.welcome_journey_subtitle_start)).assertIsDisplayed()
+        screenshot.shoot("parcours_et_suggestion")
+        val suggestionTitle = listOf(R.string.home_suggestion_hero_title, R.string.home_suggestion_explorer_title)
+            .map { string(it) }
+            .first { composeRule.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+        val journeyBottom = composeRule.onNodeWithText(string(R.string.welcome_journey_subtitle_start))
+            .fetchSemanticsNode().boundsInRoot.bottom
+        val suggestionTop = composeRule.onNodeWithText(suggestionTitle).fetchSemanticsNode().boundsInRoot.top
+        assertTrue("La suggestion est sous le parcours", suggestionTop >= journeyBottom)
     }
 
     @Test
@@ -298,7 +365,8 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         )
         onView(withText(containsString("1 Vidéo"))).check(matches(withText(containsString("TODO"))))
 
-        skipNode(WelcomeJourneyStep.NATIONAL_GROUP).performScrollTo().performClick()
+        reveal(WelcomeJourneyStep.NATIONAL_GROUP)
+        skipNode(WelcomeJourneyStep.NATIONAL_GROUP).performClick()
         composeRule.waitForIdle()
         onView(withText(containsString("Dernière action : Passer étape 2"))).check(matches(isDisplayed()))
         onView(withText(containsString("2 Groupe national"))).check(matches(withText(containsString("SKIPPED"))))
@@ -358,6 +426,13 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         return null
     }
 
+    /** Carrousel horizontal des cartes d'étape (EN-9938) : on le fait défiler pour amener l'étape à l'écran. */
+    private fun reveal(step: WelcomeJourneyStep) {
+        scrollToJourneyTop()
+        composeRule.onNodeWithTag(JOURNEY_CAROUSEL_TAG).performScrollToIndex(step.index - 1)
+        composeRule.waitForIdle()
+    }
+
     /** Le parcours est le premier item de la liste Compose de la home. */
     private fun scrollToJourneyTop() {
         composeRule.onNode(
@@ -379,7 +454,7 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
     private fun buttonNode(step: WelcomeJourneyStep) = composeRule.onNodeWithText(
         when (step) {
             WelcomeJourneyStep.VIDEO -> string(R.string.welcome_video_cta)
-            WelcomeJourneyStep.NATIONAL_GROUP -> "Voir les groupes"
+            WelcomeJourneyStep.NATIONAL_GROUP -> "Découvrir les groupes"
             WelcomeJourneyStep.WEBINAR -> "Voir les prochaines dates"
             WelcomeJourneyStep.PAPOTAGES -> string(R.string.welcome_step4_cta)
         }

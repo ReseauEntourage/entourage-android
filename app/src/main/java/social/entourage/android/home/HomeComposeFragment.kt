@@ -693,11 +693,7 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
                 viewModel = ViewModelProvider(requireActivity())[HomeSuggestionViewModel::class.java],
                 snackbarAnchor = anchor,
                 onSayHello = { userId -> discussionsPresenter.createOrGetConversation(userId.toString()) },
-            ).also {
-                it.start()
-                it.setSuppressed(ui.journeyVisible)
-                ui.onJourneyVisibilityChanged = { journeyVisible -> suggestionSection?.setSuppressed(journeyVisible) }
-            }
+            ).also { it.start() }
         }
     }
 
