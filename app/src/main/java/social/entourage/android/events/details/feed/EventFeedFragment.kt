@@ -56,6 +56,7 @@ import social.entourage.android.events.joined.EventJoinedActivity
 import social.entourage.android.events.details.EventDetailVisibility
 import social.entourage.android.events.details.EventViewerRole
 import social.entourage.android.events.sheets.EventSheet
+import social.entourage.android.events.details.PrivateConversationLauncher
 import social.entourage.android.events.sheets.EventSheetActivity
 import social.entourage.android.events.sheets.EventSheetCatalog
 import social.entourage.android.events.EventsPresenter
@@ -496,24 +497,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
 
     private fun handleOrganizerConversation(conversation: Conversation?) {
         if (!isAdded) return
-        conversation?.let {
-            DetailConversationActivity.isSmallTalkMode = false
-            startActivity(
-                Intent(requireContext(), DetailConversationActivity::class.java)
-                    .putExtras(
-                        Bundle().apply {
-                            conversation.id?.let { putInt(Const.ID, it) }
-                            conversation.user?.id?.let { putInt(Const.POST_AUTHOR_ID, it) }
-                            putBoolean(Const.SHOULD_OPEN_KEYBOARD, false)
-                            putString(Const.NAME, conversation.title)
-                            putBoolean(Const.IS_CONVERSATION_1TO1, true)
-                            putBoolean(Const.IS_MEMBER, true)
-                            putBoolean(Const.IS_CONVERSATION, true)
-                            putBoolean(Const.HAS_TO_SHOW_MESSAGE, conversation.hasToShowFirstMessage())
-                        }
-                    )
-            )
-        }
+        conversation?.let { PrivateConversationLauncher.open(requireContext(), it) }
     }
 
     /** Ouvre une fiche « Bon à savoir » (écran des fiches : tâche 5.4). */
