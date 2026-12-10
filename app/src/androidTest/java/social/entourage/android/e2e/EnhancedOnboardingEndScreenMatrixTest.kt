@@ -38,6 +38,7 @@ import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import retrofit2.Call
 import retrofit2.Callback
@@ -45,6 +46,7 @@ import retrofit2.Response
 import social.entourage.android.EntourageApplication
 import social.entourage.android.MainActivity
 import social.entourage.android.R
+import social.entourage.android.grantPermissionsRule
 import social.entourage.android.actions.create.CreateActionActivity
 import social.entourage.android.afterLogin.EntourageTestAfterLogin
 import social.entourage.android.api.ApiModule
@@ -85,8 +87,8 @@ class EnhancedOnboardingEndScreenMatrixTest : EntourageTestAfterLogin() {
 
     // La home affiche la demande de permission de notifications : sans elle MainActivity n'est jamais au premier plan
     @get:Rule(order = 0)
-    val permissionRule: androidx.test.rule.GrantPermissionRule =
-        androidx.test.rule.GrantPermissionRule.grant(android.Manifest.permission.POST_NOTIFICATIONS)
+    val permissionRule: TestRule =
+        grantPermissionsRule(android.Manifest.permission.POST_NOTIFICATIONS)
 
     @get:Rule(order = 1)
     val composeRule = createEmptyComposeRule()

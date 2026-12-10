@@ -17,7 +17,8 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import org.hamcrest.Matchers.allOf
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -47,7 +48,7 @@ class CreateGroupPostScenarioTest : EntourageTestAfterLogin() {
     private val screenshot = E2EScreenshot("publication_groupe")
 
     @get:Rule
-    val permissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    val permissionRule: TestRule = grantPermissionsRule(
         Manifest.permission.POST_NOTIFICATIONS
     )
 

@@ -49,7 +49,8 @@ class EventJoinedActivityTest : EntourageTestAfterLogin() {
             address = "12 rue des Lilas, 75011 Paris",
             coverUrl = null,
         )
-        val scenario = ActivityScenario.launch<EventJoinedActivity>(intent)
+        // launchActivityForResult : later_closes_the_screen_without_publishing lit le résultat de l'activité
+        val scenario = ActivityScenario.launchActivityForResult<EventJoinedActivity>(intent)
         scenario.onActivity { activity -> super.setUp(activity) }
         return scenario
     }

@@ -8,7 +8,7 @@ import androidx.test.espresso.Espresso
 import androidx.test.espresso.assertion.ViewAssertions
 import androidx.test.espresso.matcher.ViewMatchers
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -26,7 +26,7 @@ class ImageListActivityTest : EntourageTestAfterLogin() {
     private val screenshot = E2EScreenshot("image_list")
 
     @get:Rule
-    val permissionRule = GrantPermissionRule.grant(
+    val permissionRule = grantPermissionsRule(
         Manifest.permission.POST_NOTIFICATIONS
     )
 

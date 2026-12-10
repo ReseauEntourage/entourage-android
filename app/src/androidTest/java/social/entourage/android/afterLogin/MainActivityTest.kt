@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -25,7 +25,7 @@ class MainActivityTest : EntourageTestAfterLogin() {
 
     private val screenshot = E2EScreenshot("main_activity")
 
-    private val permissionRule = GrantPermissionRule.grant(
+    private val permissionRule = grantPermissionsRule(
         Manifest.permission.POST_NOTIFICATIONS
     )
 

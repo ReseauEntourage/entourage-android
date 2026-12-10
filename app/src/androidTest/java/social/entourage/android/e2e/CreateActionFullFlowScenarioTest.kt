@@ -23,7 +23,8 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
@@ -77,7 +78,7 @@ class CreateActionFullFlowScenarioTest : EntourageTestAfterLogin() {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     }
 
-    private val permissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    private val permissionRule: TestRule = grantPermissionsRule(
         Manifest.permission.ACCESS_COARSE_LOCATION,
         Manifest.permission.POST_NOTIFICATIONS
     )

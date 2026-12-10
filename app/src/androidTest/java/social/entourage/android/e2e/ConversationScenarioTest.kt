@@ -29,7 +29,8 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import social.entourage.android.discussions.DetailConversationActivity
@@ -83,7 +84,7 @@ class ConversationScenarioTest : EntourageTestAfterLogin() {
     private val screenshot = E2EScreenshot("conversation")
 
     @get:Rule
-    val permissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    val permissionRule: TestRule = grantPermissionsRule(
         Manifest.permission.POST_NOTIFICATIONS
     )
 

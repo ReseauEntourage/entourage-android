@@ -19,7 +19,8 @@ import androidx.fragment.app.FragmentManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -44,7 +45,7 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
 
     private val screenshot = E2EScreenshot("home")
 
-    private val permissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    private val permissionRule: TestRule = grantPermissionsRule(
         Manifest.permission.POST_NOTIFICATIONS
     )
     private val composeRule = createAndroidComposeRule<MainActivity>()

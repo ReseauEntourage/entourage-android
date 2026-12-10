@@ -20,7 +20,8 @@ import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import social.entourage.android.events.create.CreateEventActivity
 import social.entourage.android.guide.GDSMainActivity
 import org.junit.After
@@ -53,7 +54,7 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
     // La carte (/app/map) demande la localisation : sans ce droit, la fenêtre système de permission
     // prend le focus et Espresso échoue (RootViewWithoutFocusException).
     @get:Rule
-    val locationPermission: GrantPermissionRule = GrantPermissionRule.grant(
+    val locationPermission: TestRule = grantPermissionsRule(
         android.Manifest.permission.ACCESS_FINE_LOCATION,
         android.Manifest.permission.ACCESS_COARSE_LOCATION,
     )
@@ -472,6 +473,9 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
     private fun runDeeplinkTestCase(testCase: DeeplinkTestCase, extraAssert: (() -> Unit)? = null) {
         // Registers the OkHttp idling resource (so onIdle() waits for API calls) and logs in if needed
         setUp(ApplicationProvider.getApplicationContext())
+        // On a fresh install the home opens the onboarding once, on top of the deep link destination:
+        // mark it as already shown so the link lands on an activity that keeps the focus
+        forceOnboarding()
         // No Custom Tabs provider => showWebView() falls back to the in-app WebViewFragment,
         // which Espresso can assert on (a Chrome Custom Tab runs outside our process)
         WebViewFragment.customTabsPackages = arrayListOf()

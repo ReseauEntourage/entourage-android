@@ -7,7 +7,7 @@ import androidx.test.espresso.assertion.ViewAssertions
 import androidx.test.espresso.matcher.ViewMatchers
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
 import org.junit.Assert
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +27,7 @@ class GDSMainActivityTest : EntourageTestAfterLogin() {
 
     @get:Rule
     val ruleChain: RuleChain = RuleChain
-        .outerRule(GrantPermissionRule.grant(Manifest.permission.ACCESS_FINE_LOCATION))
+        .outerRule(grantPermissionsRule(Manifest.permission.ACCESS_FINE_LOCATION))
 
     @Test
     fun testDisplayMap() {

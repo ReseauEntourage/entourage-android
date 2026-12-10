@@ -14,7 +14,8 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import androidx.test.uiautomator.UiDevice
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
@@ -53,7 +54,7 @@ class ListPaginationScenarioTest : EntourageTestAfterLogin() {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     }
 
-    private val permissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    private val permissionRule: TestRule = grantPermissionsRule(
         Manifest.permission.POST_NOTIFICATIONS
     )
     private val activityRule = ActivityScenarioRule(MainActivity::class.java)
