@@ -211,7 +211,7 @@ class UniversalLinkManager(val context: Context) : UniversalLinksPresenterCallba
                 // Fiches « Bon à savoir » : https://www.entourage.social/app/event-sheets/<identifiant>
                 pathSegments.contains("event-sheets") -> {
                     val sheetId = pathSegments.getOrNull(pathSegments.indexOf("event-sheets") + 1)
-                    if (sheetId != null) EventSheetActivity.open(context, sheetId)
+                    if (sheetId != null) EventSheetActivity.open(context, sheetId, EventSheetActivity.SheetOrigin.LINK)
                 }
                 // Charte des événements : https://www.entourage.social/app/chart-event
                 pathSegments.contains("chart-event") -> {

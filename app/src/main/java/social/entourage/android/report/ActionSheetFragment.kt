@@ -70,6 +70,7 @@ class ActionSheetFragment : BottomSheetDialogFragment() {
     private var forceShowEdit: Boolean = false
     private var isEventCreator: Boolean = false
     private var canEditEvent: Boolean = false
+    private var canLeaveEvent: Boolean = true
     private var isSmallTalk: Boolean = false
     private var smallTalkId: String? = null
 
@@ -116,6 +117,7 @@ class ActionSheetFragment : BottomSheetDialogFragment() {
             myReactionId = getInt(ARG_MY_REACTION_ID, 0)
             isEventCreator = getBoolean(ARG_IS_EVENT_CREATOR, false)
             canEditEvent = getBoolean(ARG_CAN_EDIT_EVENT, false)
+            canLeaveEvent = getBoolean(ARG_CAN_LEAVE_EVENT, true)
 
             @Suppress("DEPRECATION")
             if (containsKey(Const.EVENT_UI)) {
@@ -395,7 +397,8 @@ class ActionSheetFragment : BottomSheetDialogFragment() {
 
         if (mode == SheetMode.EVENT) {
             val isMember = eventObj?.member ?: EventFeedActivity.isFromMyEvent
-            if (!isMember) {
+            // Après l'événement, un inscrit ne peut plus « quitter » (l'organisateur garde « Supprimer »).
+            if (!isMember || (!isEventCreator && !canLeaveEvent)) {
                 binding.quit.profileSettingsItemLayout.isVisible = false
             }
         }
@@ -795,6 +798,7 @@ class ActionSheetFragment : BottomSheetDialogFragment() {
         private const val ARG_HEADER_FROM_EVENT_FEED = "headerFromEventFeed"
         private const val ARG_IS_EVENT_CREATOR = "isEventCreator"
         private const val ARG_CAN_EDIT_EVENT = "canEditEvent"
+        private const val ARG_CAN_LEAVE_EVENT = "canLeaveEvent"
         private const val ARG_IS_SMALL_TALK = "isSmallTalk"
         private const val ARG_SMALL_TALK_ID = "smallTalkId"
         private const val ARG_ALLOWS_REACTIONS = "allowsReactions"
@@ -848,7 +852,8 @@ class ActionSheetFragment : BottomSheetDialogFragment() {
             forceShowEdit: Boolean = false,
             fromEventFeed: Boolean = false,
             isEventCreator: Boolean = false,
-            canEditEvent: Boolean = false
+            canEditEvent: Boolean = false,
+            canLeaveEvent: Boolean = true
         ) = ActionSheetFragment().apply {
             arguments = Bundle().apply {
                 putString(ARG_MODE, SheetMode.EVENT.name)
@@ -862,6 +867,7 @@ class ActionSheetFragment : BottomSheetDialogFragment() {
                 putBoolean(ARG_HEADER_FROM_EVENT_FEED, fromEventFeed)
                 putBoolean(ARG_IS_EVENT_CREATOR, isEventCreator)
                 putBoolean(ARG_CAN_EDIT_EVENT, canEditEvent)
+                putBoolean(ARG_CAN_LEAVE_EVENT, canLeaveEvent)
             }
         }
 
@@ -871,7 +877,8 @@ class ActionSheetFragment : BottomSheetDialogFragment() {
             canManageParticipants: Boolean = false,
             fromEventFeed: Boolean = false,
             isEventCreator: Boolean = false,
-            canEditEvent: Boolean = false
+            canEditEvent: Boolean = false,
+            canLeaveEvent: Boolean = true
         ) = ActionSheetFragment().apply {
             arguments = Bundle().apply {
                 putString(ARG_MODE, SheetMode.EVENT.name)
@@ -885,6 +892,7 @@ class ActionSheetFragment : BottomSheetDialogFragment() {
                 putBoolean(ARG_HEADER_FROM_EVENT_FEED, fromEventFeed)
                 putBoolean(ARG_IS_EVENT_CREATOR, isEventCreator)
                 putBoolean(ARG_CAN_EDIT_EVENT, canEditEvent)
+                putBoolean(ARG_CAN_LEAVE_EVENT, canLeaveEvent)
             }
         }
 

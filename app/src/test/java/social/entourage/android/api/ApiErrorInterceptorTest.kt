@@ -73,6 +73,22 @@ class ApiErrorInterceptorTest {
     }
 
     @Test
+    fun aRouteSilencedByAScreenIsSilentOnlyWhileItIsOpen() {
+        val path = "outings/42/chat_messages"
+        ApiErrorInterceptor.silence("POST", path)
+        try {
+            assertEquals(emptyList<HttpApiError>(), emittedBy("POST", "$base$path", 500))
+            // Une autre méthode, un autre événement ou une autre route gardent l'écran d'erreur global.
+            assertEquals(listOf(HttpApiError(500)), emittedBy("GET", "$base$path", 500))
+            assertEquals(listOf(HttpApiError(500)), emittedBy("POST", "${base}outings/43/chat_messages", 500))
+            assertEquals(listOf(HttpApiError(500)), emittedBy("POST", "${base}outings/42/chat_messages/1/report", 500))
+        } finally {
+            ApiErrorInterceptor.unsilence("POST", path)
+        }
+        assertEquals(listOf(HttpApiError(500)), emittedBy("POST", "$base$path", 500))
+    }
+
+    @Test
     fun aQueryStringDoesNotChangeTheRouteExemption() {
         assertEquals(emptyList<HttpApiError>(), emittedBy("GET", "${base}next_steps/others?limit=3", 500))
     }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import social.entourage.android.R
+import social.entourage.android.events.details.EventHostInitials
 import social.entourage.android.home.compose.HomeGlideImage
 import social.entourage.android.events.sheets.EventSheet
 import social.entourage.android.events.sheets.EventSheetCatalog
@@ -42,14 +44,15 @@ import social.entourage.android.ui.theme.QuicksandBold
 
 // Valeurs des écrans `V2-S01-Detail` et `V2-S01b-Inscrit` de la maquette Claude Design.
 private val SoftBackground = Color(0xFFFEF5EB)
+private val AccentSoft = Color(0xFFFEEAE3)
 private val Ink = Color(0xFF222222)
 private val Muted = Color(0xFF6A6A6A)
 private val Separator = Color(0xFFF3F0EC)
 private val Faint = Color(0xFF9A9A9A)
 
 /**
- * Bloc « La garantie conviviale » du visiteur : bandeau « Première fois ? » (commentaire Jira EN-9906, absent
- * du markup de la maquette), trois lignes, puis « Contacter l'organisateur » (si [showsContactOrganizer]).
+ * Bloc « La garantie conviviale » du visiteur : trois lignes, puis, dessous, le bandeau « Première fois ? »
+ * (commentaire Jira EN-9906, absent du markup de la maquette), puis « Contacter l'organisateur » (si [showsContactOrganizer]).
  */
 @Composable
 fun EventGuaranteeBlock(
@@ -73,6 +76,10 @@ fun EventGuaranteeBlock(
             fontSize = 15.sp,
             lineHeight = 22.sp,
         )
+
+        GuaranteeRow(R.drawable.ic_event_gift, R.string.event_detail_guarantee_free, R.string.event_detail_guarantee_free_desc)
+        GuaranteeRow(R.drawable.ic_event_heart, R.string.event_detail_guarantee_inclusive, R.string.event_detail_guarantee_inclusive_desc)
+        GuaranteeRow(R.drawable.ic_event_messages, R.string.event_detail_guarantee_friendly, R.string.event_detail_guarantee_friendly_desc)
 
         Column(
             modifier = Modifier
@@ -103,10 +110,6 @@ fun EventGuaranteeBlock(
                 fontSize = 13.sp,
             )
         }
-
-        GuaranteeRow(R.drawable.ic_event_gift, R.string.event_detail_guarantee_free, R.string.event_detail_guarantee_free_desc)
-        GuaranteeRow(R.drawable.ic_event_heart, R.string.event_detail_guarantee_inclusive, R.string.event_detail_guarantee_inclusive_desc)
-        GuaranteeRow(R.drawable.ic_event_messages, R.string.event_detail_guarantee_friendly, R.string.event_detail_guarantee_friendly_desc)
 
         if (showsContactOrganizer) {
             Row(modifier = Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -195,12 +198,27 @@ fun EventBeforeTheEventBlock(
         if (!hostName.isNullOrBlank()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BeforeTile {
-                    HomeGlideImage(
-                        url = hostAvatarUrl,
-                        modifier = Modifier.size(28.dp),
-                        placeholder = R.drawable.placeholder_user,
-                        circleCrop = true,
-                    )
+                    if (hostAvatarUrl.isNullOrBlank()) {
+                        // Sans photo : initiales sur un disque de couleur (maquette V2-S01b-Inscrit).
+                        Box(
+                            modifier = Modifier.size(28.dp).clip(CircleShape).background(AccentSoft),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = EventHostInitials.of(hostName),
+                                color = ColorOrange,
+                                fontFamily = QuicksandBold,
+                                fontSize = 12.sp,
+                            )
+                        }
+                    } else {
+                        HomeGlideImage(
+                            url = hostAvatarUrl,
+                            modifier = Modifier.size(28.dp),
+                            placeholder = R.drawable.placeholder_user,
+                            circleCrop = true,
+                        )
+                    }
                 }
                 Spacer(Modifier.width(12.dp))
                 BeforeText(

@@ -53,9 +53,11 @@ import social.entourage.android.databinding.FragmentFeedEventBinding
 import social.entourage.android.discussions.DetailConversationActivity
 import social.entourage.android.discussions.DiscussionsPresenter
 import social.entourage.android.events.joined.EventJoinedActivity
+import social.entourage.android.events.details.EventDetailBlocks
 import social.entourage.android.events.details.EventDetailVisibility
 import social.entourage.android.events.details.EventViewerRole
 import social.entourage.android.events.sheets.EventSheet
+import social.entourage.android.events.details.PrivateConversationLauncher
 import social.entourage.android.events.sheets.EventSheetActivity
 import social.entourage.android.events.sheets.EventSheetCatalog
 import social.entourage.android.events.EventsPresenter
@@ -115,6 +117,8 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
     private var isUnregisteringFromBanner = false
     private val registrationStatus = mutableStateOf(RegistrationStatusState.HIDDEN)
     private val isUnregisterSheetVisible = mutableStateOf(false)
+    private val canUnregisterFromBanner = mutableStateOf(true)
+    private var isJoinBarBackgroundSetUp = false
 
     private var memberList: MutableList<EntourageUser> = mutableListOf()
 
@@ -134,6 +138,12 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         eventId = args.eventID
         myId = EntourageApplication.me(activity)?.id
         eventPresenter.getEvent.observe(viewLifecycleOwner, ::handleResponseGetEvent)
+        eventPresenter.getEventFailed.observe(viewLifecycleOwner, ::handleEventLoadFailure)
+        binding.loadErrorRetry.setOnClickListener {
+            binding.loadError.isVisible = false
+            binding.progressBar.isVisible = true
+            eventPresenter.getEvent(eventId.toString())
+        }
         eventPresenter.isEventReported.observe(requireActivity(), ::handleDeletedResponse)
         eventPresenter.hasUserLeftEvent.observe(requireActivity(),::handleLeaveResponse)
         eventPresenter.eventCanceled.observe(requireActivity(),::handleCanceledResponse)
@@ -172,8 +182,16 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         binding.mapView.onPause()
     }
 
+    /** Échec du chargement : écran d'erreur avec « Réessayer » tant qu'aucun événement n'a pu être affiché (sinon la page reste telle quelle). */
+    private fun handleEventLoadFailure(failed: Boolean?) {
+        if (failed != true || event != null) return
+        binding.progressBar.isVisible = false
+        binding.loadError.isVisible = true
+    }
+
     private fun handleResponseGetEvent(getEvent: Events?) {
         getEvent?.let {
+            binding.loadError.isVisible = false
             event = it
             processEventRoles(it)
             updateView()
@@ -181,6 +199,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         }
         binding.progressBar.visibility = View.GONE
         handleImageViewAnimation()
+        handleJoinBarBackground()
         setupEventMap()
         updateDiscussionVisibility()
     }
@@ -254,6 +273,25 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         }else{
             binding.discussionBox.visibility = View.GONE
         }
+    }
+
+    /**
+     * Barre du bouton « Participer » : transparente en haut de page, fond blanc et ombre dès que le contenu défile
+     * dessous (la page elle-même défile avec l'en-tête, d'où les deux sources).
+     */
+    private fun handleJoinBarBackground() {
+        if (isJoinBarBackgroundSetUp) return
+        isJoinBarBackgroundSetUp = true
+        var appBarOffset = 0
+        fun update() {
+            val scrolled = appBarOffset != 0 || binding.scrollView.scrollY > 0
+            val bar = binding.layoutJoin
+            bar.setBackgroundColor(if (scrolled) getColor(requireContext(), R.color.white) else android.graphics.Color.TRANSPARENT)
+            bar.elevation = if (scrolled) resources.displayMetrics.density * 8 else 0f
+        }
+        binding.appBar.addOnOffsetChangedListener { _, verticalOffset -> appBarOffset = verticalOffset; update() }
+        binding.scrollView.setOnScrollChangeListener(androidx.core.widget.NestedScrollView.OnScrollChangeListener { _, _, _, _, _ -> update() })
+        update()
     }
 
     private fun handleImageViewAnimation() {
@@ -434,6 +472,8 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                     getString(R.string.share_and_join_event)
                 }
             }
+            // Inscrit, événement passé : plus de « Quitter l'événement ».
+            isVisible = isCancelled || currentBlocks().showsLeave
         }
     }
 
@@ -441,9 +481,13 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
      * Blocs du parcours participant (improve-event-journey) : pastille « Écrire », « La garantie conviviale » et
      * « Bon à savoir ». Quels blocs, selon le rôle et la date : [EventDetailVisibility.blocks].
      */
-    private fun setupParticipantBlocks() {
+    private fun currentBlocks(): EventDetailBlocks {
         val role = EventViewerRole.of(isMember = event?.member == true, isOrganizer = iAmOrganiser)
-        val blocks = EventDetailVisibility.blocks(role = role, eventEnd = event?.metadata?.endsAt)
+        return EventDetailVisibility.blocks(role = role, eventEnd = event?.metadata?.endsAt)
+    }
+
+    private fun setupParticipantBlocks() {
+        val blocks = currentBlocks()
         val hasAuthor = event?.author?.userID != null
         with(binding) {
             tvWriteOrganizer.isVisible = blocks.showsWriteToOrganizer && hasAuthor
@@ -496,24 +540,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
 
     private fun handleOrganizerConversation(conversation: Conversation?) {
         if (!isAdded) return
-        conversation?.let {
-            DetailConversationActivity.isSmallTalkMode = false
-            startActivity(
-                Intent(requireContext(), DetailConversationActivity::class.java)
-                    .putExtras(
-                        Bundle().apply {
-                            conversation.id?.let { putInt(Const.ID, it) }
-                            conversation.user?.id?.let { putInt(Const.POST_AUTHOR_ID, it) }
-                            putBoolean(Const.SHOULD_OPEN_KEYBOARD, false)
-                            putString(Const.NAME, conversation.title)
-                            putBoolean(Const.IS_CONVERSATION_1TO1, true)
-                            putBoolean(Const.IS_MEMBER, true)
-                            putBoolean(Const.IS_CONVERSATION, true)
-                            putBoolean(Const.HAS_TO_SHOW_MESSAGE, conversation.hasToShowFirstMessage())
-                        }
-                    )
-            )
-        }
+        conversation?.let { PrivateConversationLauncher.open(requireContext(), it) }
     }
 
     /** Ouvre une fiche « Bon à savoir » (écran des fiches : tâche 5.4). */
@@ -523,6 +550,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
 
     /** Inscrit (et pas organisateur) : bandeau. Sinon rien, sauf le toast « inscription annulée » qui reste jusqu'à sa fermeture. */
     private fun setupRegisteredBanner() {
+        canUnregisterFromBanner.value = currentBlocks().showsLeave
         registrationStatus.value = when {
             event?.member == true && !iAmOrganiser -> RegistrationStatusState.REGISTERED
             registrationStatus.value == RegistrationStatusState.CANCELLED -> RegistrationStatusState.CANCELLED
@@ -538,6 +566,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
             EventRegistrationStatus(
                 state = registrationStatus.value,
                 wording = wording,
+                canUnregister = canUnregisterFromBanner.value,
                 onUnregisterClick = { isUnregisterSheetVisible.value = true },
                 onToastDismiss = { registrationStatus.value = RegistrationStatusState.HIDDEN },
             )
@@ -655,7 +684,8 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                     canManageParticipants = canManageParticipants,
                     fromEventFeed = true,
                     isEventCreator = iAmOrganiser,
-                    canEditEvent = canEditEvent
+                    canEditEvent = canEditEvent,
+                    canLeaveEvent = currentBlocks().showsLeave
                 )
             } ?: run {
                 // Sinon, fallback avec l’ID et forceShowEdit
@@ -669,7 +699,8 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                     forceShowEdit = true,
                     fromEventFeed = true,
                     isEventCreator = iAmOrganiser,
-                    canEditEvent = canEditEvent
+                    canEditEvent = canEditEvent,
+                    canLeaveEvent = currentBlocks().showsLeave
                 )
             }
 
@@ -920,12 +951,8 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
     private fun showLimitPlacePopUp() {
         CustomAlertDialog.showLimitedPlacesEvent(
             requireContext(),
-            badge = getString(R.string.event_limited_places_badge),
             title = getString(R.string.event_limited_places_modal_title),
             intro = getString(R.string.event_limited_places_modal_intro),
-            step1 = getString(R.string.event_limited_places_step1),
-            step2 = getString(R.string.event_limited_places_step2),
-            step3 = getString(R.string.event_limited_places_step3),
             nudge = getString(R.string.event_limited_places_nudge),
             actionPrimary = getString(R.string.event_limited_places_cta_primary),
             actionSecondary = getString(R.string.event_limited_places_cta_secondary),
