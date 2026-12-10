@@ -3574,7 +3574,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="action_cgu_consent_2">Ne partagez pas d’infos permettant d’identifier une personne (téléphone, adresse, données sensibles).</string>
     <string name="action_cgu_consent_3">La bienveillance et le respect sont au cœur de chaque échange. Tout comportement discriminatoire, violent ou contraire à la loi est strictement interdit.</string>
     <string name="action_cgu_full_charter_url" translatable="false">https://www.entourage.social/app/resources/eMU*InNSSJbE</string>
-    <string name="welcome_journey_skip_step">Passer cette étape</string>
+    <string name="welcome_journey_skip_step">Passer</string>
     <string name="welcome_journey_redo_step">Découvrir cette étape</string>
     <string name="welcome_journey_badge_skipped">Passée</string>
     <string name="welcome_journey_options">Options du parcours</string>
@@ -3817,14 +3817,13 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="event_unregister_dialog_stay_male">Rester inscrit</string>
     <string name="event_unregister_success_toast">Votre inscription a été annulée.</string>
     <string name="event_unregister_error_toast">Impossible d\'annuler votre inscription. Veuillez réessayer.</string>
-    <string name="home_my_events_title">Mes événements</string>
-    <string name="home_my_events_see_all">Tout voir</string>
-    <string name="home_my_events_registered_badge">Inscrit</string>
-    <string name="home_my_events_online">En visio</string>
-    <string name="home_my_events_empty_title">Rencontrez vos voisins</string>
-    <string name="home_my_events_empty_subtitle">Des rencontres près de chez vous pour vivre des moments de convivialité.</string>
-    <string name="home_my_events_empty_see">Voir les événements</string>
-    <string name="home_my_events_empty_create">Proposer un événement</string>
+    <string name="home_upcoming_events_title">Événements à venir</string>
+    <string name="home_upcoming_events_registered_badge">Inscrit</string>
+    <string name="home_upcoming_events_online">En visio</string>
+    <string name="home_upcoming_events_empty_title">Rencontrez vos voisins</string>
+    <string name="home_upcoming_events_empty_subtitle">Il n\'y a pas d\'événements pour le moment.\nVous pouvez en proposer un et inviter vos voisins.</string>
+    <string name="home_upcoming_events_empty_guide">Lire le guide pour organiser un événement</string>
+    <string name="home_upcoming_events_empty_create">Proposer un événement</string>
     <string name="event_detail_quit_button">Quitter l\'événement</string>
     <string name="event_detail_share_a11y">Partager l\'événement</string>
     <string name="event_detail_write">Écrire</string>
@@ -3876,4 +3875,6 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="event_detail_settings_a11y">Paramètres de l\'événement</string>
     <string name="event_detail_map_a11y">Lieu de l\'événement sur la carte</string>
     <string name="event_joined_message_template_noname">Bonjour à tous ! J\'ai hâte de vous rencontrer !</string>
+    <string name="home_see_all">Voir tout</string>
+    <string name="welcome_journey_skip_step_a11y">Passer l\'étape : %s</string>
 </resources>

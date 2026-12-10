@@ -2061,7 +2061,7 @@
     <string name="action_cgu_consent_3">La bienveillance et le respect sont au cœur de chaque échange. Tout comportement discriminatoire, violent ou contraire à la loi est strictement interdit.</string>
     <string name="action_cgu_full_charter_url" translatable="false">https://www.entourage.social/app/resources/eMU*InNSSJbE</string>
     <string name="profile_address_radius_format">%1$s - %2$d km radius</string>
-    <string name="welcome_journey_skip_step">Passer cette étape</string>
+    <string name="welcome_journey_skip_step">Skip</string>
     <string name="welcome_journey_redo_step">Découvrir cette étape</string>
     <string name="welcome_journey_badge_skipped">Passée</string>
     <string name="welcome_journey_options">Options du parcours</string>
@@ -2267,14 +2267,13 @@
     <string name="event_unregister_dialog_stay_male">Stay registered</string>
     <string name="event_unregister_success_toast">Your registration has been cancelled.</string>
     <string name="event_unregister_error_toast">Unable to cancel your registration. Please try again.</string>
-    <string name="home_my_events_title">My events</string>
-    <string name="home_my_events_see_all">See all</string>
-    <string name="home_my_events_registered_badge">Registered</string>
-    <string name="home_my_events_online">Online</string>
-    <string name="home_my_events_empty_title">Meet your neighbors</string>
-    <string name="home_my_events_empty_subtitle">Meetups near you to share friendly moments.</string>
-    <string name="home_my_events_empty_see">See events</string>
-    <string name="home_my_events_empty_create">Suggest an event</string>
+    <string name="home_upcoming_events_title">Upcoming events</string>
+    <string name="home_upcoming_events_registered_badge">Registered</string>
+    <string name="home_upcoming_events_online">Online</string>
+    <string name="home_upcoming_events_empty_title">Meet your neighbors</string>
+    <string name="home_upcoming_events_empty_subtitle">There are no events for now.\nYou can suggest one and invite your neighbors.</string>
+    <string name="home_upcoming_events_empty_guide">Read the guide to organise an event</string>
+    <string name="home_upcoming_events_empty_create">Suggest an event</string>
     <string name="event_detail_quit_button">Leave the event</string>
     <string name="event_detail_share_a11y">Share the event</string>
     <string name="event_detail_write">Write</string>
@@ -2323,4 +2322,6 @@
     <string name="event_detail_settings_a11y">Event settings</string>
     <string name="event_detail_map_a11y">Event location on the map</string>
     <string name="event_joined_message_template_noname">Hello everyone! I\'m looking forward to meeting you!</string>
+    <string name="home_see_all">See all</string>
+    <string name="welcome_journey_skip_step_a11y">Skip the step: %s</string>
 </resources>
