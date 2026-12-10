@@ -24,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import social.entourage.android.BuildConfig
 import social.entourage.android.MainActivity
+import social.entourage.android.discussions.DetailConversationActivity
 import social.entourage.android.R
 import social.entourage.android.events.details.feed.EventFeedActivity
 import social.entourage.android.events.sheets.EventSheetActivity
@@ -51,6 +52,7 @@ class ParticipantSheetsScenarioTest : EventJourneyE2E() {
         Sheet("how-it-works", "Comment ça se passe", 1),
         Sheet("safe-space", "Un espace bienveillant", 2),
         Sheet("going-alone", "Et si j'y vais seul·e ?", 2),
+        Sheet("faq", "Questions fréquentes", 3),
     )
 
     private fun kicker(minutes: Int) =
@@ -139,7 +141,9 @@ class ParticipantSheetsScenarioTest : EventJourneyE2E() {
             openLink("event-sheets/${sheet.id}").use {
                 assertTrue("Fiche ${sheet.id} ouverte par son lien", waitForResumed(EventSheetActivity::class.java))
                 assertTrue(waitText(kicker(sheet.minutes), 8_000))
-                assertTrue(hasText("Retour à l'événement"))
+                // Ouverte par un lien, il n'y a pas de page d'événement derrière : « Fermer ».
+                assertTrue("Bouton « Fermer »", hasText("Fermer"))
+                assertFalse("Pas de « Retour à l'événement » depuis un lien", hasText("Retour à l'événement"))
                 screenshot.shoot("N4_lien_${sheet.id}", settleMs = 500)
             }
         }
@@ -159,6 +163,69 @@ class ParticipantSheetsScenarioTest : EventJourneyE2E() {
         }
     }
 
+    @Test
+    fun n6_faq_cinquieme_fiche_questions_repliables() {
+        val event = requireEvent(visitorEvent(), "événement à venir où le compte n'est ni inscrit ni organisateur")
+        launchEvent(event.eid).use {
+            assertTrue("Fiche « Questions fréquentes » dans « Bon à savoir »", openSheetFromPage("Questions fréquentes"))
+            assertTrue(waitText(kicker(3), 5_000))
+            assertTrue("Titre de la fiche", hasText("Vos questions avant l'événement"))
+            assertTrue("Première question ouverte", hasText("Oui, les événements Entourage sont gratuits."))
+            screenshot.shoot("N6_faq_premiere_ouverte")
+            clickText("Est-ce qu'il faut apporter quelque chose ?")
+            assertTrue("La réponse suivante s'affiche", waitTextContaining("Ce n'est pas obligatoire", 3_000))
+            assertFalse("Une seule réponse ouverte à la fois", hasText("Oui, les événements Entourage sont gratuits."))
+            screenshot.shoot("N6_faq_seconde_ouverte")
+            clickText("Est-ce qu'il faut apporter quelque chose ?")
+            SystemClock.sleep(500)
+            assertFalse("La question se replie", hasTextContaining("Ce n'est pas obligatoire"))
+            backToPageWithButton()
+        }
+    }
+
+    @Test
+    fun n7_comment_ca_se_passe_renvoie_a_la_faq_et_le_retour_ramene_a_la_fiche() {
+        val event = requireEvent(visitorEvent(), "événement à venir où le compte n'est ni inscrit ni organisateur")
+        launchEvent(event.eid).use {
+            assertTrue(openSheetFromPage("Comment ça se passe"))
+            assertTrue("Bloc « Questions fréquentes » en bas de la fiche", scrollToText("Et si je ne parle pas bien français ?"))
+            screenshot.shoot("N7_bloc_questions_frequentes")
+            clickText("Et si je ne parle pas bien français ?")
+            assertTrue(waitText(kicker(3), 8_000))
+            assertTrue("Titre de la fiche FAQ", hasText("Vos questions avant l'événement"))
+            // Ouverte depuis une autre fiche : « Retour » et non « Retour à l'événement ».
+            assertTrue(hasText("Retour"))
+            assertFalse(hasText("Retour à l'événement"))
+            clickText("Retour")
+            SystemClock.sleep(1_000)
+            assertTrue("On revient à « Comment ça se passe »", waitText(kicker(1), 5_000))
+        }
+    }
+
+    @Test
+    fun n8_ecrire_a_l_equipe_entourage_ouvre_une_conversation_privee() {
+        openLink("event-sheets/safe-space").use {
+            assertTrue(waitForResumed(EventSheetActivity::class.java))
+            // Le contact Entourage vient du résumé de l'accueil : sans lui, le bouton n'est pas affiché.
+            assumeTrue("Le compte de test n'a pas de contact Entourage", waitText("Écrire à l'équipe Entourage", 10_000))
+            screenshot.shoot("N8_bouton_equipe")
+            clickText("Écrire à l'équipe Entourage")
+            assertTrue("La conversation privée s'ouvre", waitForResumed(DetailConversationActivity::class.java))
+            screenshot.shoot("N8_conversation_equipe")
+        }
+    }
+
+    @Test
+    fun n9_la_faq_propose_aussi_d_ecrire_a_l_equipe() {
+        openLink("event-sheets/faq").use {
+            assertTrue(waitForResumed(EventSheetActivity::class.java))
+            assertTrue(hasText("Vos questions avant l'événement"))
+            assumeTrue("Le compte de test n'a pas de contact Entourage", waitText("Écrire à l'équipe Entourage", 10_000))
+            assertTrue("Encadré « Une autre question ? »", scrollToText("Une autre question ?"))
+            screenshot.shoot("N9_faq_equipe")
+        }
+    }
+
     // ------------------------------------------------------------------ échecs
 
     @Test
@@ -174,7 +241,7 @@ class ParticipantSheetsScenarioTest : EventJourneyE2E() {
 
     @Test
     fun f2_lien_vers_une_fiche_non_livree_est_ignore() {
-        for (id in listOf("faq", "creator-reminder", "rappeler-l-evenement")) {
+        for (id in listOf("creator-reminder", "rappeler-l-evenement")) {
             openLink("event-sheets/$id").use {
                 SystemClock.sleep(3_000)
                 screenshot.shoot("F2_lien_$id")
@@ -208,6 +275,9 @@ class ParticipantSheetsScenarioTest : EventJourneyE2E() {
             "event_sheet_how_title" to R.string.event_sheet_how_title,
             "event_sheet_safe_title" to R.string.event_sheet_safe_title,
             "event_sheet_alone_title" to R.string.event_sheet_alone_title,
+            "event_sheet_faq_title" to R.string.event_sheet_faq_title,
+            "event_sheet_write_team" to R.string.event_sheet_write_team,
+            "event_sheet_close" to R.string.event_sheet_close,
             "event_sheet_back_to_event" to R.string.event_sheet_back_to_event,
             "event_detail_good_to_know" to R.string.event_detail_good_to_know,
         )
@@ -233,13 +303,13 @@ class ParticipantSheetsScenarioTest : EventJourneyE2E() {
             SystemClock.sleep(1_500)
             screenshot.shoot("F6_texte_max_haut")
             assertTrue("Bouton retour (barre)", device.hasObject(By.desc("Retour")))
-            assertTrue("Le bouton du bas reste atteignable", hasText("Retour à l'événement"))
+            assertTrue("Le bouton du bas reste atteignable", hasText("Fermer"))
             repeat(3) { swipeUp() }
             screenshot.shoot("F6_texte_max_milieu")
             repeat(4) { swipeUp() }
             screenshot.shoot("F6_texte_max_bas")
-            assertTrue(hasText("Retour à l'événement"))
-            clickText("Retour à l'événement")
+            assertTrue(hasText("Fermer"))
+            clickText("Fermer")
             SystemClock.sleep(1_500)
             assertFalse("La fiche se ferme", resumedActivity() is EventSheetActivity)
         }

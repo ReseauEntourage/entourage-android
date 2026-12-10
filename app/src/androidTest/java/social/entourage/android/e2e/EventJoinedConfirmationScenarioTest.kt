@@ -374,10 +374,17 @@ class EventJoinedConfirmationScenarioTest : EventJourneyE2E() {
         joinedEventIds += event.eid
         launchEvent(event.eid).use {
             Espresso.onView(withId(R.id.button_join)).perform(click())
-            // Modale « Réservez votre place ! » existante, puis confirmation.
+            // Modale « Places limitées » (textes validés par le PM, sans notion de demande), puis confirmation.
             val cta = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.event_limited_places_cta_primary)
-            screenshot.shoot("F10_modale_places_limitees")
+            assertEquals("Je m’inscris", cta)
             assertTrue("Bouton de la modale introuvable", waitText(cta))
+            screenshot.shoot("F10_modale_places_limitees")
+            assertTrue("Titre « Places limitées »", hasText("Places limitées"))
+            assertTrue("Texte de la modale", hasTextContaining("Le nombre de places est limité. En vous inscrivant, vous rejoignez la discussion"))
+            assertTrue("Rappel de désinscription", hasTextContaining("Pensez à vous désinscrire pour laisser votre place."))
+            assertFalse("Plus de « Demander ma place »", hasText("Demander ma place"))
+            assertFalse("Plus de « Réservez votre place ! »", hasText("Réservez votre place !"))
+            assertFalse("Plus d'étapes « sur demande »", hasTextContaining("sur demande"))
             clickText(cta)
             waitFor("event_joined_title")
             screenshot.shoot("F10_ecran_de_confirmation")

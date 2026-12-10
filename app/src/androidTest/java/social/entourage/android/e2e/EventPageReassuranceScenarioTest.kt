@@ -38,8 +38,8 @@ class EventPageReassuranceScenarioTest : EventJourneyE2E() {
 
     private val screenshot = E2EScreenshot("en9906_page_evenement")
 
-    private val sheetTitles = listOf("Vous êtes bienvenu·e", "Comment ça se passe", "Un espace bienveillant", "Et si j'y vais seul·e ?")
-    private val sheetDurations = listOf("2 min de lecture", "1 min de lecture", "2 min de lecture", "2 min de lecture")
+    private val sheetTitles = listOf("Vous êtes bienvenu·e", "Comment ça se passe", "Un espace bienveillant", "Et si j'y vais seul·e ?", "Questions fréquentes")
+    private val sheetDurations = listOf("2 min de lecture", "1 min de lecture", "2 min de lecture", "2 min de lecture", "3 min de lecture")
 
     private val visible = ViewMatchers.Visibility.VISIBLE
     private val gone = ViewMatchers.Visibility.GONE
@@ -65,6 +65,11 @@ class EventPageReassuranceScenarioTest : EventJourneyE2E() {
             assertTrue("Gratuit", hasTextContaining("Gratuit"))
             assertTrue("Inclusif", hasTextContaining("Inclusif"))
             assertTrue("Rencontres conviviales", hasTextContaining("Rencontres conviviales"))
+            // Formulations de la maquette V2-S01-Detail, validées par le PM (écart E2 : on garde la maquette).
+            assertTrue("Gratuit · Aucune inscription payante", hasTextContaining("Aucune inscription payante"))
+            assertTrue("Inclusif · Tout le monde est bienvenu", hasTextContaining("Tout le monde est bienvenu"))
+            assertTrue("Rencontres conviviales · bonne humeur", hasTextContaining("Moment de partage et d'échanges dans la bonne humeur"))
+            assertFalse("Pas de formulation « Aucun frais »", hasTextContaining("Aucun frais"))
             assertTrue("Bandeau « Première fois ? »", scrollToText("Première fois ?", contains = true))
             assertTrue("Lien « Comment ça se passe » du bandeau", hasText("Comment ça se passe"))
             assertTrue("Lien « Contacter l'organisateur »", scrollToText("Contacter l'organisateur"))
@@ -217,13 +222,17 @@ class EventPageReassuranceScenarioTest : EventJourneyE2E() {
     }
 
     @Test
-    fun f5_evenement_termine_pas_d_encart_avant_l_evenement() {
+    fun f5_evenement_termine_plus_de_blocs_ni_de_desinscription() {
         // L'API refuse de créer un événement dans le passé (« starts_at must be in the future ») et la liste ne propose que le futur.
         val past = futureEvents().firstOrNull { it.member == true && (it.metadata?.endsAt?.time ?: Long.MAX_VALUE) < System.currentTimeMillis() }
         assumeTrue("Donnée absente sur le staging : événement terminé où le compte est inscrit", past != null)
         launchEvent(past!!.eid).use {
+            // Passé : ni « Avant l'événement », ni « Bon à savoir », ni « Quitter l'événement » / « Se désinscrire ».
             visibility(R.id.before_block, gone)
-            visibility(R.id.good_to_know_block, visible)
+            visibility(R.id.good_to_know_block, gone)
+            visibility(R.id.button_join, gone)
+            assertFalse("Pas de « Se désinscrire » après l'événement", hasText("Se désinscrire"))
+            visibility(R.id.tv_write_organizer, visible)
             screenshot.shoot("F5_evenement_termine")
         }
     }
@@ -288,16 +297,28 @@ class EventPageReassuranceScenarioTest : EventJourneyE2E() {
     }
 
     @Test
-    fun f10_faq_absente_quatre_fiches_exactement() {
+    fun f10_faq_cinq_fiches_exactement() {
         val event = requireEvent(visitorEvent(), "événement à venir où le compte n'est ni inscrit ni organisateur")
         launchEvent(event.eid).use {
             assertTrue(scrollToText("Bon à savoir"))
             swipeUp()
-            screenshot.shoot("F10_quatre_fiches")
-            assertFalse("« Questions fréquentes » n'est pas encore livrée (6 réponses sur 7 manquent)", hasText("Questions fréquentes"))
+            screenshot.shoot("F10_cinq_fiches")
             val durations = device.findObjects(By.textContains("min de lecture")).map { it.text }
-            assertEquals("Exactement 4 lignes dans « Bon à savoir »", sheetDurations, durations)
+            assertEquals("Exactement 5 lignes dans « Bon à savoir »", sheetDurations, durations)
             sheetTitles.forEach { assertTrue("Fiche manquante : $it", hasText(it)) }
+        }
+    }
+
+    @Test
+    fun f11_ecran_d_erreur_avec_reessayer_au_chargement() {
+        val event = requireEvent(visitorEvent(), "événement à venir où le compte n'est ni inscrit ni organisateur")
+        withoutNetwork {
+            launchEvent(event.eid, awaitName = false).use {
+                SystemClock.sleep(5_000)
+                screenshot.shoot("F11_erreur_de_chargement")
+                visibility(R.id.load_error, visible)
+                assertTrue("Bouton « Réessayer »", hasText("Réessayer") || device.hasObject(By.text("Réessayer")))
+            }
         }
     }
 }
