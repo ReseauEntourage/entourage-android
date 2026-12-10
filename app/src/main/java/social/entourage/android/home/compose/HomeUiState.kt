@@ -29,16 +29,7 @@ class HomeUiState {
     var contentShown by mutableStateOf(false)
 
     // Parcours de bienvenue (visible par défaut, comme `HomeWelcomeJourneyAdapter`)
-    private var journeyVisibleBacking by mutableStateOf(true)
-    var journeyVisible: Boolean
-        get() = journeyVisibleBacking
-        set(value) {
-            if (journeyVisibleBacking != value) {
-                journeyVisibleBacking = value
-                onJourneyVisibilityChanged?.invoke(value)
-            }
-        }
-    var onJourneyVisibilityChanged: ((Boolean) -> Unit)? = null
+    var journeyVisible by mutableStateOf(true)
     var journeyStates by mutableStateOf<List<WelcomeJourneyState>>(
         List(WelcomeJourneyStep.entries.size) { WelcomeJourneyState.TODO }
     )

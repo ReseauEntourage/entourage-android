@@ -58,7 +58,14 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
         .outerRule(permissionRule)
         .around(composeRule)
 
-    private fun string(id: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+    /** L'app s'affiche toujours en français (langue choisie dans l'app) : les libellés se lisent en français quelle que soit la langue de l'appareil. */
+    private fun string(id: Int): String {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val fr = base.createConfigurationContext(
+            android.content.res.Configuration(base.resources.configuration).apply { setLocale(java.util.Locale.FRENCH) }
+        )
+        return fr.getString(id)
+    }
 
     @Before
     fun setUp() {

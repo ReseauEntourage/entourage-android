@@ -62,7 +62,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import social.entourage.android.R
-import social.entourage.android.suggestion.HomeSuggestionSection
+import social.entourage.android.suggestion.HomeSuggestionSlots
 import social.entourage.android.ui.theme.QuicksandBold
 
 /** Marge haute du bloc d'en-tête, dépliée / repliée (en pixels, comme `DEFAULT_MARGIN` / `NEW_MARGIN` de l'ancienne home). */
@@ -74,7 +74,7 @@ private const val HEADER_MARGIN_COLLAPSED_PX = 10
 fun HomeScreen(
     ui: HomeUiState,
     actions: HomeActions,
-    suggestionSection: HomeSuggestionSection?,
+    suggestionSection: HomeSuggestionSlots?,
 ) {
     val listState = rememberLazyListState()
 
@@ -297,7 +297,7 @@ internal fun Modifier.drawableBackground(@DrawableRes id: Int): Modifier {
 private fun HomeList(
     ui: HomeUiState,
     actions: HomeActions,
-    suggestionSection: HomeSuggestionSection?,
+    suggestionSection: HomeSuggestionSlots?,
     listState: LazyListState,
 ) {
     // Les items présents au moment où le contenu remplace le squelette jouent l'animation d'entrée
@@ -339,7 +339,7 @@ private fun HomeList(
         }
 
         if (suggestionSection != null) {
-            // Moteur de suggestions : le parcours de bienvenue OU les suggestions (jamais ensemble)
+            // Moteur de suggestions : affichées sous le parcours de bienvenue quand il est présent (EN-9938)
             if (suggestionSection.heroVisibleInCompose) {
                 val position = order++
                 item(key = "hero", contentType = "hero") { Box(Modifier.fallDownIn(position, revealing)) { suggestionSection.HeroItem() } }
