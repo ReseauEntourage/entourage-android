@@ -40,6 +40,7 @@ import social.entourage.android.BuildConfig
 import social.entourage.android.EntourageApplication
 import social.entourage.android.R
 import social.entourage.android.api.MetaDataRepository
+import social.entourage.android.api.model.Conversation
 import social.entourage.android.api.model.EntourageUser
 import social.entourage.android.api.model.Events
 import social.entourage.android.api.model.Post
@@ -50,6 +51,13 @@ import social.entourage.android.comment.ReactionInterface
 import social.entourage.android.comment.SurveyInteractionListener
 import social.entourage.android.databinding.FragmentFeedEventBinding
 import social.entourage.android.discussions.DetailConversationActivity
+import social.entourage.android.discussions.DiscussionsPresenter
+import social.entourage.android.events.joined.EventJoinedActivity
+import social.entourage.android.events.details.EventDetailVisibility
+import social.entourage.android.events.details.EventViewerRole
+import social.entourage.android.events.sheets.EventSheet
+import social.entourage.android.events.sheets.EventSheetActivity
+import social.entourage.android.events.sheets.EventSheetCatalog
 import social.entourage.android.events.EventsPresenter
 import social.entourage.android.groups.details.feed.CallbackReportFragment
 import social.entourage.android.groups.details.feed.GroupMembersPhotosAdapter
@@ -87,12 +95,17 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
 
     private val eventPresenter: EventsPresenter by lazy { EventsPresenter() }
     private val surveyPresenter: SurveyPresenter by lazy { SurveyPresenter() }
+    private val discussionsPresenter: DiscussionsPresenter by lazy { DiscussionsPresenter() }
     private var interestsList: ArrayList<String> = ArrayList()
     private var eventId = Const.DEFAULT_VALUE
     private var event: Events? = null
     private var myId: Int? = null
     private val args: EventFeedFragmentArgs by navArgs()
     private var shouldShowPopUp = true
+
+    private val joinedLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) goDiscussion()
+    }
     private var mMap: GoogleMap? = null
     private var iAmOrganiser = false
     private val activityResultLauncher = registerForActivityResult(
@@ -127,6 +140,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         eventPresenter.isUserParticipating.observe(viewLifecycleOwner, ::handleParticipateResponse)
         surveyPresenter.isSurveyVoted.observe(requireActivity(), ::handleSurveyPostResponse)
         eventPresenter.getMembers.observe(viewLifecycleOwner, ::handleResponseGetMembers)
+        discussionsPresenter.newConversation.observe(viewLifecycleOwner, ::handleOrganizerConversation)
         getPrincipalMember()
         handleSettingsButton()
         handleMembersButton()
@@ -283,6 +297,7 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         setupEventStatus()
         setupEventJoinButton()
         setupRegisteredBanner()
+        setupParticipantBlocks()
         openGoogleMaps()
     }
 
@@ -420,6 +435,90 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                 }
             }
         }
+    }
+
+    /**
+     * Blocs du parcours participant (improve-event-journey) : pastille « Écrire », « La garantie conviviale » et
+     * « Bon à savoir ». Quels blocs, selon le rôle et la date : [EventDetailVisibility.blocks].
+     */
+    private fun setupParticipantBlocks() {
+        val role = EventViewerRole.of(isMember = event?.member == true, isOrganizer = iAmOrganiser)
+        val blocks = EventDetailVisibility.blocks(role = role, eventEnd = event?.metadata?.endsAt)
+        val hasAuthor = event?.author?.userID != null
+        with(binding) {
+            tvWriteOrganizer.isVisible = blocks.showsWriteToOrganizer && hasAuthor
+            tvWriteOrganizer.contentDescription = getString(R.string.event_detail_write_a11y, organizerShortName())
+            tvWriteOrganizer.setOnClickListener { writeToOrganizer() }
+
+            guaranteeBlock.isVisible = blocks.showsWelcomeGuarantee
+            if (blocks.showsWelcomeGuarantee) {
+                guaranteeBlock.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                guaranteeBlock.setContent {
+                    EventGuaranteeBlock(
+                        showsContactOrganizer = blocks.showsContactOrganizer && hasAuthor,
+                        onFirstTimeLinkClick = { openSheet(EventSheetCatalog.HOW_IT_WORKS) },
+                        onContactOrganizerClick = { writeToOrganizer() },
+                    )
+                }
+            }
+
+            beforeBlock.isVisible = blocks.showsBeforeTheEvent
+            if (blocks.showsBeforeTheEvent) {
+                beforeBlock.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                beforeBlock.setContent {
+                    EventBeforeTheEventBlock(
+                        hostName = event?.author?.userName,
+                        hostAvatarUrl = event?.author?.avatarURLAsString,
+                        onIntroClick = { goDiscussion() },
+                    )
+                }
+            }
+
+            goodToKnowBlock.isVisible = blocks.showsGoodToKnow
+            if (blocks.showsGoodToKnow) {
+                goodToKnowBlock.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                goodToKnowBlock.setContent {
+                    EventGoodToKnowBlock(onSheetClick = { sheet: EventSheet -> openSheet(sheet.id) })
+                }
+            }
+        }
+    }
+
+    /** Nom de l'organisateur tel que l'API le donne (« Prénom N. ») : celui de la liste des membres, à défaut vide. */
+    private fun organizerShortName(): String =
+        memberList.firstOrNull { it.id.toInt() == event?.author?.userID }?.displayName.orEmpty()
+
+    /** « Écrire » / « Contacter l'organisateur » : conversation privée avec l'organisateur (créée si besoin, appel idempotent). */
+    private fun writeToOrganizer() {
+        val authorId = event?.author?.userID ?: return
+        discussionsPresenter.createOrGetConversation(authorId.toString())
+    }
+
+    private fun handleOrganizerConversation(conversation: Conversation?) {
+        if (!isAdded) return
+        conversation?.let {
+            DetailConversationActivity.isSmallTalkMode = false
+            startActivity(
+                Intent(requireContext(), DetailConversationActivity::class.java)
+                    .putExtras(
+                        Bundle().apply {
+                            conversation.id?.let { putInt(Const.ID, it) }
+                            conversation.user?.id?.let { putInt(Const.POST_AUTHOR_ID, it) }
+                            putBoolean(Const.SHOULD_OPEN_KEYBOARD, false)
+                            putString(Const.NAME, conversation.title)
+                            putBoolean(Const.IS_CONVERSATION_1TO1, true)
+                            putBoolean(Const.IS_MEMBER, true)
+                            putBoolean(Const.IS_CONVERSATION, true)
+                            putBoolean(Const.HAS_TO_SHOW_MESSAGE, conversation.hasToShowFirstMessage())
+                        }
+                    )
+            )
+        }
+    }
+
+    /** Ouvre une fiche « Bon à savoir » (écran des fiches : tâche 5.4). */
+    private fun openSheet(sheetId: String) {
+        EventSheetActivity.open(requireContext(), sheetId)
     }
 
     /** Inscrit (et pas organisateur) : bandeau. Sinon rien, sauf le toast « inscription annulée » qui reste jusqu'à sa fermeture. */
@@ -776,14 +875,19 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                 event.member = !event.member
                 //handleCreatePostButton()
                 eventPresenter.getEvent(eventId.toString())
-                goDiscussion()
-                if (event.metadata?.placeLimit != null && event.metadata.placeLimit != 0) {
-                    Toast.makeText(
+                // Écran de confirmation (S02-Inscription) à la place de la conversation : celle-ci s'ouvre
+                // seulement si le message de bienvenue a été publié (RESULT_OK).
+                joinedLauncher.launch(
+                    EventJoinedActivity.intent(
                         requireContext(),
-                        R.string.event_limited_places_request_sent_toast,
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
+                        eventId,
+                        event.title,
+                        event.metadata?.startsAt,
+                        event.metadata?.endsAt,
+                        event.metadata?.displayAddress,
+                        event.metadata?.landscapeUrl,
+                    )
+                )
                 shouldShowPopUp = false
             }
         }

@@ -173,6 +173,13 @@
             android:name=".tools.image_viewer.ImageViewerActivity"
             android:exported="false" />
         <activity
+            android:name=".events.sheets.EventSheetActivity"
+            android:exported="false" />
+        <activity
+            android:name=".events.joined.EventJoinedActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".events.create.CreateEventActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

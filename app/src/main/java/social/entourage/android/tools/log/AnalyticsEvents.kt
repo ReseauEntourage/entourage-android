@@ -574,6 +574,9 @@ object AnalyticsEvents {
     const val Event_detail_main = "View__EventFeed__Show"
     const val Event_detail_full = "View__EventFeed__About"
 
+    /** Fiches « Bon à savoir » : un événement par fiche, `View__EventSheet__<id avec des _>` (welcome, how_it_works, safe_space, going_alone). */
+    fun eventSheetView(sheetId: String) = "View__EventSheet__" + sheetId.replace('-', '_')
+
 //PreOnboarding
     const val PreOnboard_car1 = "View__Start__Carrousel1"
     const val PreOnboard_car2 = "View__Start__Carrousel2"

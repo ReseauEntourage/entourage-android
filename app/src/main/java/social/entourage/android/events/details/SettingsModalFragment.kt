@@ -13,7 +13,6 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import social.entourage.android.BuildConfig
 import social.entourage.android.EntourageApplication
 import social.entourage.android.R
 import social.entourage.android.RefreshController
@@ -67,7 +66,6 @@ class SettingsModalFragment : BottomSheetDialogFragment() {
         handleEditEvent()
         handleDuplicateEvent()
         handleEditRecurrenceEvent()
-        handleShareButton()
         handleReportEvent()
         handleCancelEvent()
         handleLeaveEvent()
@@ -95,8 +93,10 @@ class SettingsModalFragment : BottomSheetDialogFragment() {
             edit.profileSettingsItemLabel.text = getString(R.string.edit_event_information)
             duplicate.profileSettingsItemLabel.text = getString(R.string.duplicate_event)
             rules.profileSettingsItemLabel.text = getString(R.string.rules_event)
-            share.profileSettingsItemLabel.text = getString(R.string.share_event_settings)
             editRecurrence.profileSettingsItemLabel.text = getString(R.string.modify_recurrence)
+            // Le partage est dans l'en-tête de la page de l'événement (improve-event-journey) : plus de ligne ici.
+            // La mise en page est partagée avec les paramètres du groupe, qui garde sa ligne « Partager ».
+            share.root.isVisible = false
 
             report.text = getString(R.string.report_event)
             cancel.text = getString(R.string.cancel_event)
@@ -203,21 +203,6 @@ class SettingsModalFragment : BottomSheetDialogFragment() {
             }
             activityResultLauncher.launch(intent)
             dismiss()
-        }
-    }
-
-    private fun handleShareButton() {
-        binding.share.profileSettingsItemLayout.setOnClickListener {
-            AnalyticsEvents.logEvent(AnalyticsEvents.EVENT_OPTION_SHARED)
-            event?.let { e ->
-                val shareTitle = getString(R.string.share_title_event)
-                val url = "https://${BuildConfig.DEEP_LINKS_URL}/app/outings/${e.uuid_v2}"
-                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, "$shareTitle\n${e.title}:\n$url")
-                }
-                startActivity(Intent.createChooser(shareIntent, getString(R.string.about_share_app)))
-            }
         }
     }
 

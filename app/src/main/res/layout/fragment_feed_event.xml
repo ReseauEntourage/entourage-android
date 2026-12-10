@@ -17,7 +17,7 @@
         android:importantForAccessibility="no"
                 android:id="@+id/event_image"
                 android:layout_width="match_parent"
-                android:layout_height="154dp"
+                android:layout_height="220dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -109,7 +109,7 @@
                 <com.google.android.material.appbar.CollapsingToolbarLayout
                     android:id="@+id/toolbar_layout"
                     android:layout_width="match_parent"
-                    android:layout_height="154dp"
+                    android:layout_height="220dp"
                     android:animateLayoutChanges="true"
                     android:elevation="0dp"
                     app:collapsedTitleTextAppearance="@style/h1_collapsed"
@@ -118,7 +118,7 @@
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
-                        android:layout_height="154dp">
+                        android:layout_height="220dp">
 
                         <LinearLayout
                             android:id="@+id/canceled"
@@ -332,13 +332,41 @@
                                 android:layout_marginTop="12dp"
                                 app:icon="@{@drawable/ic_location}" />
 
-                            <include
-                                android:id="@+id/organizer"
-                                layout="@layout/layout_event_information"
+                            <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="12dp"
-                                app:icon="@{@drawable/ic_event_header_organiser}" />
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <include
+                                    android:id="@+id/organizer"
+                                    layout="@layout/layout_event_information"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    app:icon="@{@drawable/ic_event_header_organiser}" />
+
+                                <!-- « Écrire » à l'organisateur : visiteur et inscrit, jamais l'organisateur (improve-event-journey). -->
+                                <TextView
+                                    android:id="@+id/tv_write_organizer"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="36dp"
+                                    android:layout_marginStart="8dp"
+                                    android:background="@drawable/bg_event_write_pill"
+                                    android:drawableStart="@drawable/ic_event_write"
+                                    android:drawablePadding="6dp"
+                                    android:drawableTint="@color/orange"
+                                    android:fontFamily="@font/quicksand_bold"
+                                    android:gravity="center"
+                                    android:minWidth="48dp"
+                                    android:paddingHorizontal="14dp"
+                                    android:text="@string/event_detail_write"
+                                    android:textColor="#222222"
+                                    android:textSize="13sp"
+                                    android:visibility="gone"
+                                    tools:visibility="visible" />
+                            </LinearLayout>
 
                             <TextView
                                 android:id="@+id/tv_association"
@@ -456,6 +484,30 @@ purus dui, aliquet cursus tellus a, dictum hen." />
                                 app:layout_constraintTop_toBottomOf="@id/description"
                                 tools:itemCount="5"
                                 tools:listitem="@layout/item_profile_interest" />
+
+                            <!-- Bloc « La garantie conviviale » (visiteur) — Compose, improve-event-journey. -->
+                            <androidx.compose.ui.platform.ComposeView
+                                android:id="@+id/guarantee_block"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="20dp"
+                                android:visibility="gone" />
+
+                            <!-- Encart « Avant l'événement » (inscrit, jusqu'à la fin du jour) — Compose, add-participant-before-you-come. -->
+                            <androidx.compose.ui.platform.ComposeView
+                                android:id="@+id/before_block"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="20dp"
+                                android:visibility="gone" />
+
+                            <!-- Bloc « Bon à savoir » (visiteur et inscrit) — Compose. -->
+                            <androidx.compose.ui.platform.ComposeView
+                                android:id="@+id/good_to_know_block"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:visibility="gone" />
 
                             <com.google.android.gms.maps.MapView
                                 android:id="@+id/mapView"
