@@ -138,6 +138,12 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         eventId = args.eventID
         myId = EntourageApplication.me(activity)?.id
         eventPresenter.getEvent.observe(viewLifecycleOwner, ::handleResponseGetEvent)
+        eventPresenter.getEventFailed.observe(viewLifecycleOwner, ::handleEventLoadFailure)
+        binding.loadErrorRetry.setOnClickListener {
+            binding.loadError.isVisible = false
+            binding.progressBar.isVisible = true
+            eventPresenter.getEvent(eventId.toString())
+        }
         eventPresenter.isEventReported.observe(requireActivity(), ::handleDeletedResponse)
         eventPresenter.hasUserLeftEvent.observe(requireActivity(),::handleLeaveResponse)
         eventPresenter.eventCanceled.observe(requireActivity(),::handleCanceledResponse)
@@ -176,8 +182,16 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
         binding.mapView.onPause()
     }
 
+    /** Échec du chargement : écran d'erreur avec « Réessayer » tant qu'aucun événement n'a pu être affiché (sinon la page reste telle quelle). */
+    private fun handleEventLoadFailure(failed: Boolean?) {
+        if (failed != true || event != null) return
+        binding.progressBar.isVisible = false
+        binding.loadError.isVisible = true
+    }
+
     private fun handleResponseGetEvent(getEvent: Events?) {
         getEvent?.let {
+            binding.loadError.isVisible = false
             event = it
             processEventRoles(it)
             updateView()

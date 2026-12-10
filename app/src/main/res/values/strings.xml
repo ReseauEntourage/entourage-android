@@ -3845,6 +3845,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="event_sheet_read_time">%d min de lecture</string>
     <string name="event_sheet_kicker">Fiche · %d min de lecture</string>
     <string name="event_sheet_back_to_event">Retour à l\'événement</string>
+    <string name="event_load_error_retry">Réessayer</string>
     <string name="event_sheet_close">Fermer</string>
     <string name="event_sheet_write_team">Écrire à l\'équipe Entourage</string>
     <string name="event_joined_title">Vous êtes inscrit(e) !</string>

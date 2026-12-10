@@ -561,5 +561,57 @@ purus dui, aliquet cursus tellus a, dictum hen." />
             app:layout_constraintBottom_toBottomOf="parent"/>
         </LinearLayout>
 
+        <!-- Échec du chargement de l'événement (E6) : message et « Réessayer », sous le bouton retour de l'en-tête. -->
+        <LinearLayout
+            android:id="@+id/load_error"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="80dp"
+            android:background="@color/beige"
+            android:elevation="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="32dp"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/load_error_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:fontFamily="@font/quicksand_bold"
+                android:gravity="center"
+                android:text="@string/api_error_title_500"
+                android:textColor="@color/black"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/load_error_description"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/nunitosans_regular"
+                android:gravity="center"
+                android:text="@string/api_error_desc_500"
+                android:textColor="@color/black"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/load_error_retry"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/shape_button_v9_positive"
+                android:fontFamily="@font/quicksand_bold"
+                android:text="@string/event_load_error_retry"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+        </LinearLayout>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
