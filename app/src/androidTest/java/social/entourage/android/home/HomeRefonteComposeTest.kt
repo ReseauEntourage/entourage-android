@@ -27,10 +27,17 @@ import java.util.Locale
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotDisplayed
+import social.entourage.android.api.model.EventMetadata
+import social.entourage.android.api.model.Events
+import social.entourage.android.api.model.Status
+import social.entourage.android.home.compose.UPCOMING_EVENTS_LIST_TAG
+import java.util.Date
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.performScrollToIndex
@@ -78,12 +85,16 @@ class HomeRefonteComposeTest {
     class Clicks {
         var pedagoList = 0
         var eventsAll = 0
+        var eventCreate = 0
+        var eventGuide = 0
     }
 
     private fun actions(clicks: Clicks = Clicks()) = HomeActions(
         onAvatarClick = {}, onNotifClick = {}, onLogoClick = null,
         onJourneyStep = {}, onJourneySkip = {}, onJourneyHide = {},
         onEventsAll = { clicks.eventsAll++ },
+        onEventCreate = { clicks.eventCreate++ },
+        onEventGuide = { clicks.eventGuide++ },
         onToolsMap = {}, onToolsPedago = { clicks.pedagoList++ }, onToolsCharter = {}, onToolsDonate = {},
         onPedagoClick = {},
         onConnectionAction = {}, onConnectionDismiss = {}, onNextStepAction = {}, onNextStepDismiss = {},
@@ -315,6 +326,10 @@ class HomeRefonteComposeTest {
             revealStep(n)
             assertEquals("Titre de l'étape $n coupé", false, titleHasOverflow(stepTitles[n - 1]))
         }
+        for (n in 1..4) {
+            revealStep(n)
+            assertNoTextCutIn("welcome_journey_step_$n")
+        }
         revealStep(3)
         shoot("home_parcours_police_agrandie", "police_x2_carte_3")
         revealStep(1)
@@ -325,6 +340,261 @@ class HomeRefonteComposeTest {
         val node = compose.onNodeWithText(title, useUnmergedTree = true).fetchSemanticsNode()
         val results = mutableListOf<TextLayoutResult>()
         node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
-        return results.firstOrNull()?.hasVisualOverflow ?: false
+        return results.firstOrNull()?.isCut() ?: false
+    }
+
+    // ------------------------------------------------------------------ EN-9939 : Événements à venir
+
+    private val day = 24 * 3_600_000L
+
+    /** Sans autre indication, aucune suggestion proposée : le moteur est présent mais ne montre ni prochain pas ni autres pistes. */
+    private fun showUpcoming(ui: HomeUiState, clicks: Clicks = Clicks(), fontScale: Float = 1f) =
+        show(ui, clicks, slots = FakeSlots(hero = false, explorer = false), fontScale = fontScale)
+
+    private fun ev(
+        id: Int,
+        inDays: Int,
+        title: String = "Événement numéro $id",
+        member: Boolean = false,
+        online: Boolean = false,
+        status: Status = Status.OPEN,
+        place: String = "12 rue des Lilas, Lyon",
+    ) = Events(
+        id = id,
+        title = title,
+        member = member,
+        online = online,
+        status = status,
+        metadata = EventMetadata(
+            startsAt = Date(System.currentTimeMillis() + inDays * day + 3 * 3_600_000L),
+            endsAt = Date(System.currentTimeMillis() + inDays * day + 5 * 3_600_000L),
+            displayAddress = place,
+        ),
+    )
+
+    private fun upcomingUi(vararg items: HomeUpcomingEvent) = loadedUi().apply { upcomingEvents = items.toList() }
+
+    private fun upcomingTitleBounds() = compose.onNodeWithText(string(R.string.home_upcoming_events_title))
+        .fetchSemanticsNode().boundsInRoot
+
+    private fun revealUpcoming() {
+        homeList().performScrollToNode(hasText(string(R.string.home_upcoming_events_title)))
+        compose.waitForIdle()
+    }
+
+    private fun cardCount(): Int = compose.onNodeWithTag(UPCOMING_EVENTS_LIST_TAG).fetchSemanticsNode()
+        .config.getOrNull(SemanticsProperties.CollectionInfo)?.columnCount ?: -1
+
+    /** Texte vraiment coupé : une ligne se termine par des points de suspension (`hasVisualOverflow` signale à tort des textes entiers). */
+    private fun TextLayoutResult.isCut() = (0 until lineCount).any { isLineEllipsized(it) }
+
+    /** Aucun texte de la carte [tag] n'est coupé (ni points de suspension, ni débord). */
+    private fun assertNoTextCutIn(tag: String) {
+        val nodes = compose.onAllNodes(hasAnyAncestor(hasTestTag(tag)) and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        assertTrue("Aucun texte trouvé dans $tag", nodes.isNotEmpty())
+        nodes.forEach { node ->
+            val results = mutableListOf<TextLayoutResult>()
+            node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+            val text = node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }
+            assertEquals("Texte coupé dans $tag : « $text »", false, results.firstOrNull()?.isCut() ?: false)
+        }
+    }
+
+    private fun textHasOverflow(text: String): Boolean {
+        val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+        val results = mutableListOf<TextLayoutResult>()
+        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+        return results.firstOrNull()?.isCut() ?: false
+    }
+
+    @Test
+    fun evenements_inscritEtNonInscritAvecVoirToutEtDateCourte() {
+        val clicks = Clicks()
+        showUpcoming(
+            upcomingUi(
+                HomeUpcomingEvent(ev(1, 1, "Café des voisins", member = true), registered = true),
+                HomeUpcomingEvent(ev(2, 3, "Atelier cuisine partagée", member = true, online = true), registered = true),
+                HomeUpcomingEvent(ev(3, 4, "Balade au parc"), registered = false),
+            ),
+            clicks,
+        )
+        revealUpcoming()
+        compose.onNodeWithText(string(R.string.home_upcoming_events_title)).assertIsDisplayed()
+        compose.onNodeWithText("Mes événements").assertDoesNotExist()
+
+        // « Voir tout » à droite du titre, zone tactile >= 44 dp
+        val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+        val link = compose.onNodeWithText(string(R.string.home_see_all))
+        val linkBounds = link.fetchSemanticsNode().boundsInRoot
+        val titleBounds = upcomingTitleBounds()
+        assertTrue("« Voir tout » à droite du titre", linkBounds.left > titleBounds.right - 1f)
+        assertTrue("« Voir tout » sur la ligne du titre", kotlin.math.abs(linkBounds.center.y - titleBounds.center.y) < 30f * density)
+        assertTrue("Zone tactile >= 44 dp", linkBounds.height >= 44f * density - 1f)
+
+        // Pastille « Inscrit » sur les deux inscrits, pas sur la carte non inscrite (la liste ne compose que les cartes visibles)
+        val badge = string(R.string.home_upcoming_events_registered_badge)
+        fun badgesIn(cardId: Int) = compose.onAllNodes(hasText(badge) and hasAnyAncestor(hasTestTag("home_upcoming_event_$cardId")), useUnmergedTree = true)
+        for (index in 0..2) {
+            compose.onNodeWithTag(UPCOMING_EVENTS_LIST_TAG).performScrollToIndex(index)
+            compose.waitForIdle()
+            badgesIn(index + 1).assertCountEquals(if (index < 2) 1 else 0)
+        }
+        compose.onNodeWithTag(UPCOMING_EVENTS_LIST_TAG).performScrollToIndex(0)
+        compose.waitForIdle()
+
+        // Date courte : « Jeu. 11 déc. à 18 h » (jour abrégé en capitale, pas d'heure en « HH:mm »)
+        val dateRegex = Regex("""^\p{Lu}\p{L}+\. \d{1,2} \p{L}+\.? à \d{1,2} h( \d{2})?$""")
+        val dates = compose.onAllNodes(hasText("à", substring = true) and hasText(" h", substring = true), useUnmergedTree = true)
+            .fetchSemanticsNodes().mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text }
+        assertTrue("Au moins une date courte (trouvé : $dates)", dates.isNotEmpty())
+        dates.forEach { assertTrue("Format de date « $it »", dateRegex.matches(it)) }
+        shoot("home_evenements_a_venir", "inscrits_puis_non_inscrit_avec_voir_tout")
+
+        link.performClick()
+        assertEquals(1, clicks.eventsAll)
+    }
+
+    /** Cas limite (b) : aucun événement -> carte « Rencontrez vos voisins », ni « Voir tout » ni « Voir les événements ». */
+    @Test
+    fun evenements_aucunEvenement_etatVideSansVoirToutNiVoirLesEvenements() {
+        val clicks = Clicks()
+        showUpcoming(loadedUi().apply { upcomingEvents = emptyList() }, clicks)
+        revealUpcoming()
+        compose.onNodeWithText(string(R.string.home_upcoming_events_title)).assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.home_upcoming_events_empty_title)).assertIsDisplayed()
+        // Sous-titre sur deux lignes : une phrase par ligne
+        val subtitle = string(R.string.home_upcoming_events_empty_subtitle)
+        assertEquals("Il n'y a pas d'événements pour le moment.\nVous pouvez en proposer un et inviter vos voisins.", subtitle)
+        compose.onNodeWithText(subtitle).assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.home_upcoming_events_empty_create)).assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.home_upcoming_events_empty_guide)).assertIsDisplayed()
+        compose.onAllNodesWithText(string(R.string.home_see_all)).assertCountEquals(0)
+        compose.onNodeWithText("Voir les événements").assertDoesNotExist()
+        compose.onNodeWithTag(UPCOMING_EVENTS_LIST_TAG).assertDoesNotExist()
+        shoot("home_evenements_a_venir_etat_vide", "rencontrez_vos_voisins")
+
+        compose.onNodeWithText(string(R.string.home_upcoming_events_empty_create)).performClick()
+        assertEquals(1, clicks.eventCreate)
+        compose.onNodeWithText(string(R.string.home_upcoming_events_empty_guide)).performClick()
+        assertEquals(1, clicks.eventGuide)
+        assertEquals(0, clicks.eventsAll)
+    }
+
+    /** Cas limite (c) : un événement dans les deux listes n'a qu'une carte ; plus de 5 -> 5, inscrits d'abord. */
+    @Test
+    fun evenements_doublonUneSeuleCarteEtCinqMaximumInscritsDabord() {
+        val registered = listOf(ev(1, 9, "Inscrit un", member = true), ev(2, 10, "Inscrit deux", member = true), ev(3, 11, "Inscrit trois", member = true))
+        // L'événement 2 est aussi dans la liste de l'onglet (cas du doublon) ; les autres sont plus proches dans le temps.
+        val nearby = listOf(ev(2, 10, "Inscrit deux", member = true), ev(10, 1), ev(11, 2), ev(12, 3), ev(13, 4), ev(14, 5))
+        val merged = homeUpcomingEvents(registered, nearby)
+        showUpcoming(loadedUi().apply { upcomingEvents = merged })
+        revealUpcoming()
+        assertEquals("5 cartes au maximum", 5, cardCount())
+        assertEquals(listOf(1, 2, 3, 10, 11), merged.map { it.event.id })
+        // Le doublon n'apparaît qu'une fois
+        compose.onAllNodesWithText("Inscrit deux", useUnmergedTree = true).assertCountEquals(1)
+        compose.onNodeWithTag(UPCOMING_EVENTS_LIST_TAG).performScrollToIndex(4)
+        compose.waitForIdle()
+        compose.onNodeWithTag("home_upcoming_event_11").assertExists()
+        compose.onNodeWithTag("home_upcoming_event_12").assertDoesNotExist()
+        compose.mainClock.advanceTimeBy(1_500) // les cartes nouvellement composées glissent depuis la droite
+        compose.waitForIdle()
+        shoot("home_evenements_a_venir_cinq_max", "cinquieme_carte_apres_defilement")
+        compose.onNodeWithTag(UPCOMING_EVENTS_LIST_TAG).performScrollToIndex(0)
+        compose.waitForIdle()
+        shoot("home_evenements_a_venir_cinq_max", "cinq_cartes_inscrits_en_premier")
+    }
+
+    /** Cas limite (d) : parcours affiché, aucune suggestion -> le carrousel seul, « Événements à venir » juste dessous. */
+    @Test
+    fun evenements_sansSuggestionRemontentJusteSousLeCarrousel() {
+        val ui = upcomingUi(HomeUpcomingEvent(ev(1, 2, member = true), true), HomeUpcomingEvent(ev(2, 3), false)).apply {
+            journeyVisible = true
+        }
+        show(ui, slots = FakeSlots(hero = false, explorer = false))
+        compose.onNodeWithText("Votre parcours de bienvenue").assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.home_upcoming_events_title)).assertIsDisplayed()
+        val carousel = compose.onNodeWithTag(JOURNEY_CAROUSEL_TAG).fetchSemanticsNode().boundsInRoot
+        val upcoming = upcomingTitleBounds()
+        assertTrue("« Événements à venir » est sous le carrousel", upcoming.top > carousel.bottom)
+        // ... et avant « Vos outils solidaires »
+        val tools = compose.onNodeWithText("Vos outils solidaires").fetchSemanticsNode().boundsInRoot
+        assertTrue("« Événements à venir » est avant les outils solidaires", upcoming.top < tools.top)
+        shoot("home_evenements_a_venir_sans_suggestion", "carrousel_puis_evenements_a_venir")
+    }
+
+    /** Avec des suggestions, la section reste sous elles. */
+    @Test
+    fun evenements_avecSuggestionsRestentSousLesSuggestions() {
+        show(
+            upcomingUi(HomeUpcomingEvent(ev(1, 2, member = true), true)).apply { journeyVisible = false },
+            slots = FakeSlots(hero = true, explorer = true),
+        )
+        val hero = compose.onNodeWithText("Une idée de rencontre pour vous").fetchSemanticsNode().boundsInRoot
+        val explorer = compose.onNodeWithText("D'autres occasions de se retrouver").fetchSemanticsNode().boundsInRoot
+        val upcoming = upcomingTitleBounds()
+        assertTrue(hero.top < explorer.top)
+        assertTrue("La section reste sous les suggestions", upcoming.top > explorer.top)
+        shoot("home_evenements_a_venir_avec_suggestion", "sous_les_suggestions")
+    }
+
+    /** Cas limite (e) : l'appel des événements proches échoue -> les inscrits s'affichent quand même. */
+    @Test
+    fun evenements_appelDesProchesEnEchecLesInscritsSAffichent() {
+        val registered = listOf(ev(1, 2, "Café des voisins", member = true), ev(2, 4, "Atelier couture", member = true))
+        val section = homeUpcomingSection(registered, registeredFailed = false, nearby = null, nearbyFailed = true)
+        requireNotNull(section) { "La section doit s'afficher avec les seuls inscrits" }
+        showUpcoming(loadedUi().apply { upcomingEvents = section })
+        revealUpcoming()
+        assertEquals(2, cardCount())
+        compose.onAllNodesWithText(string(R.string.home_upcoming_events_registered_badge), useUnmergedTree = true).assertCountEquals(2)
+        compose.onNodeWithText(string(R.string.home_see_all)).assertIsDisplayed()
+        shoot("home_evenements_a_venir_proches_en_echec", "inscrits_seuls")
+    }
+
+    /** Police agrandie : les cartes grandissent, la date, le lieu et les boutons ne sont pas coupés. */
+    @Test
+    fun evenements_policeAgrandieLesCartesGrandissentSansCouperLeTexte() {
+        val items = arrayOf(
+            HomeUpcomingEvent(ev(1, 2, "Café des voisins du quartier", member = true, place = "Maison de quartier, Lyon"), true),
+            HomeUpcomingEvent(ev(2, 3, "Balade au parc", place = "Parc de la Tête d'Or, Lyon"), false),
+        )
+        showUpcoming(upcomingUi(*items))
+        revealUpcoming()
+        val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+        val normal = compose.onNodeWithTag("home_upcoming_event_1").fetchSemanticsNode().boundsInRoot.height / density
+        assertTrue("Carte d'au moins 110 dp (trouvé $normal)", normal >= 110f - 1f)
+
+        fontScaleState.value = 2f
+        compose.waitForIdle()
+        revealUpcoming()
+        val big = compose.onNodeWithTag("home_upcoming_event_1").fetchSemanticsNode().boundsInRoot.height / density
+        assertTrue("La carte grandit avec la police ($normal dp -> $big dp)", big > normal + 5f)
+        val dateText = compose.onAllNodes(hasText("à", substring = true) and hasText(" h", substring = true), useUnmergedTree = true)
+            .fetchSemanticsNodes().first().config.getOrNull(SemanticsProperties.Text)!!.first().text
+        assertEquals("Date non coupée", false, textHasOverflow(dateText))
+        assertNoTextCutIn("home_upcoming_event_1")
+        assertNoTextCutIn("home_upcoming_event_2")
+        shoot("home_evenements_a_venir_police_agrandie", "cartes_police_x2")
+    }
+
+    /** État vide en police agrandie : tous les textes et boutons restent entiers. */
+    @Test
+    fun evenements_policeAgrandieEtatVideSansCouperLeTexte() {
+        showUpcoming(loadedUi().apply { upcomingEvents = emptyList() }, fontScale = 2f)
+        revealUpcoming()
+        homeList().performScrollToNode(hasText(string(R.string.home_upcoming_events_empty_guide)))
+        compose.waitForIdle()
+        shoot("home_evenements_a_venir_police_agrandie", "etat_vide_police_x2")
+        for (id in listOf(R.string.home_upcoming_events_empty_title, R.string.home_upcoming_events_empty_subtitle,
+            R.string.home_upcoming_events_empty_create, R.string.home_upcoming_events_empty_guide)) {
+            assertEquals("« ${string(id)} » coupé", false, textHasOverflow(string(id)))
+        }
+        // Le bouton : texte entier (vérifié aussi sur la capture) et dans l'écran.
+        val width = compose.onRoot().fetchSemanticsNode().boundsInRoot.width
+        val button = compose.onNodeWithText(string(R.string.home_upcoming_events_empty_create)).fetchSemanticsNode().boundsInRoot
+        assertTrue("Bouton « Proposer un événement » dans l'écran", button.left >= 0f && button.right <= width)
+        compose.onNodeWithText(string(R.string.home_upcoming_events_empty_create)).assertIsDisplayed()
     }
 }
