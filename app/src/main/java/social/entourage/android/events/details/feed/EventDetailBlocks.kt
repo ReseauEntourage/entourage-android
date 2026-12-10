@@ -51,8 +51,8 @@ private val Separator = Color(0xFFF3F0EC)
 private val Faint = Color(0xFF9A9A9A)
 
 /**
- * Bloc « La garantie conviviale » du visiteur : bandeau « Première fois ? » (commentaire Jira EN-9906, absent
- * du markup de la maquette), trois lignes, puis « Contacter l'organisateur » (si [showsContactOrganizer]).
+ * Bloc « La garantie conviviale » du visiteur : trois lignes, puis, dessous, le bandeau « Première fois ? »
+ * (commentaire Jira EN-9906, absent du markup de la maquette), puis « Contacter l'organisateur » (si [showsContactOrganizer]).
  */
 @Composable
 fun EventGuaranteeBlock(
@@ -76,6 +76,10 @@ fun EventGuaranteeBlock(
             fontSize = 15.sp,
             lineHeight = 22.sp,
         )
+
+        GuaranteeRow(R.drawable.ic_event_gift, R.string.event_detail_guarantee_free, R.string.event_detail_guarantee_free_desc)
+        GuaranteeRow(R.drawable.ic_event_heart, R.string.event_detail_guarantee_inclusive, R.string.event_detail_guarantee_inclusive_desc)
+        GuaranteeRow(R.drawable.ic_event_messages, R.string.event_detail_guarantee_friendly, R.string.event_detail_guarantee_friendly_desc)
 
         Column(
             modifier = Modifier
@@ -106,10 +110,6 @@ fun EventGuaranteeBlock(
                 fontSize = 13.sp,
             )
         }
-
-        GuaranteeRow(R.drawable.ic_event_gift, R.string.event_detail_guarantee_free, R.string.event_detail_guarantee_free_desc)
-        GuaranteeRow(R.drawable.ic_event_heart, R.string.event_detail_guarantee_inclusive, R.string.event_detail_guarantee_inclusive_desc)
-        GuaranteeRow(R.drawable.ic_event_messages, R.string.event_detail_guarantee_friendly, R.string.event_detail_guarantee_friendly_desc)
 
         if (showsContactOrganizer) {
             Row(modifier = Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
