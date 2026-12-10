@@ -32,7 +32,7 @@ enum class EventViewerRole {
 data class EventDetailBlocks(
     /** Bandeau « Première fois ? » et bloc « La garantie conviviale ». */
     val showsWelcomeGuarantee: Boolean = false,
-    /** Lien « Contacter l'organisateur » (dans « La garantie conviviale »). */
+    /** Lien « Contacter l'organisateur » : dans « La garantie conviviale » (visiteur) et dans « Avant l'événement » (inscrit). */
     val showsContactOrganizer: Boolean = false,
     /** Pastille « Écrire » de la ligne « Organisé par ». */
     val showsWriteToOrganizer: Boolean = false,
@@ -68,9 +68,10 @@ object EventDetailVisibility {
                 showsBeforeTheEvent = false,
                 showsGoodToKnow = isUpcoming,
             )
+            // Retour d'Alex (10 décembre) : le lien de contact est dans « Avant l'événement » pour l'inscrit.
             EventViewerRole.PARTICIPANT -> EventDetailBlocks(
                 showsWelcomeGuarantee = false,
-                showsContactOrganizer = false,
+                showsContactOrganizer = isUpcoming,
                 showsWriteToOrganizer = true,
                 showsBeforeTheEvent = isUpcoming,
                 showsGoodToKnow = isUpcoming,

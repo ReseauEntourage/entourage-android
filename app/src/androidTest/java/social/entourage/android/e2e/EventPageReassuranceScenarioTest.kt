@@ -176,7 +176,7 @@ class EventPageReassuranceScenarioTest : EventJourneyE2E() {
     }
 
     @Test
-    fun f2_inscrit_sans_garantie_ni_contact_mais_avec_avant_l_evenement() {
+    fun f2_inscrit_sans_garantie_mais_avec_avant_l_evenement_et_le_contact() {
         val event = requireEvent(memberEvent(), "événement à venir où le compte est inscrit sans être organisateur")
         launchEvent(event.eid).use {
             visibility(R.id.guarantee_block, gone)
@@ -184,8 +184,9 @@ class EventPageReassuranceScenarioTest : EventJourneyE2E() {
             visibility(R.id.good_to_know_block, visible)
             visibility(R.id.tv_write_organizer, visible)
             Espresso.onView(withId(R.id.button_join)).check(matches(withText(R.string.event_leave_button)))
-            assertFalse("Pas de « Contacter l'organisateur » pour un inscrit", hasText("Contacter l'organisateur"))
             assertTrue(scrollToText("Avant l'événement"))
+            // Retour d'Alex (10 décembre) : « Contacter l'organisateur » est dans l'encart « Avant l'événement ».
+            assertTrue("« Contacter l'organisateur » dans « Avant l'événement »", scrollToText("Contacter l'organisateur"))
             screenshot.shoot("F2_avant_l_evenement")
             assertTrue(hasText("Présentez-vous dans la discussion"))
             assertTrue(hasTextContaining("sera là pour vous accueillir"))
@@ -193,6 +194,33 @@ class EventPageReassuranceScenarioTest : EventJourneyE2E() {
             assertFalse("Pas de garantie conviviale pour un inscrit", hasText("La garantie conviviale"))
             assertTrue(scrollToText("Bon à savoir"))
             screenshot.shoot("F2_bon_a_savoir_inscrit")
+        }
+    }
+
+    /** Retour d'Alex (10 décembre) : le lien de l'encart « Avant l'événement » ouvre la conversation privée. */
+    @Test
+    fun n7_contacter_l_organisateur_depuis_avant_l_evenement_ouvre_une_conversation() {
+        val event = requireEvent(memberEvent(), "événement à venir où le compte est inscrit sans être organisateur")
+        launchEvent(event.eid).use {
+            assertTrue(scrollToText("Contacter l'organisateur"))
+            clickText("Contacter l'organisateur")
+            assertTrue("« Contacter l'organisateur » doit ouvrir une conversation", waitForResumed(DetailConversationActivity::class.java))
+            screenshot.shoot("N7_contacter_depuis_avant_l_evenement")
+        }
+    }
+
+    /** Retour d'Alex (10 décembre) : le bouton flotte sans bandeau blanc, la fin de page passe au-dessus de lui. */
+    @Test
+    fun n8_le_bouton_du_bas_flotte_et_la_fin_de_page_passe_au_dessus() {
+        val event = requireEvent(visitorEvent(), "événement à venir où le compte n'est ni inscrit ni organisateur")
+        launchEvent(event.eid).use {
+            repeat(12) { swipeUp() }
+            val button = device.findObject(androidx.test.uiautomator.By.res(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.packageName, "button_join"))
+            assertTrue("Bouton du bas affiché", button != null)
+            val lastRow = device.findObjects(androidx.test.uiautomator.By.textContains("Questions fréquentes")).maxOfOrNull { it.visibleBounds.bottom }
+            assertTrue("Dernière ligne de « Bon à savoir » affichée", lastRow != null)
+            assertTrue("La fin de la page passe au-dessus du bouton ($lastRow <= ${button!!.visibleBounds.top})", lastRow!! <= button.visibleBounds.top + 2)
+            screenshot.shoot("N8_fin_de_page_au_dessus_du_bouton")
         }
     }
 

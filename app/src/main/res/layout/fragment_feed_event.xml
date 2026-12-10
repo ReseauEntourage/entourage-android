@@ -195,7 +195,7 @@
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingBottom="60dp">
+                        android:paddingBottom="96dp">
 
                         <LinearLayout
                             android:id="@+id/event_layout"
@@ -549,7 +549,9 @@ purus dui, aliquet cursus tellus a, dictum hen." />
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_margin="30dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="8dp"
             android:background="@drawable/shape_button_v9_positive"
             android:elevation="10dp"
             android:fontFamily="@font/quicksand_bold"

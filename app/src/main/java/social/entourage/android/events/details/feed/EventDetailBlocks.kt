@@ -111,23 +111,30 @@ fun EventGuaranteeBlock(
             )
         }
 
-        if (showsContactOrganizer) {
-            Row(modifier = Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.event_detail_contact_prompt) + " ",
-                    color = Muted,
-                    fontFamily = NunitoSansRegular,
-                    fontSize = 13.sp,
-                )
-                Text(
-                    text = stringResource(R.string.event_detail_contact_link),
-                    modifier = Modifier.clickable(onClick = onContactOrganizerClick),
-                    color = ColorOrange,
-                    fontFamily = NunitoSansBold,
-                    fontSize = 13.sp,
-                )
-            }
-        }
+        if (showsContactOrganizer) ContactOrganizerRow(onContactOrganizerClick)
+    }
+}
+
+/**
+ * « Une question, un besoin ? Contacter l'organisateur » : dans « La garantie conviviale » (visiteur) et dans
+ * « Avant l'événement » (inscrit, retour d'Alex du 10 décembre).
+ */
+@Composable
+private fun ContactOrganizerRow(onClick: () -> Unit) {
+    Row(modifier = Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(R.string.event_detail_contact_prompt) + " ",
+            color = Muted,
+            fontFamily = NunitoSansRegular,
+            fontSize = 13.sp,
+        )
+        Text(
+            text = stringResource(R.string.event_detail_contact_link),
+            modifier = Modifier.clickable(onClick = onClick),
+            color = ColorOrange,
+            fontFamily = NunitoSansBold,
+            fontSize = 13.sp,
+        )
     }
 }
 
@@ -162,13 +169,16 @@ private fun GuaranteeRow(@DrawableRes icon: Int, @StringRes boldRes: Int, @Strin
 /**
  * Encart « Avant l'événement » de l'inscrit (écran `V2-S01b-Inscrit`, change add-participant-before-you-come) :
  * se présenter dans la discussion (ouvre la conversation), l'organisateur qui accueille (nom « Prénom N. » et photo),
- * venir comme on est. [hostName] absent : la ligne de l'organisateur n'est pas affichée.
+ * venir comme on est, puis « Contacter l'organisateur » ([showsContactOrganizer]). [hostName] absent : la ligne de
+ * l'organisateur n'est pas affichée.
  */
 @Composable
 fun EventBeforeTheEventBlock(
     hostName: String?,
     hostAvatarUrl: String?,
+    showsContactOrganizer: Boolean,
     onIntroClick: () -> Unit,
+    onContactOrganizerClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -234,6 +244,7 @@ fun EventBeforeTheEventBlock(
             Spacer(Modifier.width(12.dp))
             BeforeText(R.string.event_before_asis_title, stringResource(R.string.event_before_asis_desc), Modifier.weight(1f))
         }
+        if (showsContactOrganizer) ContactOrganizerRow(onContactOrganizerClick)
     }
 }
 

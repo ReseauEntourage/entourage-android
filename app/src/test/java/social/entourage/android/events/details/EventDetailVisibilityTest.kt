@@ -46,7 +46,8 @@ class EventDetailVisibilityTest {
     fun `un inscrit voit Avant l'evenement a la place de la garantie`() {
         val b = blocks(EventViewerRole.PARTICIPANT, date("2026-12-06 17:00"), "2026-12-04 10:00")
         assertFalse(b.showsWelcomeGuarantee)
-        assertFalse(b.showsContactOrganizer)
+        // Retour d'Alex (10 décembre) : le lien de contact est dans « Avant l'événement ».
+        assertTrue(b.showsContactOrganizer)
         assertTrue(b.showsWriteToOrganizer)
         assertTrue(b.showsBeforeTheEvent)
         assertTrue(b.showsGoodToKnow)
