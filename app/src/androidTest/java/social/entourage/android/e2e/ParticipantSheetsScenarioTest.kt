@@ -163,6 +163,37 @@ class ParticipantSheetsScenarioTest : EventJourneyE2E() {
         }
     }
 
+    /**
+     * Photos ajoutées par le PM dans la maquette (10 décembre) : quatre fiches ont une photo de 180 dp en tête
+     * (décrite pour TalkBack), la fiche « Questions fréquentes » n'en a pas.
+     */
+    @Test
+    fun n10_quatre_fiches_commencent_par_une_photo_de_180dp_et_la_faq_n_en_a_pas() {
+        val photos = mapOf(
+            "Vous êtes bienvenu·e" to "Un groupe joue au basket et rit, les bras levés",
+            "Comment ça se passe" to "Des participants partagent un petit-déjeuner autour d'une table",
+            "Un espace bienveillant" to "Un groupe se fait un câlin collectif au bord d'un canal",
+            "Et si j'y vais seul·e ?" to "Des voisins discutent assis sur des bancs dans la rue",
+        )
+        val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+        val event = requireEvent(visitorEvent(), "événement à venir où le compte n'est ni inscrit ni organisateur")
+        launchEvent(event.eid).use {
+            for ((title, description) in photos) {
+                assertTrue("Fiche « $title » introuvable dans « Bon à savoir »", openSheetFromPage(title))
+                val photo = device.wait(androidx.test.uiautomator.Until.findObject(By.desc(description)), 5_000)
+                assertTrue("Photo « $description » en tête de la fiche « $title »", photo != null)
+                val height = photo!!.visibleBounds.height() / density
+                assertEquals("Photo de 180 dp sur « $title »", 180f, height, 1.5f)
+                screenshot.shoot("N10_photo_${title.take(8).filter { it.isLetter() }}")
+                backToPageWithButton()
+            }
+            assertTrue("Fiche « Questions fréquentes »", openSheetFromPage("Questions fréquentes"))
+            assertTrue(waitText(kicker(3), 5_000))
+            assertFalse("Pas de photo sur la FAQ", photos.values.any { device.hasObject(By.desc(it)) })
+            backToPageWithButton()
+        }
+    }
+
     @Test
     fun n6_faq_cinquieme_fiche_questions_repliables() {
         val event = requireEvent(visitorEvent(), "événement à venir où le compte n'est ni inscrit ni organisateur")

@@ -8,6 +8,7 @@ import androidx.annotation.StringRes
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -58,7 +59,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import social.entourage.android.R
@@ -216,7 +216,7 @@ fun EventSheetScreen(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (content.heroIcons.isNotEmpty()) Hero(content.heroIcons)
+            content.heroImage?.let { Hero(it) }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(painterResource(R.drawable.ic_event_book), null, tint = ColorOrange, modifier = Modifier.size(16.dp))
@@ -292,26 +292,19 @@ fun EventSheetScreen(
     }
 }
 
-/** Bandeau d'illustration de 132 dp : trois disques et deux ornements, positionnés comme dans la maquette. */
+/** Photo de tête de 180 dp, coins arrondis de 20, recadrée comme `object-fit: cover` dans la maquette. */
 @Composable
-private fun Hero(icons: List<Int>) {
-    Box(modifier = Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFFFFEADC))) {
-        Disc(icons[0], 56.dp, ColorOrange, Color.White, -8f, 34.dp, 26.dp)
-        Disc(icons[1], 64.dp, Color(0xFFFFC849), Color(0xFF5C4632), 0f, 150.dp, 54.dp)
-        Disc(icons[2], 52.dp, Color(0xFFC0E9EA), Color(0xFF0F355B), 10f, 252.dp, 18.dp)
-        Box(Modifier.offset(290.dp, 100.dp).size(10.dp).clip(CircleShape).background(OrangeDark))
-        Box(Modifier.offset(118.dp, 22.dp).width(7.dp).height(16.dp).rotate(30f).clip(RoundedCornerShape(4.dp)).background(ColorOrange))
-    }
-}
-
-@Composable
-private fun Disc(icon: Int, size: Dp, background: Color, foreground: Color, angle: Float, x: Dp, y: Dp) {
-    Box(
-        modifier = Modifier.offset(x, y).size(size).rotate(angle).clip(CircleShape).background(background),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(icon), null, tint = foreground, modifier = Modifier.size(20.dp))
-    }
+private fun Hero(hero: EventSheetHeroImage) {
+    Image(
+        painter = painterResource(hero.image),
+        contentDescription = hero.description,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(180.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .testTag("event_sheet_hero"),
+    )
 }
 
 @Composable

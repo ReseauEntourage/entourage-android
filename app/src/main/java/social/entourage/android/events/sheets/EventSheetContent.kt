@@ -36,11 +36,17 @@ sealed class EventSheetBlock {
     data class Callout(val title: String, val text: String) : EventSheetBlock()
 }
 
+/** Photo de tête d'une fiche : la ressource et sa description pour TalkBack. */
+data class EventSheetHeroImage(
+    @DrawableRes val image: Int,
+    val description: String,
+)
+
 data class EventSheetContent(
     val title: String,
     val subtitle: String?,
-    /** Icônes des trois disques de l'illustration (orange, jaune, bleu) ; vide : pas d'illustration. */
-    @DrawableRes val heroIcons: List<Int>,
+    /** Photo de tête (180 dp, coins arrondis) ; null : pas de photo (la fiche « Questions fréquentes » n'en a pas). */
+    val heroImage: EventSheetHeroImage?,
     val blocks: List<EventSheetBlock>,
     /** Pied de page : « Écrire à l'équipe Entourage » (conversation privée avec le contact Entourage de la personne). */
     val showsTeamContact: Boolean = false,
@@ -60,7 +66,7 @@ object EventSheetContentCatalog {
     private val welcome = EventSheetContent(
         title = "Vous êtes bienvenu·e",
         subtitle = "Peut-être que vous vous posez des questions.",
-        heroIcons = listOf(R.drawable.ic_event_heart, R.drawable.ic_event_sheet_smile, R.drawable.ic_event_star),
+        heroImage = EventSheetHeroImage(R.drawable.event_sheet_welcome, "Un groupe joue au basket et rit, les bras levés"),
         blocks = listOf(
             EventSheetBlock.Questions(
                 listOf(
@@ -90,7 +96,7 @@ object EventSheetContentCatalog {
     private val howItWorks = EventSheetContent(
         title = "Comment ça se passe, un événement Entourage ?",
         subtitle = null,
-        heroIcons = listOf(R.drawable.ic_event_coffee, R.drawable.ic_event_sheet_users, R.drawable.ic_event_heart),
+        heroImage = EventSheetHeroImage(R.drawable.event_sheet_how_it_works, "Des participants partagent un petit-déjeuner autour d'une table"),
         blocks = listOf(
             EventSheetBlock.Banner(
                 "Tout le monde est le bienvenu.",
@@ -119,7 +125,7 @@ object EventSheetContentCatalog {
     private val safeSpace = EventSheetContent(
         title = "Un espace bienveillant et sécurisé",
         subtitle = "Les événements Entourage sont des espaces de rencontre fondés sur le respect mutuel. Tout le monde y est accueilli avec bienveillance, quelle que soit sa situation, son origine, sa façon de parler ou de se présenter.",
-        heroIcons = listOf(R.drawable.ic_event_sheet_shield, R.drawable.ic_event_heart, R.drawable.ic_event_sheet_users),
+        heroImage = EventSheetHeroImage(R.drawable.event_sheet_safe_space, "Un groupe se fait un câlin collectif au bord d'un canal"),
         blocks = listOf(
             EventSheetBlock.Section(
                 R.drawable.ic_event_sheet_smile, "Un organisateur présent",
@@ -140,7 +146,7 @@ object EventSheetContentCatalog {
     private val goingAlone = EventSheetContent(
         title = "Et si j'y vais seul·e ?",
         subtitle = "Vous n'avez pas forcément quelqu'un à emmener avec vous. C'est tout à fait normal, et c'est tout à fait bien.",
-        heroIcons = listOf(R.drawable.ic_event_sheet_users, R.drawable.ic_event_coffee, R.drawable.ic_event_heart),
+        heroImage = EventSheetHeroImage(R.drawable.event_sheet_going_alone, "Des voisins discutent assis sur des bancs dans la rue"),
         blocks = listOf(
             EventSheetBlock.Paragraph(
                 "Un événement Entourage est justement fait pour ça : venir comme on est, et repartir avec un peu plus que ce qu'on avait en arrivant. Une conversation inattendue, un prénom qu'on n'oublie pas, une rencontre avec quelqu'un dont le parcours est très différent du sien."
@@ -169,7 +175,7 @@ object EventSheetContentCatalog {
     private val faq = EventSheetContent(
         title = "Vos questions avant l'événement",
         subtitle = null,
-        heroIcons = emptyList(),
+        heroImage = null,
         blocks = listOf(
             EventSheetBlock.Faq(
                 listOf(
