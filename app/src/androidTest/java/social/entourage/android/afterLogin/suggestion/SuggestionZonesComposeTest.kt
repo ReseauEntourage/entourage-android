@@ -1,4 +1,4 @@
-package social.entourage.android.suggestion
+package social.entourage.android.afterLogin.suggestion
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
@@ -18,7 +18,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import social.entourage.android.FailFastRule
 import social.entourage.android.R
+import social.entourage.android.suggestion.ExplorerAccess
+import social.entourage.android.suggestion.ExplorerTab
+import social.entourage.android.suggestion.ExplorerUi
+import social.entourage.android.suggestion.HeroUi
+import social.entourage.android.suggestion.NextStepSuggestion
+import social.entourage.android.suggestion.SuggestionCta
+import social.entourage.android.suggestion.SuggestionExplorerZone
+import social.entourage.android.suggestion.SuggestionHeroZone
+import social.entourage.android.suggestion.SuggestionReason
+import social.entourage.android.suggestion.SuggestionType
 
 /**
  * Zones « Votre prochain pas » de la home (EN-9473), rendues seules avec des données factices : aucune
@@ -28,6 +39,9 @@ import social.entourage.android.R
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 class SuggestionZonesComposeTest {
+
+    @get:Rule(order = Int.MIN_VALUE)
+    val failFastRule = FailFastRule()
 
     @get:Rule
     val compose = createComposeRule()

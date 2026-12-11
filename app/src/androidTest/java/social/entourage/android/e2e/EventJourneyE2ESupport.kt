@@ -133,13 +133,23 @@ abstract class EventJourneyE2E : EntourageTestAfterLogin() {
     protected fun swipeDown() =
         device.swipe(device.displayWidth / 2, device.displayHeight / 4, device.displayWidth / 2, device.displayHeight * 3 / 4, 20)
 
-    /** Fait défiler la page vers le bas jusqu'à ce que [text] soit à l'écran. */
+    /**
+     * Fait défiler la page vers le bas jusqu'à ce que [text] soit à l'écran, puis le remonte s'il est dans le bas de
+     * l'écran : le bouton « Participer » flotte en bas de la page et intercepterait un clic sur [text].
+     */
     protected fun scrollToText(text: String, contains: Boolean = false, maxSwipes: Int = 12): Boolean {
         val selector = if (contains) By.textContains(text) else By.text(text)
         var tries = 0
         while (!device.hasObject(selector) && tries < maxSwipes) {
             swipeUp()
             tries++
+        }
+        repeat(2) {
+            val top = device.findObject(selector)?.visibleBounds?.centerY() ?: return@repeat
+            if (top < device.displayHeight * 0.6) return@repeat
+            val x = device.displayWidth / 2
+            device.swipe(x, device.displayHeight * 2 / 3, x, device.displayHeight / 3, 20)
+            device.waitForIdle()
         }
         return device.hasObject(selector)
     }
@@ -181,6 +191,10 @@ abstract class EventJourneyE2E : EntourageTestAfterLogin() {
     protected fun setAirplane(on: Boolean) {
         airplaneTouched = true
         device.executeShellCommand("cmd connectivity airplane-mode ${if (on) "enable" else "disable"}")
+        // Sur un vrai téléphone, le Wi-Fi reste allumé en mode avion s'il y a déjà été activé : on le coupe aussi
+        val state = if (on) "disable" else "enable"
+        device.executeShellCommand("svc wifi $state")
+        device.executeShellCommand("svc data $state")
         SystemClock.sleep(2_500)
     }
 

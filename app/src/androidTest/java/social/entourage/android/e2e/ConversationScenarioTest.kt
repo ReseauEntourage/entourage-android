@@ -16,6 +16,7 @@ import androidx.test.espresso.action.Tap
 import androidx.test.espresso.action.ViewActions.clearText
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
+import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.typeText
 import androidx.test.espresso.contrib.RecyclerViewActions.actionOnItemAtPosition
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -28,7 +29,8 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import social.entourage.android.discussions.DetailConversationActivity
@@ -82,7 +84,7 @@ class ConversationScenarioTest : EntourageTestAfterLogin() {
     private val screenshot = E2EScreenshot("conversation")
 
     @get:Rule
-    val permissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    val permissionRule: TestRule = grantPermissionsRule(
         Manifest.permission.POST_NOTIFICATIONS
     )
 
@@ -131,13 +133,22 @@ class ConversationScenarioTest : EntourageTestAfterLogin() {
         }
     }
 
-    private fun openedConversationId(): Int {
+    /**
+     * Le clic UiAutomator sur la conversation passe par un appel réseau (création / récupération de la
+     * conversation) avant d'ouvrir DetailConversationActivity : on attend qu'elle soit au premier plan,
+     * sinon l'id vaut -1 et ni la vérification ni le nettoyage (@After) ne visent la bonne conversation.
+     */
+    private fun openedConversationId(timeoutMs: Long = 10_000): Int {
         var id = -1
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            id = ActivityLifecycleMonitorRegistry.getInstance()
-                .getActivitiesInStage(Stage.RESUMED)
-                .firstOrNull { it is DetailConversationActivity }
-                ?.intent?.getIntExtra(Const.ID, -1) ?: -1
+        val deadline = SystemClock.elapsedRealtime() + timeoutMs
+        while (id < 0 && SystemClock.elapsedRealtime() < deadline) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                id = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED)
+                    .firstOrNull { it is DetailConversationActivity }
+                    ?.intent?.getIntExtra(Const.ID, -1) ?: -1
+            }
+            if (id < 0) SystemClock.sleep(200)
         }
         return id
     }
@@ -178,6 +189,8 @@ class ConversationScenarioTest : EntourageTestAfterLogin() {
      * une touche déclenche un changement de layout — cf. handleSendButtonState() qui échange le
      * drawable du bouton d'envoi dès que le champ n'est plus vide — qui interrompt la frappe en
      * cours). On vérifie le contenu réellement saisi et on retape si besoin.
+     * L'autocorrection du clavier peut aussi réécrire un mot ("modifie" -> "modified" ou "modifié") :
+     * en dernier recours, le texte est posé sans passer par le clavier.
      */
     private fun typeMessageReliably(text: String) {
         var attempts = 0
@@ -187,10 +200,27 @@ class ConversationScenarioTest : EntourageTestAfterLogin() {
             onIdle()
             attempts++
         }
+        if (currentMessageEditTextContent() != text) {
+            onView(withId(R.id.comment_message)).perform(replaceText(text))
+            onIdle()
+        }
         onView(withId(R.id.comment_message)).perform(closeSoftKeyboard())
     }
 
+    /**
+     * Le soir, la nuit et le week-end, le bandeau "L'équipe est en pause" recouvre le bas de la liste,
+     * donc le dernier message envoyé : l'appui long tomberait sur le bandeau. On le ferme s'il est affiché.
+     */
+    private fun dismissStaffBannerIfShown() {
+        device.findObject(By.res(InstrumentationRegistry.getInstrumentation().targetContext.packageName, "btn_close_staff_banner"))
+            ?.let {
+                it.click()
+                onIdle()
+            }
+    }
+
     private fun openOwnMessageActions(text: String) {
+        dismissStaffBannerIfShown()
         // Sur son propre message, il n'y a plus de bouton : seul l'appui long sur la bulle ouvre le
         // panneau d'actions (MessageActionsOverlay). La bulle est un TextView, ciblé par son texte.
         val bubble = checkNotNull(device.wait(Until.findObject(By.text(text)), 10_000)) {

@@ -562,14 +562,16 @@ class HomeRefonteComposeTest {
         )
         showUpcoming(upcomingUi(*items))
         revealUpcoming()
+        // Hauteur réelle de la carte (size) : boundsInRoot est rognée par le bord de l'écran, et une carte agrandie
+        // peut dépasser la zone visible
         val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
-        val normal = compose.onNodeWithTag("home_upcoming_event_1").fetchSemanticsNode().boundsInRoot.height / density
+        val normal = compose.onNodeWithTag("home_upcoming_event_1").fetchSemanticsNode().size.height / density
         assertTrue("Carte d'au moins 110 dp (trouvé $normal)", normal >= 110f - 1f)
 
         fontScaleState.value = 2f
         compose.waitForIdle()
         revealUpcoming()
-        val big = compose.onNodeWithTag("home_upcoming_event_1").fetchSemanticsNode().boundsInRoot.height / density
+        val big = compose.onNodeWithTag("home_upcoming_event_1").fetchSemanticsNode().size.height / density
         assertTrue("La carte grandit avec la police ($normal dp -> $big dp)", big > normal + 5f)
         val dateText = compose.onAllNodes(hasText("à", substring = true) and hasText(" h", substring = true), useUnmergedTree = true)
             .fetchSemanticsNodes().first().config.getOrNull(SemanticsProperties.Text)!!.first().text

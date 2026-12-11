@@ -6,7 +6,8 @@ import android.content.Context
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.LargeTest
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -21,7 +22,7 @@ abstract class OpenUniversalLinkManagerTest : EntourageTestAfterLogin() {
 
     // This rule will grant the POST_NOTIFICATIONS permission before each test in this class
     @get:Rule
-    var permissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    var permissionRule: TestRule = grantPermissionsRule(
         Manifest.permission.POST_NOTIFICATIONS
     )
 

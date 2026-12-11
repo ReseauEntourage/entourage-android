@@ -8,7 +8,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -30,7 +30,7 @@ class MyEntouragesTest : EntourageTestAfterLogin() {
 
     @get:Rule
     val ruleChain: RuleChain = RuleChain
-        .outerRule(GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS))
+        .outerRule(grantPermissionsRule(Manifest.permission.POST_NOTIFICATIONS))
 
     @Before
     fun customSetUp() {

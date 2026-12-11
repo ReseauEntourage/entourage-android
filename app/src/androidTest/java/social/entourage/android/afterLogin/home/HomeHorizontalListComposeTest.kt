@@ -1,4 +1,4 @@
-package social.entourage.android.home
+package social.entourage.android.afterLogin.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -19,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import social.entourage.android.FailFastRule
 import social.entourage.android.home.compose.HomeHorizontalList
 
 /**
@@ -29,6 +30,9 @@ import social.entourage.android.home.compose.HomeHorizontalList
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 class HomeHorizontalListComposeTest {
+
+    @get:Rule(order = Int.MIN_VALUE)
+    val failFastRule = FailFastRule()
 
     @get:Rule
     val compose = createComposeRule()

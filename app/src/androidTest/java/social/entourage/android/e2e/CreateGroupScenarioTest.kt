@@ -25,7 +25,8 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import org.hamcrest.Matchers.allOf
 import org.junit.After
 import org.junit.Assert.assertFalse
@@ -62,7 +63,7 @@ class CreateGroupScenarioTest : EntourageTestAfterLogin() {
 
     private val screenshot = E2EScreenshot("creation_groupe")
 
-    private val permissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    private val permissionRule: TestRule = grantPermissionsRule(
         Manifest.permission.ACCESS_COARSE_LOCATION,
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.POST_NOTIFICATIONS

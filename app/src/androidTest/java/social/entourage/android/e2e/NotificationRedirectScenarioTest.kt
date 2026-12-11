@@ -16,7 +16,8 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.UiDevice
@@ -76,7 +77,7 @@ class NotificationRedirectScenarioTest : EntourageTestAfterLogin() {
     // Sans cette permission, la boîte de dialogue système passe devant MainActivity et ActivityScenario
     // ne la voit jamais reprendre le focus.
     @get:Rule
-    val permissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    val permissionRule: TestRule = grantPermissionsRule(
         Manifest.permission.POST_NOTIFICATIONS
     )
 

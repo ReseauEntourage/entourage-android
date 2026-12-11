@@ -90,9 +90,19 @@ class EventPageReassuranceScenarioTest : EventJourneyE2E() {
         val event = requireEvent(visitorEvent(), "événement à venir où le compte n'est ni inscrit ni organisateur")
         launchEvent(event.eid).use {
             assertTrue(scrollToText("Première fois ?", contains = true))
-            swipeUp()
-            val banner = requireNotNull(topOf("Première fois ?"))
-            val commitments = requireNotNull(device.findObjects(By.textContains("Gratuit")).firstOrNull()?.visibleBounds?.top)
+            // Les engagements sont juste au-dessus du bandeau : selon la hauteur d'écran et la taille de police, on
+            // fait défiler d'un petit pas dans le sens qui manque pour les avoir à l'écran tous les deux
+            fun commitmentsTop() = device.findObjects(By.textContains("Gratuit")).firstOrNull()?.visibleBounds?.top
+            repeat(3) {
+                if (topOf("Première fois ?") != null && commitmentsTop() != null) return@repeat
+                val x = device.displayWidth / 2
+                val (from, to) = if (commitmentsTop() == null) device.displayHeight / 3 to device.displayHeight / 2
+                    else device.displayHeight / 2 to device.displayHeight / 3
+                device.swipe(x, from, x, to, 20)
+                device.waitForIdle()
+            }
+            val banner = requireNotNull(topOf("Première fois ?")) { "Bandeau « Première fois ? » hors de l'écran" }
+            val commitments = requireNotNull(commitmentsTop()) { "Engagements (« Gratuit ») hors de l'écran" }
             screenshot.shoot("N5_position_du_bandeau")
             assertTrue("Le bandeau (y=$banner) doit être sous les engagements (y=$commitments)", banner > commitments)
         }
@@ -252,7 +262,13 @@ class EventPageReassuranceScenarioTest : EventJourneyE2E() {
     @Test
     fun f5_evenement_termine_plus_de_blocs_ni_de_desinscription() {
         // L'API refuse de créer un événement dans le passé (« starts_at must be in the future ») et la liste ne propose que le futur.
-        val past = futureEvents().firstOrNull { it.member == true && (it.metadata?.endsAt?.time ?: Long.MAX_VALUE) < System.currentTimeMillis() }
+        // Les blocs restent jusqu'à la fin du jour de l'événement (EventDetailVisibility) : un événement fini plus tôt
+        // dans la journée n'est pas encore « passé »
+        val past = futureEvents().firstOrNull {
+            val end = it.metadata?.endsAt
+            it.member == true && end != null &&
+                !social.entourage.android.events.details.EventDetailVisibility.isBeforeEndOfEventDay(end, java.util.Date())
+        }
         assumeTrue("Donnée absente sur le staging : événement terminé où le compte est inscrit", past != null)
         launchEvent(past!!.eid).use {
             // Passé : ni « Avant l'événement », ni « Bon à savoir », ni « Quitter l'événement » / « Se désinscrire ».

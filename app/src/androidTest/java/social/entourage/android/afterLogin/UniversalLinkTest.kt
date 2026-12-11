@@ -20,7 +20,8 @@ import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import social.entourage.android.events.create.CreateEventActivity
 import social.entourage.android.guide.GDSMainActivity
 import org.junit.After
@@ -53,7 +54,7 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
     // La carte (/app/map) demande la localisation : sans ce droit, la fenêtre système de permission
     // prend le focus et Espresso échoue (RootViewWithoutFocusException).
     @get:Rule
-    val locationPermission: GrantPermissionRule = GrantPermissionRule.grant(
+    val locationPermission: TestRule = grantPermissionsRule(
         android.Manifest.permission.ACCESS_FINE_LOCATION,
         android.Manifest.permission.ACCESS_COARSE_LOCATION,
     )
@@ -411,10 +412,15 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
             "Fiche « Vous êtes bienvenu·e » non affichée",
             device.wait(Until.hasObject(By.text("Vous êtes bienvenu·e")), 10_000)
         )
-        Assert.assertTrue(
-            "Bouton « Retour à l'événement » absent",
-            device.hasObject(By.text(targetString(R.string.event_sheet_back_to_event)))
-        )
+        // Ouverte depuis un lien, la fiche n'a pas de page d'événement derrière : son bouton du bas est « Fermer »
+        // (SheetOrigin.LINK). Il est en bas de la fiche, sous la photo de couverture : on fait défiler jusqu'à lui.
+        val close = By.text(targetString(R.string.event_sheet_close))
+        repeat(6) {
+            if (device.hasObject(close)) return@repeat
+            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 20)
+            device.waitForIdle()
+        }
+        Assert.assertTrue("Bouton « Fermer » absent", device.hasObject(close))
     }
 
     @Test
@@ -472,6 +478,9 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
     private fun runDeeplinkTestCase(testCase: DeeplinkTestCase, extraAssert: (() -> Unit)? = null) {
         // Registers the OkHttp idling resource (so onIdle() waits for API calls) and logs in if needed
         setUp(ApplicationProvider.getApplicationContext())
+        // On a fresh install the home opens the onboarding once, on top of the deep link destination:
+        // mark it as already shown so the link lands on an activity that keeps the focus
+        forceOnboarding()
         // No Custom Tabs provider => showWebView() falls back to the in-app WebViewFragment,
         // which Espresso can assert on (a Chrome Custom Tab runs outside our process)
         WebViewFragment.customTabsPackages = arrayListOf()

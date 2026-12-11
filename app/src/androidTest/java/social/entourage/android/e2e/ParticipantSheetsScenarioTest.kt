@@ -115,7 +115,17 @@ class ParticipantSheetsScenarioTest : EventJourneyE2E() {
         val event = requireEvent(visitorEvent(), "événement à venir où le compte n'est ni inscrit ni organisateur")
         launchEvent(event.eid).use {
             assertTrue(openSheetFromPage("Comment ça se passe"))
-            device.findObject(By.desc("Retour")).click()
+            // Pendant la transition, la flèche trouvée peut encore être celle de la page : on la recherche si elle disparaît
+            run {
+                repeat(3) {
+                    try {
+                        device.wait(androidx.test.uiautomator.Until.findObject(By.desc("Retour")), 5_000)?.click() ?: return@repeat
+                        return@run
+                    } catch (_: androidx.test.uiautomator.StaleObjectException) {
+                        SystemClock.sleep(300)
+                    }
+                }
+            }
             assertTrue("Flèche de la barre", waitForResumed(EventFeedActivity::class.java, 8_000))
             Espresso.onView(withId(R.id.button_join)).check(matches(isDisplayed()))
             screenshot.shoot("N2_retour_par_la_fleche")
@@ -208,7 +218,11 @@ class ParticipantSheetsScenarioTest : EventJourneyE2E() {
             assertFalse("Une seule réponse ouverte à la fois", hasText("Oui, les événements Entourage sont gratuits."))
             screenshot.shoot("N6_faq_seconde_ouverte")
             clickText("Est-ce qu'il faut apporter quelque chose ?")
-            SystemClock.sleep(500)
+            // Le repli est animé : on attend qu'il se termine (plus long qu'une demi-seconde sur certains appareils)
+            val collapseDeadline = SystemClock.elapsedRealtime() + 3_000
+            while (hasTextContaining("Ce n'est pas obligatoire") && SystemClock.elapsedRealtime() < collapseDeadline) {
+                SystemClock.sleep(100)
+            }
             assertFalse("La question se replie", hasTextContaining("Ce n'est pas obligatoire"))
             backToPageWithButton()
         }

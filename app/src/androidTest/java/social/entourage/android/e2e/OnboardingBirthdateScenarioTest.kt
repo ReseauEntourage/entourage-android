@@ -4,6 +4,7 @@ import androidx.fragment.app.testing.FragmentScenario
 import androidx.fragment.app.testing.launchFragmentInContainer
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -11,16 +12,18 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import com.google.android.material.R as MaterialR
 import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import social.entourage.android.R
+import social.entourage.android.FailFastRule
+import social.entourage.android.onboarding.onboard.OnboardingPhase1Fragment
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import org.junit.Test
-import org.junit.runner.RunWith
-import social.entourage.android.R
-import social.entourage.android.onboarding.onboard.OnboardingPhase1Fragment
+import com.google.android.material.R as MaterialR
 
 /**
  * Scénario E2E "sans connexion préalable" : sélection de la date de naissance à l'étape 1 de
@@ -43,6 +46,9 @@ import social.entourage.android.onboarding.onboard.OnboardingPhase1Fragment
 @RunWith(AndroidJUnit4::class)
 class OnboardingBirthdateScenarioTest {
 
+    @get:Rule(order = Int.MIN_VALUE)
+    val failFastRule = FailFastRule()
+
     private lateinit var scenario: FragmentScenario<OnboardingPhase1Fragment>
 
     @After
@@ -63,6 +69,8 @@ class OnboardingBirthdateScenarioTest {
         // Bascule en saisie manuelle (plus fiable en test que de taper une cellule du calendrier)
         onView(withId(MaterialR.id.mtrl_picker_header_toggle)).perform(click())
         onView(withId(MaterialR.id.mtrl_picker_edit_text_date)).perform(replaceText(pickerInputFor(15, 6, 1990)))
+        // Le clavier ouvert par la saisie manuelle peut recouvrir "OK" : Espresso cliquerait alors sur le clavier
+        onView(withId(MaterialR.id.mtrl_picker_edit_text_date)).perform(closeSoftKeyboard())
         onView(withId(MaterialR.id.confirm_button)).perform(click())
 
         onView(withId(R.id.ui_onboard_birthdate)).check(matches(withText("15/06/1990")))

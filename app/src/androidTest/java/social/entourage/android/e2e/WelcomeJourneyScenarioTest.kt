@@ -38,7 +38,8 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import social.entourage.android.grantPermissionsRule
+import org.junit.rules.TestRule
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
@@ -90,7 +91,7 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     }
 
-    private val permissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    private val permissionRule: TestRule = grantPermissionsRule(
         Manifest.permission.POST_NOTIFICATIONS
     )
     private val composeRule = createAndroidComposeRule<MainActivity>()
@@ -449,15 +450,17 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
 
     private fun packageName() = InstrumentationRegistry.getInstrumentation().targetContext.packageName
 
-    // Les libellés de bouton / lien sont uniques par étape (les liens "Passer" et "Découvrir" se répètent :
-    // on retrouve la carte de l'étape par son titre).
-    private fun buttonNode(step: WelcomeJourneyStep) = composeRule.onNodeWithText(
-        when (step) {
-            WelcomeJourneyStep.VIDEO -> string(R.string.welcome_video_cta)
-            WelcomeJourneyStep.NATIONAL_GROUP -> "Découvrir les groupes"
-            WelcomeJourneyStep.WEBINAR -> "Voir les prochaines dates"
-            WelcomeJourneyStep.PAPOTAGES -> string(R.string.welcome_step4_cta)
-        }
+    // Le bouton est cherché dans la carte de l'étape : un même libellé ("Voir les événements", "Découvrir les
+    // groupes") peut aussi apparaître ailleurs sur la home.
+    private fun buttonNode(step: WelcomeJourneyStep) = composeRule.onNode(
+        hasText(
+            when (step) {
+                WelcomeJourneyStep.VIDEO -> string(R.string.welcome_video_cta)
+                WelcomeJourneyStep.NATIONAL_GROUP -> "Découvrir les groupes"
+                WelcomeJourneyStep.WEBINAR -> "Voir les prochaines dates"
+                WelcomeJourneyStep.PAPOTAGES -> string(R.string.welcome_step4_cta)
+            }
+        ) and hasAncestorCard(step)
     )
 
     private fun skipNode(step: WelcomeJourneyStep) = linkNode(step, string(R.string.welcome_journey_skip_step))
