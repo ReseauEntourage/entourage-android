@@ -41,15 +41,18 @@ class OnboardingAccountSnapshot private constructor(
             put("involvements", involvements)
             put("availability", availability)
         }
-        val userOk = runBlocking(Dispatchers.IO) {
-            userRequest().updateUser(ArrayMap<String, Any>().apply { put("user", userMap) })
-                .execute().isSuccessful
+        val (userOk, addressOk) = try {
+            val userOk = runBlocking(Dispatchers.IO) {
+                userRequest().updateUser(ArrayMap<String, Any>().apply { put("user", userMap) })
+                    .execute().isSuccessful
+            }
+            val addressOk = address?.let { restoreAddress(it) } ?: true
+            userOk to addressOk
+        } finally {
+            restorePrefs()
+            OnboardingStartActivity.FRAGMENT_NUMBER = 0
+            EnhancedOnboarding.isAssociationFromSummary = null
         }
-        val addressOk = address?.let { restoreAddress(it) } ?: true
-
-        restorePrefs()
-        OnboardingStartActivity.FRAGMENT_NUMBER = 0
-        EnhancedOnboarding.isAssociationFromSummary = null
 
         val restored = userOk && addressOk && matches(fetchMe())
         if (!restored) {
