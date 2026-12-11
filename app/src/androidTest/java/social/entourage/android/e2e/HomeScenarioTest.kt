@@ -9,10 +9,12 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.fragment.app.Fragment
@@ -22,7 +24,6 @@ import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import social.entourage.android.grantPermissionsRule
 import org.junit.rules.TestRule
-import androidx.test.rule.GrantPermissionRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import org.junit.Assert.assertEquals
@@ -38,6 +39,7 @@ import social.entourage.android.afterLogin.EntourageTestAfterLogin
 import social.entourage.android.home.HomeComposeFragment
 import social.entourage.android.home.HomeUpcomingEvent
 import social.entourage.android.home.compose.HomeUiState
+import social.entourage.android.home.compose.JOURNEY_CAROUSEL_TAG
 import social.entourage.android.home.pedago.PedagoListActivity
 
 /**
@@ -158,11 +160,21 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
         composeRule.onNodeWithText("Mes événements").assertDoesNotExist()
 
         if (events.isEmpty()) {
-            composeRule.onNodeWithText(string(R.string.home_upcoming_events_empty_title)).assertIsDisplayed()
-            composeRule.onNodeWithText(string(R.string.home_upcoming_events_empty_subtitle)).assertIsDisplayed()
-            composeRule.onNodeWithText(string(R.string.home_upcoming_events_empty_create)).assertIsDisplayed()
-            composeRule.onNodeWithText(string(R.string.home_upcoming_events_empty_guide)).assertIsDisplayed()
-            composeRule.onNodeWithText("Voir les événements").assertDoesNotExist()
+            // La carte vide est sous le titre : sur un petit écran, ses éléments peuvent être hors de la zone visible
+            listOf(
+                R.string.home_upcoming_events_empty_title,
+                R.string.home_upcoming_events_empty_subtitle,
+                R.string.home_upcoming_events_empty_create,
+                R.string.home_upcoming_events_empty_guide,
+            ).forEach { id ->
+                list.performScrollToNode(hasText(string(id)))
+                composeRule.onNodeWithText(string(id)).assertIsDisplayed()
+            }
+            // « Voir les événements » reste le bouton de l'étape 4 du parcours de bienvenue (carrousel) : seul ce
+            // bouton peut exister, jamais un lien de la section vide
+            composeRule.onAllNodes(
+                hasText(string(R.string.welcome_step4_cta)) and !hasAnyAncestor(hasTestTag(JOURNEY_CAROUSEL_TAG))
+            ).assertCountEquals(0)
             val titleY = composeRule.onNodeWithText(titre).fetchSemanticsNode().boundsInRoot.center.y
             val sameRow = composeRule.onAllNodesWithText(voirTout).fetchSemanticsNodes()
                 .any { kotlin.math.abs(it.boundsInRoot.center.y - titleY) < 60f }
@@ -176,7 +188,10 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
             .indexOfFirst { kotlin.math.abs(it.boundsInRoot.center.y - titleY) < 60f }
         assertTrue("« Voir tout » à droite du titre « Événements à venir »", seeAll >= 0)
         events.firstOrNull { it.registered }?.let {
-            composeRule.onAllNodesWithText(string(R.string.home_upcoming_events_registered_badge))[0].assertIsDisplayed()
+            // Les cartes sont sous le titre : on amène la pastille à l'écran avant de la vérifier
+            val badge = string(R.string.home_upcoming_events_registered_badge)
+            list.performScrollToNode(hasText(badge))
+            composeRule.onAllNodesWithText(badge)[0].assertIsDisplayed()
         }
         events.firstOrNull { !it.registered }?.let {
             assertTrue("Une carte non inscrite n'a pas de pastille",
@@ -184,7 +199,8 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
         }
         screenshot.shoot("evenements_a_venir_cartes")
 
-        // « Voir tout » ouvre l'onglet Événements
+        // « Voir tout » ouvre l'onglet Événements (il est sur la ligne du titre, qu'on ramène à l'écran)
+        list.performScrollToNode(hasText(titre))
         composeRule.onAllNodesWithText(voirTout)[seeAll].performClick()
         composeRule.waitUntil(10_000) { eventsTabSelected() }
         screenshot.shoot("evenements_a_venir_voir_tout_onglet_evenements")

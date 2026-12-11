@@ -450,13 +450,13 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
 
     private fun packageName() = InstrumentationRegistry.getInstrumentation().targetContext.packageName
 
-    // Le bouton est cherché dans la carte de l'étape : "Voir les événements" (étape 4) est aussi le lien de
-    // l'état vide du bloc "Mes événements" de la home, affiché quand le compte de test n'a aucun événement.
+    // Le bouton est cherché dans la carte de l'étape : un même libellé ("Voir les événements", "Découvrir les
+    // groupes") peut aussi apparaître ailleurs sur la home.
     private fun buttonNode(step: WelcomeJourneyStep) = composeRule.onNode(
         hasText(
             when (step) {
                 WelcomeJourneyStep.VIDEO -> string(R.string.welcome_video_cta)
-                WelcomeJourneyStep.NATIONAL_GROUP -> "Voir les groupes"
+                WelcomeJourneyStep.NATIONAL_GROUP -> "Découvrir les groupes"
                 WelcomeJourneyStep.WEBINAR -> "Voir les prochaines dates"
                 WelcomeJourneyStep.PAPOTAGES -> string(R.string.welcome_step4_cta)
             }

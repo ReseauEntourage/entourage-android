@@ -412,10 +412,15 @@ class UniversalLinkTest : EntourageTestAfterLogin() {
             "Fiche « Vous êtes bienvenu·e » non affichée",
             device.wait(Until.hasObject(By.text("Vous êtes bienvenu·e")), 10_000)
         )
-        Assert.assertTrue(
-            "Bouton « Retour à l'événement » absent",
-            device.hasObject(By.text(targetString(R.string.event_sheet_back_to_event)))
-        )
+        // Ouverte depuis un lien, la fiche n'a pas de page d'événement derrière : son bouton du bas est « Fermer »
+        // (SheetOrigin.LINK). Il est en bas de la fiche, sous la photo de couverture : on fait défiler jusqu'à lui.
+        val close = By.text(targetString(R.string.event_sheet_close))
+        repeat(6) {
+            if (device.hasObject(close)) return@repeat
+            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 20)
+            device.waitForIdle()
+        }
+        Assert.assertTrue("Bouton « Fermer » absent", device.hasObject(close))
     }
 
     @Test
