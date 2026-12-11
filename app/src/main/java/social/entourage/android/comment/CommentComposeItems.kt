@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import android.view.Gravity
 import android.widget.FrameLayout
-import android.widget.LinearLayout
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -27,6 +26,7 @@ import social.entourage.android.tools.utils.PhoneNumberDetector
 import social.entourage.android.ui.theme.NunitoSansRegular
 import social.entourage.android.ui.theme.NunitoSansSemiBold
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -86,8 +86,8 @@ import social.entourage.android.tools.utils.px
 import social.entourage.android.ui.theme.ColorBlack
 import social.entourage.android.ui.theme.accessibleOrange
 import social.entourage.android.ui.theme.ColorLightOrange
-import kotlin.math.roundToInt
 import social.entourage.android.ui.theme.EntourageComposeStyles
+import kotlin.math.roundToInt
 
 private val BubbleCornerShape = RoundedCornerShape(24.dp)
 
@@ -641,7 +641,6 @@ private fun GlideMessageImage(
  * android:autoLink="web" des layouts XML de commentaires, disparu avec le passage en Compose.
  */
 private fun buildMessageSpannable(html: String, onLinkClick: (String) -> Unit): Spannable {
-    // HtmlCompat gère elle-même le fallback pré-API 24 (minSdk 23 ici).
     val spanned = HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY)
     val sb = makeLinksClickable(spanned, onLinkClick)
     Linkify.addLinks(sb, Linkify.WEB_URLS)
