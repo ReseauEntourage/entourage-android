@@ -36,7 +36,7 @@ class OnboardingHomeRedirectionTest : EntourageTestAfterLogin() {
 
     // Sans permission, l'accueil présente d'abord la demande de notifications
     @get:Rule
-    val permissionRule: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS)
+    val permissionRule = social.entourage.android.grantPermissionsRule(Manifest.permission.POST_NOTIFICATIONS)
 
     private lateinit var snapshot: OnboardingAccountSnapshot
 
