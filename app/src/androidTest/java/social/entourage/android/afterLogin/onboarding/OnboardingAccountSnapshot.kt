@@ -55,6 +55,18 @@ class OnboardingAccountSnapshot private constructor(
         }
 
         val restored = userOk && addressOk && matches(fetchMe())
+        if (restored) {
+            EntourageApplication.get().me()?.let { cachedUser ->
+                cachedUser.goal = goal
+                cachedUser.address = address
+                cachedUser.travelDistance = travelDistance
+                cachedUser.interests = ArrayList(interests)
+                cachedUser.concerns = ArrayList(concerns)
+                cachedUser.involvements = ArrayList(involvements)
+                cachedUser.availability = availability
+                EntourageApplication.get().authenticationController.saveUser(cachedUser)
+            }
+        }
         if (!restored) {
             Timber.e("Restauration du compte de test incomplète (user=$userOk, adresse=$addressOk)")
             throw IllegalStateException("Restauration du compte de test incomplète (user=$userOk, adresse=$addressOk)")
