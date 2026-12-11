@@ -62,7 +62,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import social.entourage.android.R
-import social.entourage.android.suggestion.HomeSuggestionSection
+import social.entourage.android.suggestion.HomeSuggestionSlots
 import social.entourage.android.ui.theme.QuicksandBold
 
 /** Marge haute du bloc d'en-tête, dépliée / repliée (en pixels, comme `DEFAULT_MARGIN` / `NEW_MARGIN` de l'ancienne home). */
@@ -74,7 +74,7 @@ private const val HEADER_MARGIN_COLLAPSED_PX = 10
 fun HomeScreen(
     ui: HomeUiState,
     actions: HomeActions,
-    suggestionSection: HomeSuggestionSection?,
+    suggestionSection: HomeSuggestionSlots?,
 ) {
     val listState = rememberLazyListState()
 
@@ -297,7 +297,7 @@ internal fun Modifier.drawableBackground(@DrawableRes id: Int): Modifier {
 private fun HomeList(
     ui: HomeUiState,
     actions: HomeActions,
-    suggestionSection: HomeSuggestionSection?,
+    suggestionSection: HomeSuggestionSlots?,
     listState: LazyListState,
 ) {
     // Les items présents au moment où le contenu remplace le squelette jouent l'animation d'entrée
@@ -339,7 +339,7 @@ private fun HomeList(
         }
 
         if (suggestionSection != null) {
-            // Moteur de suggestions : le parcours de bienvenue OU les suggestions (jamais ensemble)
+            // Moteur de suggestions : affichées sous le parcours de bienvenue quand il est présent (EN-9938)
             if (suggestionSection.heroVisibleInCompose) {
                 val position = order++
                 item(key = "hero", contentType = "hero") { Box(Modifier.fallDownIn(position, revealing)) { suggestionSection.HeroItem() } }
@@ -348,12 +348,18 @@ private fun HomeList(
                 val position = order++
                 item(key = "explorer", contentType = "explorer") { Box(Modifier.fallDownIn(position, revealing)) { suggestionSection.ExplorerItem() } }
             }
-            // Mes événements : sous « Votre prochain pas » et « Pour vous aujourd'hui »
-            ui.myEvents?.let { myEvents ->
+            // Événements à venir : sous « Votre prochain pas » et « D'autres occasions de se retrouver ». Sans aucune
+            // suggestion, la section remonte d'elle-même juste sous le parcours de bienvenue (ou en tête sans parcours).
+            ui.upcomingEvents?.let { upcoming ->
                 val position = order++
-                item(key = "myEvents", contentType = "myEvents") {
+                item(key = "upcomingEvents", contentType = "upcomingEvents") {
                     Box(Modifier.fallDownIn(position, revealing)) {
-                        HomeMyEvents(events = myEvents, onSeeEvents = actions.onEventsAll)
+                        HomeUpcomingEvents(
+                            events = upcoming,
+                            onSeeAll = actions.onEventsAll,
+                            onCreateEvent = actions.onEventCreate,
+                            onReadGuide = actions.onEventGuide,
+                        )
                     }
                 }
             }
@@ -464,7 +470,12 @@ private fun HomeList(
             val position = order++
             item(key = "pedagoHeader", contentType = "pedagoHeader") {
                 Box(Modifier.fallDownIn(position, revealing)) {
-                    HomeSectionHeader(title = stringResource(R.string.home_title_discover_contents), subtitle = null)
+                    // « Voir tout » à droite du titre : ouvre la liste complète des contenus pédagogiques (celle des outils solidaires).
+                    HomeSectionHeader(
+                        title = stringResource(R.string.home_title_discover_contents),
+                        subtitle = null,
+                        action = { HomeSeeAllLink(onClick = actions.onToolsPedago) },
+                    )
                 }
             }
         }

@@ -8,6 +8,7 @@ import social.entourage.android.api.model.Action
 import social.entourage.android.api.model.Events
 import social.entourage.android.api.model.Pedago
 import social.entourage.android.api.model.Suggestion
+import social.entourage.android.home.HomeUpcomingEvent
 import social.entourage.android.home.WelcomeJourneyState
 import social.entourage.android.home.WelcomeJourneyStep
 
@@ -29,16 +30,7 @@ class HomeUiState {
     var contentShown by mutableStateOf(false)
 
     // Parcours de bienvenue (visible par défaut, comme `HomeWelcomeJourneyAdapter`)
-    private var journeyVisibleBacking by mutableStateOf(true)
-    var journeyVisible: Boolean
-        get() = journeyVisibleBacking
-        set(value) {
-            if (journeyVisibleBacking != value) {
-                journeyVisibleBacking = value
-                onJourneyVisibilityChanged?.invoke(value)
-            }
-        }
-    var onJourneyVisibilityChanged: ((Boolean) -> Unit)? = null
+    var journeyVisible by mutableStateOf(true)
     var journeyStates by mutableStateOf<List<WelcomeJourneyState>>(
         List(WelcomeJourneyStep.entries.size) { WelcomeJourneyState.TODO }
     )
@@ -60,8 +52,11 @@ class HomeUiState {
     var events by mutableStateOf<List<Events>>(emptyList())
     var eventsVisible by mutableStateOf(false)
 
-    /** Événements à venir auxquels l'utilisateur est inscrit (bloc « Mes événements ») ; `null` tant qu'ils ne sont pas chargés : le bloc reste masqué. */
-    var myEvents by mutableStateOf<List<Events>?>(null)
+    /**
+     * Section « Événements à venir » (inscrits puis proches, 5 au maximum) ; `null` tant que les deux appels ne sont pas
+     * revenus : la section reste masquée. Une liste vide affiche la carte « Rencontrez vos voisins ».
+     */
+    var upcomingEvents by mutableStateOf<List<HomeUpcomingEvent>?>(null)
 
     // Suggestions héritées (carte « connexion » et « prochain pas » du back, hors moteur)
     var connectionSuggestion by mutableStateOf<Suggestion?>(null)
@@ -84,6 +79,8 @@ class HomeActions(
     val onJourneySkip: (Int) -> Unit,
     val onJourneyHide: () -> Unit,
     val onEventsAll: () -> Unit,
+    val onEventCreate: () -> Unit,
+    val onEventGuide: () -> Unit,
     val onToolsMap: () -> Unit,
     val onToolsPedago: () -> Unit,
     val onToolsCharter: () -> Unit,

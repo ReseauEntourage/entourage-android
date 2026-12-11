@@ -37,7 +37,7 @@ class HomeSuggestionSection(
     private val viewModel: HomeSuggestionViewModel,
     private val snackbarAnchor: View,
     onSayHello: (userId: Int) -> Unit,
-) {
+) : HomeSuggestionSlots {
     private val navigator = SuggestionNavigator(
         fragment.requireContext(),
         onSayHello,
@@ -52,15 +52,15 @@ class HomeSuggestionSection(
     // Version Compose de la home (LazyColumn) : mêmes états que les adapters, lus directement.
     private var heroUiState by mutableStateOf<HeroUi>(HeroUi.Loading)
     private var explorerUiState by mutableStateOf<ExplorerUi>(ExplorerUi.Loading)
-    private var suppressedState by mutableStateOf(false)
-    val heroVisibleInCompose: Boolean get() = !suppressedState && heroUiState !is HeroUi.Hidden
-    val explorerVisibleInCompose: Boolean get() = !suppressedState && explorerUiState !is ExplorerUi.Hidden
+    // Le parcours de bienvenue ne masque plus les suggestions (EN-9938) : seul l'état du moteur décide.
+    override val heroVisibleInCompose: Boolean get() = heroUiState !is HeroUi.Hidden
+    override val explorerVisibleInCompose: Boolean get() = explorerUiState !is ExplorerUi.Hidden
 
     @Composable
-    fun HeroItem() = HeroContent(heroUiState)
+    override fun HeroItem() = HeroContent(heroUiState)
 
     @Composable
-    fun ExplorerItem() = ExplorerContent(explorerUiState)
+    override fun ExplorerItem() = ExplorerContent(explorerUiState)
 
     private val heroAdapter = HomeComposeAdapter<HeroUi>(
         initial = HeroUi.Loading,
@@ -121,11 +121,10 @@ class HomeSuggestionSection(
 
     val adapters: List<RecyclerView.Adapter<*>> get() = listOf(heroAdapter, explorerAdapter)
 
-    /** Parcours de bienvenue et suggestions ne s'affichent jamais ensemble. */
+    /** Ancienne home (vues) uniquement : la home Compose n'appelle plus cette méthode, le parcours ne masque plus les suggestions. */
     fun setSuppressed(value: Boolean) {
         val wasSuppressed = suppressed
         suppressed = value
-        suppressedState = value
         heroAdapter.setSuppressed(value)
         explorerAdapter.setSuppressed(value)
         // La card devient visible (parcours de bienvenue terminé ou masqué) : le moteur est appelé à ce moment.

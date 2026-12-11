@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToIndex
@@ -21,7 +22,11 @@ import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import social.entourage.android.grantPermissionsRule
 import org.junit.rules.TestRule
+import androidx.test.rule.GrantPermissionRule
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -31,7 +36,9 @@ import social.entourage.android.MainActivity
 import social.entourage.android.R
 import social.entourage.android.afterLogin.EntourageTestAfterLogin
 import social.entourage.android.home.HomeComposeFragment
+import social.entourage.android.home.HomeUpcomingEvent
 import social.entourage.android.home.compose.HomeUiState
+import social.entourage.android.home.pedago.PedagoListActivity
 
 /**
  * Scénario E2E "connecté" : affichage de la home (Compose, [HomeComposeFragment]).
@@ -55,7 +62,14 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
         .outerRule(permissionRule)
         .around(composeRule)
 
-    private fun string(id: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+    /** L'app s'affiche toujours en français (langue choisie dans l'app) : les libellés se lisent en français quelle que soit la langue de l'appareil. */
+    private fun string(id: Int): String {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val fr = base.createConfigurationContext(
+            android.content.res.Configuration(base.resources.configuration).apply { setLocale(java.util.Locale.FRENCH) }
+        )
+        return fr.getString(id)
+    }
 
     @Before
     fun setUp() {
@@ -114,43 +128,134 @@ class HomeScenarioTest : EntourageTestAfterLogin() {
     }
 
     /**
-     * EN-9899 : le bloc "Mes événements" est affiché sous les suggestions dès que la liste est chargée.
-     * Avec des événements à venir, chaque carte porte la pastille "Inscrit" ; sans événement, jamais de titre
-     * orphelin : l'illustration, l'accroche et les deux accès ("Voir les événements", "Proposer un événement")
-     * suivent. Le contenu dépend du compte de test : on vérifie la cohérence dans les deux cas.
+     * EN-9939 : la section « Événements à venir » fusionne les inscriptions et les événements proches (5 au maximum,
+     * inscrits d'abord), avec « Voir tout » à droite du titre qui ouvre l'onglet Événements. Sans événement, la carte
+     * « Rencontrez vos voisins » remplace la liste : ni « Voir tout » ni « Voir les événements ». Le contenu dépend du
+     * compte de test : on vérifie la cohérence dans les deux cas (les cas limites sont dans `HomeRefonteComposeTest`).
      */
     @Test
-    fun blocMesEvenementsAvecCartesOuEtatVide() {
+    fun sectionEvenementsAVenirCartesOuEtatVide() {
         checkNoPopUpOnHome()
         waitForPedagoSection()
-        var myEvents: List<*>? = null
+        var upcoming: List<HomeUpcomingEvent>? = null
         val start = System.currentTimeMillis()
-        while (myEvents == null && System.currentTimeMillis() - start < 20_000) {
+        while (upcoming == null && System.currentTimeMillis() - start < 30_000) {
             composeRule.activityRule.scenario.onActivity { activity ->
-                myEvents = findHomeFragment(activity.supportFragmentManager)?.let { homeUi(it) }?.myEvents
+                upcoming = findHomeFragment(activity.supportFragmentManager)?.let { homeUi(it) }?.upcomingEvents
             }
-            if (myEvents == null) Thread.sleep(250)
+            if (upcoming == null) Thread.sleep(250)
         }
-        val events = requireNotNull(myEvents) { "La liste \"Mes événements\" n'a jamais été chargée sur la home" }
+        val events = requireNotNull(upcoming) { "La section \"Événements à venir\" n'a jamais été chargée sur la home" }
+        assertTrue("5 événements au maximum (trouvés : ${events.size})", events.size <= 5)
+        assertEquals("Les inscrits passent avant les autres", events.sortedBy { !it.registered }.map { it.event.id }, events.map { it.event.id })
+        assertEquals("Pas de doublon", events.size, events.map { it.event.id }.distinct().size)
 
-        val titre = string(R.string.home_my_events_title)
-        composeRule.onNode(homeListMatcher()).performScrollToNode(hasText(titre))
+        val titre = string(R.string.home_upcoming_events_title)
+        val voirTout = string(R.string.home_see_all)
+        val list = composeRule.onNode(homeListMatcher())
+        list.performScrollToNode(hasText(titre))
         composeRule.onNodeWithText(titre).assertIsDisplayed()
+        composeRule.onNodeWithText("Mes événements").assertDoesNotExist()
+
         if (events.isEmpty()) {
-            // L'état vide est sous l'illustration, dans le même item que le titre : il peut être hors écran.
-            // On amène son dernier élément à l'écran, les autres sont juste au-dessus.
-            composeRule.onNode(homeListMatcher())
-                .performScrollToNode(hasText(string(R.string.home_my_events_empty_create)))
-            composeRule.onNodeWithText(string(R.string.home_my_events_empty_title)).assertIsDisplayed()
-            composeRule.onNodeWithText(string(R.string.home_my_events_empty_subtitle)).assertIsDisplayed()
-            // "Voir les événements" est aussi le bouton de l'étape 4 du parcours de bienvenue, plus haut dans la liste
-            composeRule.onAllNodesWithText(string(R.string.home_my_events_empty_see)).onLast().assertIsDisplayed()
-            composeRule.onNodeWithText(string(R.string.home_my_events_empty_create)).assertIsDisplayed()
-        } else {
-            composeRule.onNodeWithText(string(R.string.home_my_events_see_all)).assertIsDisplayed()
-            composeRule.onAllNodesWithText(string(R.string.home_my_events_registered_badge))[0].assertIsDisplayed()
+            composeRule.onNodeWithText(string(R.string.home_upcoming_events_empty_title)).assertIsDisplayed()
+            composeRule.onNodeWithText(string(R.string.home_upcoming_events_empty_subtitle)).assertIsDisplayed()
+            composeRule.onNodeWithText(string(R.string.home_upcoming_events_empty_create)).assertIsDisplayed()
+            composeRule.onNodeWithText(string(R.string.home_upcoming_events_empty_guide)).assertIsDisplayed()
+            composeRule.onNodeWithText("Voir les événements").assertDoesNotExist()
+            val titleY = composeRule.onNodeWithText(titre).fetchSemanticsNode().boundsInRoot.center.y
+            val sameRow = composeRule.onAllNodesWithText(voirTout).fetchSemanticsNodes()
+                .any { kotlin.math.abs(it.boundsInRoot.center.y - titleY) < 60f }
+            assertTrue("Pas de « Voir tout » à l'état vide", !sameRow)
+            screenshot.shoot("evenements_a_venir_etat_vide")
+            return
         }
-        screenshot.shoot("accueil_mes_evenements")
+
+        val titleY = composeRule.onNodeWithText(titre).fetchSemanticsNode().boundsInRoot.center.y
+        val seeAll = composeRule.onAllNodesWithText(voirTout).fetchSemanticsNodes()
+            .indexOfFirst { kotlin.math.abs(it.boundsInRoot.center.y - titleY) < 60f }
+        assertTrue("« Voir tout » à droite du titre « Événements à venir »", seeAll >= 0)
+        events.firstOrNull { it.registered }?.let {
+            composeRule.onAllNodesWithText(string(R.string.home_upcoming_events_registered_badge))[0].assertIsDisplayed()
+        }
+        events.firstOrNull { !it.registered }?.let {
+            assertTrue("Une carte non inscrite n'a pas de pastille",
+                composeRule.onAllNodesWithText(string(R.string.home_upcoming_events_registered_badge)).fetchSemanticsNodes().size <= events.count { e -> e.registered })
+        }
+        screenshot.shoot("evenements_a_venir_cartes")
+
+        // « Voir tout » ouvre l'onglet Événements
+        composeRule.onAllNodesWithText(voirTout)[seeAll].performClick()
+        composeRule.waitUntil(10_000) { eventsTabSelected() }
+        screenshot.shoot("evenements_a_venir_voir_tout_onglet_evenements")
+    }
+
+    private fun eventsTabSelected(): Boolean {
+        var selected = false
+        composeRule.activityRule.scenario.onActivity { activity ->
+            selected = activity.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.nav_view)
+                ?.selectedItemId == R.id.navigation_events
+        }
+        return selected
+    }
+
+    /**
+     * EN-9940 : « Voir tout » à droite du titre « Contenus à découvrir » ouvre la liste complète des contenus ; le
+     * lien du bas « Voir tous les contenus » n'existe plus. Sans contenu non lu (le compte de test peut les avoir
+     * tous lus), ni le titre ni « Voir tout » ne sont affichés. Les deux cas sont vérifiés, rien n'est ignoré.
+     */
+    @Test
+    fun voirToutDesContenusOuvreLaListeComplete() {
+        checkNoPopUpOnHome()
+        val contentCount = waitForPedagoSection()
+        val titre = string(R.string.home_title_discover_contents)
+        val voirTout = string(R.string.home_see_all)
+        val list = composeRule.onNode(homeListMatcher())
+
+        assertTrue("Au plus 3 contenus sur l'accueil (trouvés : $contentCount)", contentCount <= 3)
+        if (contentCount == 0) {
+            list.performScrollToIndex(lastIndexOfHomeList())
+            composeRule.waitForIdle()
+            composeRule.onNodeWithText(titre).assertDoesNotExist()
+            composeRule.onNodeWithText("Voir tous les contenus").assertDoesNotExist()
+            screenshot.shoot("sans_contenu_non_lu_ni_titre_ni_voir_tout")
+            return
+        }
+
+        list.performScrollToNode(hasText(titre))
+        composeRule.onNodeWithText(titre).assertIsDisplayed()
+        // « Voir tout » est sur la même ligne que le titre (d'autres sections peuvent avoir leur propre lien)
+        val titleCenterY = composeRule.onNodeWithText(titre).fetchSemanticsNode().boundsInRoot.center.y
+        val seeAllNodes = composeRule.onAllNodesWithText(voirTout).fetchSemanticsNodes()
+        val index = seeAllNodes.indexOfFirst { kotlin.math.abs(it.boundsInRoot.center.y - titleCenterY) < 60f }
+        assertTrue("Aucun \"Voir tout\" à droite du titre \"Contenus à découvrir\"", index >= 0)
+        val link = composeRule.onAllNodesWithText(voirTout)[index]
+        link.assertIsDisplayed()
+        val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+        assertTrue(
+            "Zone tactile de « Voir tout » d'au moins 44 dp (trouvé : ${seeAllNodes[index].boundsInRoot.height / density} dp)",
+            seeAllNodes[index].boundsInRoot.height >= 44f * density - 1f
+        )
+        composeRule.onNodeWithText("Voir tous les contenus").assertDoesNotExist()
+        screenshot.shoot("contenus_a_decouvrir_voir_tout")
+
+        link.performClick()
+        waitForActivity(PedagoListActivity::class.java)
+        screenshot.shoot("liste_complete_des_contenus", settleMs = 1_000)
+    }
+
+    private fun waitForActivity(clazz: Class<*>) {
+        val start = System.currentTimeMillis()
+        while (System.currentTimeMillis() - start < 15_000) {
+            var found = false
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                found = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .any { clazz.isInstance(it) }
+            }
+            if (found) return
+            Thread.sleep(250)
+        }
+        error("${clazz.simpleName} ne s'est jamais affichée")
     }
 
     // ---------------------------------------------------------------- helpers

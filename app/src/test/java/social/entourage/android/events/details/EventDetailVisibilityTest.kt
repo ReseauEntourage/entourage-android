@@ -46,7 +46,8 @@ class EventDetailVisibilityTest {
     fun `un inscrit voit Avant l'evenement a la place de la garantie`() {
         val b = blocks(EventViewerRole.PARTICIPANT, date("2026-12-06 17:00"), "2026-12-04 10:00")
         assertFalse(b.showsWelcomeGuarantee)
-        assertFalse(b.showsContactOrganizer)
+        // Retour d'Alex (10 décembre) : le lien de contact est dans « Avant l'événement ».
+        assertTrue(b.showsContactOrganizer)
         assertTrue(b.showsWriteToOrganizer)
         assertTrue(b.showsBeforeTheEvent)
         assertTrue(b.showsGoodToKnow)
@@ -57,6 +58,25 @@ class EventDetailVisibilityTest {
         val end = date("2026-12-06 17:00")
         assertTrue(blocks(EventViewerRole.PARTICIPANT, end, "2026-12-06 23:30").showsBeforeTheEvent)
         assertFalse(blocks(EventViewerRole.PARTICIPANT, end, "2026-12-07 08:00").showsBeforeTheEvent)
+    }
+
+    @Test
+    fun `un inscrit ne voit plus Avant l'evenement, Bon a savoir ni se desinscrire apres l'evenement`() {
+        val b = blocks(EventViewerRole.PARTICIPANT, date("2026-12-06 17:00"), "2026-12-07 08:00")
+        assertFalse(b.showsBeforeTheEvent)
+        assertFalse(b.showsGoodToKnow)
+        assertFalse(b.showsLeave)
+        assertTrue(b.showsWriteToOrganizer)
+        assertTrue(blocks(EventViewerRole.PARTICIPANT, date("2026-12-06 17:00"), "2026-12-06 23:30").showsLeave)
+    }
+
+    @Test
+    fun `un visiteur apres l'evenement garde la garantie et ecrire mais plus contacter ni Bon a savoir`() {
+        val b = blocks(EventViewerRole.VISITOR, date("2026-12-06 17:00"), "2026-12-07 08:00")
+        assertTrue(b.showsWelcomeGuarantee)
+        assertTrue(b.showsWriteToOrganizer)
+        assertFalse(b.showsContactOrganizer)
+        assertFalse(b.showsGoodToKnow)
     }
 
     @Test

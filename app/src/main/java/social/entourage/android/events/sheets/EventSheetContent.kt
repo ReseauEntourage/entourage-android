@@ -25,14 +25,31 @@ sealed class EventSheetBlock {
 
     /** Encadré beige avec un cœur. */
     data class Highlight(val title: String, val text: String) : EventSheetBlock()
+
+    /** Questions et réponses repliables (la première est ouverte au départ). */
+    data class Faq(val items: List<Pair<String, String>>) : EventSheetBlock()
+
+    /** Encadré beige : titre et questions en liens, qui ouvrent la fiche [sheetId]. */
+    data class FaqLinks(val title: String, val questions: List<String>, val sheetId: String) : EventSheetBlock()
+
+    /** Encadré beige avec une bulle : titre et texte. */
+    data class Callout(val title: String, val text: String) : EventSheetBlock()
 }
+
+/** Photo de tête d'une fiche : la ressource et sa description pour TalkBack. */
+data class EventSheetHeroImage(
+    @DrawableRes val image: Int,
+    val description: String,
+)
 
 data class EventSheetContent(
     val title: String,
     val subtitle: String?,
-    /** Icônes des trois disques de l'illustration (orange, jaune, bleu). */
-    @DrawableRes val heroIcons: List<Int>,
+    /** Photo de tête (180 dp, coins arrondis) ; null : pas de photo (la fiche « Questions fréquentes » n'en a pas). */
+    val heroImage: EventSheetHeroImage?,
     val blocks: List<EventSheetBlock>,
+    /** Pied de page : « Écrire à l'équipe Entourage » (conversation privée avec le contact Entourage de la personne). */
+    val showsTeamContact: Boolean = false,
 )
 
 object EventSheetContentCatalog {
@@ -42,13 +59,14 @@ object EventSheetContentCatalog {
         EventSheetCatalog.HOW_IT_WORKS -> howItWorks
         EventSheetCatalog.SAFE_SPACE -> safeSpace
         EventSheetCatalog.GOING_ALONE -> goingAlone
+        EventSheetCatalog.FAQ -> faq
         else -> null
     }
 
     private val welcome = EventSheetContent(
         title = "Vous êtes bienvenu·e",
         subtitle = "Peut-être que vous vous posez des questions.",
-        heroIcons = listOf(R.drawable.ic_event_heart, R.drawable.ic_event_sheet_smile, R.drawable.ic_event_star),
+        heroImage = EventSheetHeroImage(R.drawable.event_sheet_welcome, "Un groupe joue au basket et rit, les bras levés"),
         blocks = listOf(
             EventSheetBlock.Questions(
                 listOf(
@@ -75,12 +93,10 @@ object EventSheetContentCatalog {
         ),
     )
 
-    // La fin de la maquette (« Questions fréquentes » : C'est gratuit ? / Et si je ne parle pas bien français ?)
-    // renvoie à la fiche FAQ, dont les textes ne sont pas encore livrés : le bloc est ajouté avec elle.
     private val howItWorks = EventSheetContent(
         title = "Comment ça se passe, un événement Entourage ?",
         subtitle = null,
-        heroIcons = listOf(R.drawable.ic_event_coffee, R.drawable.ic_event_sheet_users, R.drawable.ic_event_heart),
+        heroImage = EventSheetHeroImage(R.drawable.event_sheet_how_it_works, "Des participants partagent un petit-déjeuner autour d'une table"),
         blocks = listOf(
             EventSheetBlock.Banner(
                 "Tout le monde est le bienvenu.",
@@ -98,14 +114,18 @@ object EventSheetContentCatalog {
                 R.drawable.ic_event_heart, "Qui est là",
                 "Des voisins, des habitués, des curieux, des personnes de tous horizons. C'est ce mélange qui rend ces moments uniques."
             ),
+            EventSheetBlock.FaqLinks(
+                "Questions fréquentes",
+                listOf("C'est gratuit ?", "Et si je ne parle pas bien français ?"),
+                EventSheetCatalog.FAQ,
+            ),
         ),
     )
 
-    // Le bouton « Écrire à l'équipe Entourage » de la maquette n'est pas repris : aucune destination définie.
     private val safeSpace = EventSheetContent(
         title = "Un espace bienveillant et sécurisé",
         subtitle = "Les événements Entourage sont des espaces de rencontre fondés sur le respect mutuel. Tout le monde y est accueilli avec bienveillance, quelle que soit sa situation, son origine, sa façon de parler ou de se présenter.",
-        heroIcons = listOf(R.drawable.ic_event_sheet_shield, R.drawable.ic_event_heart, R.drawable.ic_event_sheet_users),
+        heroImage = EventSheetHeroImage(R.drawable.event_sheet_safe_space, "Un groupe se fait un câlin collectif au bord d'un canal"),
         blocks = listOf(
             EventSheetBlock.Section(
                 R.drawable.ic_event_sheet_smile, "Un organisateur présent",
@@ -120,12 +140,13 @@ object EventSheetContentCatalog {
                 "Pour signaler quelque chose après l'événement, ou si vous avez besoin d'un soutien, contactez l'équipe Entourage depuis l'application. Vos retours nous aident à garder ces espaces des lieux où tout le monde se sent bien."
             ),
         ),
+        showsTeamContact = true,
     )
 
     private val goingAlone = EventSheetContent(
         title = "Et si j'y vais seul·e ?",
         subtitle = "Vous n'avez pas forcément quelqu'un à emmener avec vous. C'est tout à fait normal, et c'est tout à fait bien.",
-        heroIcons = listOf(R.drawable.ic_event_sheet_users, R.drawable.ic_event_coffee, R.drawable.ic_event_heart),
+        heroImage = EventSheetHeroImage(R.drawable.event_sheet_going_alone, "Des voisins discutent assis sur des bancs dans la rue"),
         blocks = listOf(
             EventSheetBlock.Paragraph(
                 "Un événement Entourage est justement fait pour ça : venir comme on est, et repartir avec un peu plus que ce qu'on avait en arrivant. Une conversation inattendue, un prénom qu'on n'oublie pas, une rencontre avec quelqu'un dont le parcours est très différent du sien."
@@ -148,5 +169,30 @@ object EventSheetContentCatalog {
             ),
             EventSheetBlock.Highlight("Il y a de la place pour tout le monde", "Dans tous les cas, l'événement est ouvert."),
         ),
+    )
+
+    /** Textes fournis par le PM (page de questions du 10 décembre 2026), en vouvoiement. */
+    private val faq = EventSheetContent(
+        title = "Vos questions avant l'événement",
+        subtitle = null,
+        heroImage = null,
+        blocks = listOf(
+            EventSheetBlock.Faq(
+                listOf(
+                    "C'est gratuit ?" to "Oui, les événements Entourage sont gratuits.",
+                    "Est-ce qu'il faut apporter quelque chose ?" to "Ce n'est pas obligatoire. Si l'organisateur a prévu quelque chose de particulier, il le précisera dans la description de l'événement. En cas de doute, vous pouvez lui poser la question directement depuis l'application.",
+                    "Est-ce qu'il y a à manger ou à boire ?" to "Ça dépend des événements. Certains sont autour d'un repas partagé, d'autres autour d'un café ou d'une activité. Consultez la description de l'événement pour le savoir.",
+                    "Et si je ne parle pas bien français ?" to "Vous êtes le bienvenu·e. Les échanges se font naturellement, sans pression. On trouve toujours un moyen de se comprendre.",
+                    "Est-ce que je peux venir avec mes enfants ?" to "Cela dépend de l'événement. Vérifiez la description ou posez la question à l'organisateur ou l'organisatrice depuis l'application.",
+                    "Et si j'ai un empêchement de dernière minute ?" to "Pas de souci. Pensez simplement à annuler votre inscription depuis l'application pour que l'organisateur puisse s'organiser.",
+                    "Je n'ai pas de smartphone ou je ne suis pas très à l'aise avec l'application." to "Vous pouvez contacter l'équipe Entourage, elle est là pour vous aider.",
+                )
+            ),
+            EventSheetBlock.Callout(
+                "Une autre question ?",
+                "Posez-la à l'organisateur ou l'organisatrice depuis la page de l'événement, ou écrivez à l'équipe Entourage."
+            ),
+        ),
+        showsTeamContact = true,
     )
 }

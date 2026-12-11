@@ -54,6 +54,8 @@ class EventsPresenter : ViewModel() {
     var getFilteredEvents = MutableLiveData<MutableList<Events>>()
     var getFilteredMyEvents = MutableLiveData<MutableList<Events>>()
     var getEvent = MutableLiveData<Events>()
+    /** Vrai quand le chargement d'un événement a échoué (réseau ou serveur) : la page affiche alors un écran d'erreur avec « Réessayer ». */
+    val getEventFailed = MutableLiveData<Boolean>()
     var getEventsPapotages = MutableLiveData<MutableList<Events>>()
     var getEventsWebinar = MutableLiveData<MutableList<Events>>()
     var getEventsFirstSteps = MutableLiveData<MutableList<Events>>()
@@ -440,17 +442,20 @@ class EventsPresenter : ViewModel() {
                     call: Call<EventWrapper>,
                     response: Response<EventWrapper>
                 ) {
-                    if (response.isSuccessful) {
-                        response.body()?.let { eventWrapper ->
-                            getEvent.value = eventWrapper.event
-                            if(getEvent.value?.signable != null){
-                                ActionSheetFragment.isSignable = getEvent.value?.signable!!
-                            }
-                        }
+                    val event = if (response.isSuccessful) response.body()?.event else null
+                    if (event == null) {
+                        getEventFailed.value = true
+                        return
+                    }
+                    getEventFailed.value = false
+                    getEvent.value = event
+                    if (getEvent.value?.signable != null) {
+                        ActionSheetFragment.isSignable = getEvent.value?.signable!!
                     }
                 }
                 override fun onFailure(call: Call<EventWrapper>, t: Throwable) {
                     Timber.wtf("wtf error %s", t.message)
+                    getEventFailed.value = true
                 }
             })
     }
