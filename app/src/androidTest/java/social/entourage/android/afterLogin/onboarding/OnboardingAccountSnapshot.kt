@@ -80,6 +80,7 @@ class OnboardingAccountSnapshot private constructor(
             user.interests.toSet() == interests.toSet() &&
             user.concerns.toSet() == concerns.toSet() &&
             user.involvements.toSet() == involvements.toSet() &&
+            user.availability == availability &&
             user.address?.displayAddress == address?.displayAddress
     }
 
