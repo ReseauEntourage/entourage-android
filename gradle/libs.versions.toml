@@ -69,7 +69,7 @@ navigation-safeargs = "2.10.2"
 kotlinx-serialization-json = "1.11.0"
 play-services-auth-api-phone = "18.3.1"
 kotlin-android = "2.4.10"
-ucrop = "2.2.8"
+ucrop = "2.2.11"
 
 [libraries]
 ucrop = { module = "com.github.yalantis:ucrop", version.ref = "ucrop" }
