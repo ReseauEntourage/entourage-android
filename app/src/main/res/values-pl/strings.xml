@@ -2927,4 +2927,8 @@ Przeczytają tę wiadomość, gdy tylko dołączą do grupy.</string>
     <string name="welcome_journey_hide_cancel">Annuler</string>
     <string name="message_phone_warning_sender">Attention : en partageant un numéro, vous sortez du cadre d’Entourage. Restez vigilant et assurez-vous de bien connaître votre interlocuteur.</string>
     <string name="message_phone_warning_receiver">Attention : ce message contient un numéro de téléphone. En échangeant en dehors de l’application, vous sortez du cadre d’Entourage. Restez vigilant et assurez-vous de bien connaître votre interlocuteur.</string>
+    <string name="welcome_journey_congrat_title">Gratulacje!</string>
+    <string name="welcome_journey_congrat_text">Twoja ścieżka wprowadzająca dobiegła końca. Masz teraz wszystkie klucze, by działać i tworzyć więzi wokół siebie.</string>
+    <string name="welcome_journey_congrat_cta">Zaczynamy!</string>
+    <string name="welcome_journey_step_number">Krok %1$d</string>
 </resources>

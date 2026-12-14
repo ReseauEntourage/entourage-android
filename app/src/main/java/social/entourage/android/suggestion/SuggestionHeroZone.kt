@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.colorResource
 import social.entourage.android.R
 import social.entourage.android.ui.theme.QuicksandBold
 
@@ -33,7 +34,8 @@ sealed interface HeroUi {
 }
 
 fun SuggestionUiState.toHeroUi(): HeroUi {
-    val hero = payload?.hero
+    // Une suggestion d'un type inconnu n'a pas de carte (SuggestionCard ne l'affiche pas) : on masque alors aussi le titre.
+    val hero = payload?.hero?.takeIf { it.type != null }
     return when {
         hero != null -> HeroUi.Ready(hero)
         loading && payload == null -> HeroUi.Loading
@@ -65,7 +67,7 @@ fun SuggestionHeroZone(
             modifier = Modifier
                 .semantics { heading() }
                 .padding(start = 2.dp, bottom = 8.dp),
-            color = Color(0xFF1A1A1A),
+            color = colorResource(R.color.black),
             // Titre : Quicksand Bold (police des titres de l'app), le reste de la suggestion est en Nunito.
             fontFamily = QuicksandBold,
             fontSize = 18.sp,

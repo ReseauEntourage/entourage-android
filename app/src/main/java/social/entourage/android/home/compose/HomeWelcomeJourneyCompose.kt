@@ -44,6 +44,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.PlatformTextStyle
@@ -100,15 +101,15 @@ private val DoneIcons = listOf(
 /** Tag de test du carrousel : plusieurs listes horizontales cohabitent sur l'accueil. */
 const val JOURNEY_CAROUSEL_TAG = "welcome_journey_carousel"
 
+/** Hauteur visée d'une carte à faire (indicative : la carte grandit si le texte agrandi l'exige). */
+private val JourneyCardTargetHeight = 150.dp
+
 /** Largeur d'une carte du carrousel (maquette de la refonte de la home, EN-9938). */
 private val JourneyCardWidth = 300.dp
 
-/** Hauteur visée d'une carte (indicative : la carte grandit si le texte agrandi l'exige). */
-private val JourneyCardTargetHeight = 150.dp
-
 /**
- * Parcours de bienvenue de la home : titre et menu « … », carrousel horizontal d'une carte compacte par étape
- * (de 300 dp de large, calé sur le début d'une carte), puis capsules de progression et message d'encouragement.
+ * Parcours de bienvenue de la home : titre et menu « … », capsules de progression et message d'encouragement,
+ * puis carrousel horizontal d'une carte compacte par étape (de 300 dp de large, calé sur le début d'une carte).
  * Rend les [states] reçus : la visibilité globale, l'API (passer / masquer) et la confirmation de masquage
  * restent côté fragment. [onStepClick] et [onSkipClick] reçoivent l'index d'étape de 1 à 4.
  */
@@ -119,8 +120,6 @@ fun HomeWelcomeJourney(
     onSkipClick: (Int) -> Unit,
     onHideRequested: () -> Unit,
 ) {
-    // Encart de félicitations uniquement quand toutes les étapes sont réellement faites
-    val isCompletedFully = states.all { it == WelcomeJourneyState.DONE }
     val completedCount = states.count { it == WelcomeJourneyState.DONE }
     // Seule la prochaine étape à faire a le bouton plein
     val nextTodo = states.indexOf(WelcomeJourneyState.TODO)
@@ -128,61 +127,42 @@ fun HomeWelcomeJourney(
     Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp)) {
         Box(Modifier.padding(horizontal = 16.dp)) { JourneyHeaderRow(onHideRequested) }
 
-        if (isCompletedFully) {
-            Box(
-                modifier = Modifier
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
-                    .fillMaxWidth()
-                    .clip(JourneyCardShape)
-                    .background(colorResource(R.color.green_light))
-                    .padding(16.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.welcome_journey_complete),
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    style = journeyText(QuicksandBold, 15.sp, colorResource(R.color.green)),
-                )
-            }
-        } else {
-            // Carrousel : une carte par étape, qui s'accroche au début d'une carte quand on la lâche
-            HomeHorizontalList(Modifier.testTag(JOURNEY_CAROUSEL_TAG)) {
-                itemsIndexed(states) { i, state ->
-                    Box(Modifier.padding(end = 12.dp)) {
-                        JourneyStepCard(
-                            index = i,
-                            state = state,
-                            isPrimary = i == nextTodo,
-                            onStepClick = { onStepClick(i + 1) },
-                            onSkipClick = { onSkipClick(i + 1) },
-                        )
-                    }
-                }
-            }
-        }
-
-        // Une barre par étape, remplie seulement quand l'étape est faite (jamais quand elle est passée)
+        // Une barre par étape, remplie seulement quand l'étape est faite (jamais quand elle est passée),
+        // AU-DESSUS du carrousel (comme sur iOS ; la spec EN-9938 ne fixe pas l'ordre)
         val progressDescription = pluralStringResource(
             R.plurals.welcome_journey_progress_a11y, completedCount, completedCount, STEP_COUNT,
         )
         Row(
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp)
-                .fillMaxWidth()
-                .height(6.dp)
-                .semantics(mergeDescendants = true) { contentDescription = progressDescription },
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            repeat(STEP_COUNT) { i ->
-                val on = states.getOrNull(i) == WelcomeJourneyState.DONE
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(colorResource(if (on) R.color.orange else R.color.grey_middle)),
-                )
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(6.dp)
+                    .semantics(mergeDescendants = true) { contentDescription = progressDescription },
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                repeat(STEP_COUNT) { i ->
+                    val on = states.getOrNull(i) == WelcomeJourneyState.DONE
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(colorResource(if (on) R.color.orange else R.color.grey_middle)),
+                    )
+                }
             }
+            // Compteur visible, à droite des capsules : mêmes étapes que les capsules remplies (faites, pas passées)
+            Text(
+                text = progressDescription,
+                modifier = Modifier
+                    .padding(start = 10.dp)
+                    .testTag("welcome_journey_progress_count")
+                    .semantics { invisibleToUser() },
+                style = journeyText(NunitoSansBold, 12.sp, colorResource(R.color.grey)),
+            )
         }
 
         Text(
@@ -191,10 +171,25 @@ fun HomeWelcomeJourney(
                 else R.string.welcome_journey_subtitle_progress
             ),
             modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)
                 .fillMaxWidth(),
             style = journeyText(NunitoSansRegular, 13.sp, colorResource(R.color.grey)),
         )
+
+        // Carrousel : une carte par étape, qui s'accroche au début d'une carte quand on la lâche
+        HomeHorizontalList(Modifier.testTag(JOURNEY_CAROUSEL_TAG)) {
+            itemsIndexed(states) { i, state ->
+                Box(Modifier.padding(end = 12.dp)) {
+                    JourneyStepCard(
+                        index = i,
+                        state = state,
+                        isPrimary = i == nextTodo,
+                        onStepClick = { onStepClick(i + 1) },
+                        onSkipClick = { onSkipClick(i + 1) },
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -205,7 +200,7 @@ private val JourneyCardShape = RoundedCornerShape(12.dp)
 private fun JourneyHeaderRow(onHideRequested: () -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
     val optionsDescription = stringResource(R.string.welcome_journey_options)
-    val greyDark = colorResource(R.color.grey_dark)
+    val greyDark = colorResource(R.color.black)
     Layout(
         content = {
             Text(
@@ -347,8 +342,9 @@ private fun JourneyStepCard(
     Column(
         modifier = Modifier
             .width(JourneyCardWidth)
-            // ~150 dp visés : les cartes terminées (sans bouton) gardent la hauteur des autres ; elles grandissent avec le texte
-            .heightIn(min = JourneyCardTargetHeight)
+            // ~150 dp visés pour une carte à faire (spec EN-9938) ; une carte terminée ou passée (sans bouton)
+            // a la hauteur de son contenu, sans grand vide en bas
+            .heightIn(min = if (state == WelcomeJourneyState.TODO) JourneyCardTargetHeight else 0.dp)
             .testTag("welcome_journey_step_$n")
             .clip(JourneyCardShape)
             .background(cardBackground)
@@ -380,20 +376,21 @@ private fun JourneyStepCard(
                 Spacer(Modifier.weight(1f))
                 JourneyBadge(badgeText, badgeColor, badgeBackground, badgeBorder)
             }
-            Text(
-                text = titleText,
-                modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
-                style = journeyText(QuicksandBold, 14.sp, titleColor),
-            )
+            Column(Modifier.padding(top = 8.dp).fillMaxWidth()) {
+                StepNumber(n, descColor)
+                Text(text = titleText, style = journeyText(QuicksandBold, 14.sp, titleColor))
+            }
         } else {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 iconBox()
-                Text(
-                    text = titleText,
-                    modifier = Modifier.weight(1f).padding(start = 10.dp, end = 8.dp),
-                    minLines = 2, // cartes de même hauteur : tous les titres tiennent sur 2 lignes
-                    style = journeyText(QuicksandBold, 14.sp, titleColor),
-                )
+                Column(Modifier.weight(1f).padding(start = 10.dp, end = 8.dp)) {
+                    StepNumber(n, descColor)
+                    Text(
+                        text = titleText,
+                        minLines = 2, // cartes de même hauteur : tous les titres tiennent sur 2 lignes
+                        style = journeyText(QuicksandBold, 14.sp, titleColor),
+                    )
+                }
                 JourneyBadge(badgeText, badgeColor, badgeBackground, badgeBorder)
             }
         }
@@ -458,6 +455,16 @@ private fun JourneyStepCard(
     }
 }
 
+/** « Étape N » en petit au-dessus du titre, y compris quand l'étape est terminée ou passée. */
+@Composable
+private fun StepNumber(n: Int, color: Color) {
+    Text(
+        text = stringResource(R.string.welcome_journey_step_number, n),
+        modifier = Modifier.testTag("welcome_journey_step_number_$n"),
+        style = journeyText(NunitoSansBold, 11.sp, color),
+    )
+}
+
 @Composable
 private fun JourneyBadge(text: String, color: Color, background: Color, border: Color?) {
     val shape = RoundedCornerShape(16.dp)
@@ -489,6 +496,7 @@ private fun JourneyButton(
     val textColor = if (isPrimary) colorResource(R.color.white) else outlinedTextColor
     Box(
         modifier = modifier
+            .testTag(if (isPrimary) "welcome_journey_button_primary" else "welcome_journey_button_outlined")
             .defaultMinSize(minHeight = 40.dp)
             .semantics { role = Role.Button }
             .clip(shape)

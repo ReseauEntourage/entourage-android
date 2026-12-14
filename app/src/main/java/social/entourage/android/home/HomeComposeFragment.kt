@@ -121,7 +121,6 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
     private var currentVideoWebView: android.webkit.WebView? = null // Permet d'injecter la vidéo une fois reçue
 
     // Welcome Journey
-    private var completedJourneySteps = mutableSetOf<Int>()
     private var lastSummary: Summary? = null
     private var inactivityCheckedForUserId: Int? = null
     private var debugJourneyForced = false
@@ -153,22 +152,25 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
         }
     }
 
-    private fun showCongratDialog(summary: Summary) {
-        if (!isAdded) return
-        val dialog = HomeCongratPopFragment.newInstance()
-        dialog.show(parentFragmentManager, HomeCongratPopFragment.TAG)
+    private fun isCongratSeen(userId: Int?): Boolean =
+        userId != null && EntourageApplication.get().sharedPreferences
+            .getBoolean(WelcomeJourneyCongrat.seenKey(userId), false)
+
+    /**
+     * Fenêtre de félicitations : une seule fois par utilisateur. Le drapeau « vue » est posé AVANT l'affichage,
+     * pour qu'elle ne revienne jamais, même si l'app est quittée pendant qu'elle est affichée.
+     * (Le drapeau est local à l'appareil : le back ne retient pas la vue.)
+     */
+    private fun showCongratDialogOnce(userId: Int?) {
+        if (!isAdded || userId == null || isCongratSeen(userId)) return
+        EntourageApplication.get().sharedPreferences.edit { putBoolean(WelcomeJourneyCongrat.seenKey(userId), true) }
+        HomeCongratPopFragment.newInstance().show(parentFragmentManager, HomeCongratPopFragment.TAG)
     }
 
     internal fun handleWelcomeJourneyState(summary: Summary) {
         lastSummary = summary
 
         val currentUser = EntourageApplication.me(requireContext())
-
-        // Sécurité pour réinitialiser l'état local si l'utilisateur s'est déconnecté/reconnecté avec un autre compte
-        if (currentUser?.id != currentUserIdForJourney) {
-            hasInitiallyCompletedAll = null
-            currentUserIdForJourney = currentUser?.id
-        }
 
         // Mode debug (appui long sur le logo) : on affiche le parcours quoi qu'il arrive
         val forced = BuildConfig.DEBUG && debugJourneyForced
@@ -199,10 +201,9 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
 
             // Règle serveur : parcours retiré par le back (terminé, masqué, inactivité, plafond), définitif
             if (serverDriven && WelcomeJourneyServerState.isRemoved(journey)) {
-                if (WelcomeJourneyServerState.shouldCongratulateOnRemoval(journey, states, journeyShownThisSession)) {
-                    showCongratDialog(summary)
+                if (WelcomeJourneyServerState.shouldCongratulateOnRemoval(journey, states)) {
+                    showCongratDialogOnce(currentUser?.id)
                 }
-                journeyShownThisSession = false
                 ui.journeyVisible = false
                 return
             }
@@ -220,38 +221,21 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
                 return
             }
 
-            // Règle 2: Initialisation du companion object au premier passage
-            if (hasInitiallyCompletedAll == null) {
-                hasInitiallyCompletedAll = allResolved
-            }
-
-            // Règle 3: Si tout était fait ou passé dès le lancement de l'application, on masque tout complètement
-            if (hasInitiallyCompletedAll == true) {
-                ui.journeyVisible = false
-                return
-            }
-
-            // Règle 4: Plus aucune étape à faire mais au moins une passée : pas de félicitations, on masque tout
-            if (allResolved && states.any { it == WelcomeJourneyState.SKIPPED }) {
+            // Parcours terminé (4 étapes faites ou passées) : il disparaît de l'accueil, sans encart, et la
+            // fenêtre de félicitations s'affiche une seule fois par utilisateur (masquage manuel et retrait
+            // automatique exclus plus haut)
+            if (allResolved) {
+                if (WelcomeJourneyCongrat.shouldShow(states, false, false, isCongratSeen(currentUser?.id))) {
+                    showCongratDialogOnce(currentUser?.id)
+                }
                 ui.journeyVisible = false
                 return
             }
         }
 
         // Sinon on affiche le composant et on met à jour les données
-        journeyShownThisSession = true
         ui.journeyVisible = true
         ui.journeyStates = states
-
-        // Détection du moment où les 4 étapes sont faites (une étape passée ne déclenche pas la célébration)
-        val previouslyResolvedSize = completedJourneySteps.size
-        completedJourneySteps.clear()
-        states.forEachIndexed { i, state -> if (state == WelcomeJourneyState.DONE) completedJourneySteps.add(i + 1) }
-
-        // Si on vient juste de finir les 4 étapes (n'était pas à 4 avant)
-        if (allResolved && previouslyResolvedSize < 4 && !forced) {
-            showCongratDialog(summary)
-        }
         refreshDebugJourneyPanel()
     }
 
@@ -269,8 +253,8 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
 
         val todo = WelcomeJourneyStep.entries.filter { states[it.index - 1] == WelcomeJourneyState.TODO }
         if (todo.isEmpty()) return false
-        // On masque pour cette session : le parcours est considéré comme résolu
-        hasInitiallyCompletedAll = true
+        // Retrait automatique (inactivité) : pas de fenêtre de félicitations, on consomme le drapeau « vue »
+        EntourageApplication.get().sharedPreferences.edit { putBoolean(WelcomeJourneyCongrat.seenKey(userId), true) }
         ui.journeyVisible = false
         todo.forEach { step ->
             WelcomeJourneyApi.skipHandler(step) { success ->
@@ -1339,12 +1323,6 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
         private const val PREF_IS_ASSOCIATION_FROM_SUMMARY = "PREF_IS_ASSOCIATION_FROM_SUMMARY"
         private const val PREF_BIRTHDAY_SHOWN_YEAR = "PREF_BIRTHDAY_SHOWN_YEAR"
 
-        // Variable pour mémoriser si le parcours était fini au lancement
-        private var hasInitiallyCompletedAll: Boolean? = null
-        // On stocke l'ID pour réinitialiser l'état si on change de compte
-        private var currentUserIdForJourney: Int? = null
-        // Le parcours a été affiché pendant cette session (félicitations quand le back le retire car terminé)
-        private var journeyShownThisSession = false
         // Le back a été informé du masquage manuel pour cet utilisateur (sinon on le lui redit une fois)
         private var hideSyncedForUserId: Int? = null
 

@@ -266,7 +266,7 @@ class HomeFragment : Fragment(), OnHomeChangeLocationUpdate {
 
             // Règle serveur : parcours retiré par le back (terminé, masqué, inactivité, plafond), définitif
             if (serverDriven && WelcomeJourneyServerState.isRemoved(journey)) {
-                if (WelcomeJourneyServerState.shouldCongratulateOnRemoval(journey, states, journeyShownThisSession)) {
+                if (WelcomeJourneyServerState.shouldCongratulateOnRemoval(journey, states)) {
                     showCongratDialog(summary)
                 }
                 journeyShownThisSession = false

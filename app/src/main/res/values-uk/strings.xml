@@ -2837,4 +2837,8 @@
     <string name="welcome_journey_hide_cancel">Annuler</string>
     <string name="message_phone_warning_sender">Attention : en partageant un numéro, vous sortez du cadre d’Entourage. Restez vigilant et assurez-vous de bien connaître votre interlocuteur.</string>
     <string name="message_phone_warning_receiver">Attention : ce message contient un numéro de téléphone. En échangeant en dehors de l’application, vous sortez du cadre d’Entourage. Restez vigilant et assurez-vous de bien connaître votre interlocuteur.</string>
+    <string name="welcome_journey_congrat_title">Вітаємо!</string>
+    <string name="welcome_journey_congrat_text">Ваш шлях адаптації завершено. Тепер у вас є всі ключі, щоб діяти та створювати зв\'язки навколо себе.</string>
+    <string name="welcome_journey_congrat_cta">Поїхали!</string>
+    <string name="welcome_journey_step_number">Крок %1$d</string>
 </resources>

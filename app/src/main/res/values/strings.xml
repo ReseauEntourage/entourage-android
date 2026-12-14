@@ -3877,4 +3877,8 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="event_joined_message_template_noname">Bonjour à tous ! J\'ai hâte de vous rencontrer !</string>
     <string name="home_see_all">Voir tout</string>
     <string name="welcome_journey_skip_step_a11y">Passer l\'étape : %s</string>
+    <string name="welcome_journey_congrat_title">Félicitations !</string>
+    <string name="welcome_journey_congrat_text">Votre parcours d\'intégration est terminé. Vous avez désormais toutes les clés pour agir et créer du lien autour de vous.</string>
+    <string name="welcome_journey_congrat_cta">C\'est parti !</string>
+    <string name="welcome_journey_step_number">Étape %1$d</string>
 </resources>
