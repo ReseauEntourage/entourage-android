@@ -447,16 +447,8 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         congratText(R.string.welcome_journey_congrat_text).check(matches(isDisplayed()))
         congrat(R.id.btn_lets_go).check(matches(allOf(isDisplayed(), withText("C'est parti !"))))
         congrat(R.id.ui_pop_close).check(matches(isDisplayed()))
-        // Les confettis tombent par-dessus la fenêtre, sauf si les animations sont coupées sur l'appareil
-        val animationsOn = android.provider.Settings.Global.getFloat(
-            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
-        ) != 0f
-        if (animationsOn) {
-            congrat(R.id.confetti_view).check(matches(isDisplayed()))
-        } else {
-            congrat(R.id.confetti_view).check(matches(org.hamcrest.Matchers.not(isDisplayed())))
-        }
+        // Les confettis coulent en continu par-dessus la fenêtre
+        congrat(R.id.confetti_view).check(matches(isDisplayed()))
         screenshot.shoot("fenetre_felicitations", settleMs = 1000)
 
         // « C'est parti ! » ferme la fenêtre et laisse sur l'accueil

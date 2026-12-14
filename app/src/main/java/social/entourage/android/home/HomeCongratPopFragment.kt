@@ -4,7 +4,6 @@ import android.app.Dialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,7 +13,7 @@ import social.entourage.android.databinding.FragmentHomeCongratPopBinding
 
 /**
  * Fenêtre de félicitations du parcours de bienvenue : carte centrée par-dessus l'accueil assombri,
- * photo en haut, confettis (sauf si les animations sont réduites sur le téléphone).
+ * photo en haut, confettis qui coulent en continu.
  */
 class HomeCongratPopFragment : DialogFragment() {
 
@@ -43,19 +42,12 @@ class HomeCongratPopFragment : DialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (animationsEnabled()) {
-            binding.confettiView.start()
-        } else {
-            binding.confettiView.visibility = View.GONE
-        }
+        // Les confettis coulent en permanence tant que la fenêtre est affichée (ils s'arrêtent à sa fermeture).
+        binding.confettiView.start()
 
         binding.btnLetsGo.setOnClickListener { dismiss() }
         binding.uiPopClose.setOnClickListener { dismiss() }
     }
-
-    private fun animationsEnabled(): Boolean = Settings.Global.getFloat(
-        requireContext().contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f
-    ) != 0f
 
     override fun onDestroyView() {
         super.onDestroyView()
