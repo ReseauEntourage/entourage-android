@@ -404,6 +404,37 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
 
     private val allDone get() = WelcomeJourneyStep.entries.map { it.doneEvent }
 
+    /** Les e2e coupent les animations ; ici on les rétablit le temps du test pour voir tomber les confettis. */
+    @Test
+    fun fenetreDeFelicitationsFaitTomberLesConfettis() {
+        val uiAutomation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
+        uiAutomation.executeShellCommand("settings put global animator_duration_scale 1").close()
+        Thread.sleep(500)
+        try {
+            val device = androidx.test.uiautomator.UiDevice.getInstance(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation())
+            val dir = java.io.File("/sdcard/Download/test_screenshot/confettis_en_chute").apply { deleteRecursively(); mkdirs() }
+            // Captures en continu depuis un autre fil : le test principal attend l'écran « au repos », donc la fin
+            // de la pluie, avant de reprendre la main. Les confettis ne tombent que quelques secondes.
+            val shots = Thread {
+                repeat(24) { i ->
+                    device.takeScreenshot(java.io.File(dir, "%02d_confettis_en_chute.png".format(i + 1)))
+                    Thread.sleep(250)
+                }
+            }
+            shots.start()
+            triggerJourney(allDone)
+            shots.join()
+            androidx.test.uiautomator.Configurator.getInstance().waitForIdleTimeout = 0
+            assertTrue(
+                "La vue de confettis fait partie de la fenêtre de félicitations",
+                device.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.res(packageName(), "confetti_view")), 8000)
+            )
+        } finally {
+            androidx.test.uiautomator.Configurator.getInstance().waitForIdleTimeout = 10_000
+            uiAutomation.executeShellCommand("settings put global animator_duration_scale 0").close()
+        }
+    }
+
     @Test
     fun parcoursCompletMasqueLEncartEtAfficheLaFenetreDeFelicitations() {
         triggerJourney(allDone)
@@ -416,7 +447,17 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         congratText(R.string.welcome_journey_congrat_text).check(matches(isDisplayed()))
         congrat(R.id.btn_lets_go).check(matches(allOf(isDisplayed(), withText("C'est parti !"))))
         congrat(R.id.ui_pop_close).check(matches(isDisplayed()))
-        screenshot.shoot("fenetre_felicitations", settleMs = 1500)
+        // Les confettis tombent par-dessus la fenêtre, sauf si les animations sont coupées sur l'appareil
+        val animationsOn = android.provider.Settings.Global.getFloat(
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+        ) != 0f
+        if (animationsOn) {
+            congrat(R.id.confetti_view).check(matches(isDisplayed()))
+        } else {
+            congrat(R.id.confetti_view).check(matches(org.hamcrest.Matchers.not(isDisplayed())))
+        }
+        screenshot.shoot("fenetre_felicitations", settleMs = 1000)
 
         // « C'est parti ! » ferme la fenêtre et laisse sur l'accueil
         congrat(R.id.btn_lets_go).perform(click())

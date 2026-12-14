@@ -44,9 +44,9 @@ class HomeCongratPopFragment : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         if (animationsEnabled()) {
-            binding.animationView.playAnimation()
+            binding.confettiView.start()
         } else {
-            binding.animationView.visibility = View.GONE
+            binding.confettiView.visibility = View.GONE
         }
 
         binding.btnLetsGo.setOnClickListener { dismiss() }

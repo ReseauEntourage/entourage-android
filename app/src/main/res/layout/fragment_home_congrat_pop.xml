@@ -80,15 +80,8 @@
     </LinearLayout>
 
     <!-- Confettis par-dessus tout l'écran, sans intercepter les touches -->
-    <com.airbnb.lottie.LottieAnimationView
-        android:id="@+id/animation_view"
+    <social.entourage.android.home.ConfettiView
+        android:id="@+id/confetti_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clickable="false"
-        android:focusable="false"
-        android:scaleType="centerCrop"
-        app:lottie_autoPlay="false"
-        app:lottie_ignoreDisabledSystemAnimations="false"
-        app:lottie_loop="false"
-        app:lottie_rawRes="@raw/congrat_short_anim" />
+        android:layout_height="match_parent" />
 </FrameLayout>
