@@ -1,16 +1,22 @@
 package social.entourage.android.home
 
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import social.entourage.android.R
+import android.view.WindowManager
+import androidx.fragment.app.DialogFragment
 import social.entourage.android.databinding.FragmentHomeCongratPopBinding
 
-class HomeCongratPopFragment : BottomSheetDialogFragment() {
+/**
+ * Fenêtre de félicitations du parcours de bienvenue : carte centrée par-dessus l'accueil assombri,
+ * photo en haut, confettis (sauf si les animations sont réduites sur le téléphone).
+ */
+class HomeCongratPopFragment : DialogFragment() {
 
     private var _binding: FragmentHomeCongratPopBinding? = null
     val binding: FragmentHomeCongratPopBinding get() = _binding!!
@@ -23,33 +29,33 @@ class HomeCongratPopFragment : BottomSheetDialogFragment() {
         return binding.root
     }
 
-    override fun getTheme(): Int {
-        return R.style.AppBottomSheetDialogTheme
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.6f)
+        }
+        return dialog
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        dialog?.setOnShowListener { dialog ->
-            val d = dialog as BottomSheetDialog
-            val bottomSheet = d.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-            bottomSheet?.let {
-                val behavior = BottomSheetBehavior.from(it)
-                behavior.state = BottomSheetBehavior.STATE_EXPANDED
-            }
+        if (animationsEnabled()) {
+            binding.animationView.playAnimation()
+        } else {
+            binding.animationView.visibility = View.GONE
         }
 
-        // On s'assure que le Lottie se lance bien à l'ouverture
-        binding.animationView.playAnimation()
-
-        binding.btnLetsGo.setOnClickListener {
-            dismiss()
-        }
-
-        binding.uiPopClose.setOnClickListener {
-            dismiss()
-        }
+        binding.btnLetsGo.setOnClickListener { dismiss() }
+        binding.uiPopClose.setOnClickListener { dismiss() }
     }
+
+    private fun animationsEnabled(): Boolean = Settings.Global.getFloat(
+        requireContext().contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+    ) != 0f
 
     override fun onDestroyView() {
         super.onDestroyView()

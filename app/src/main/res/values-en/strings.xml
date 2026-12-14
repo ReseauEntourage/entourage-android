@@ -2324,4 +2324,7 @@
     <string name="event_joined_message_template_noname">Hello everyone! I\'m looking forward to meeting you!</string>
     <string name="home_see_all">See all</string>
     <string name="welcome_journey_skip_step_a11y">Skip the step: %s</string>
+    <string name="welcome_journey_congrat_title">Congratulations!</string>
+    <string name="welcome_journey_congrat_text">Your onboarding journey is complete. You now have all the keys to take action and build connections around you.</string>
+    <string name="welcome_journey_congrat_cta">Let\'s go!</string>
 </resources>

@@ -128,10 +128,9 @@ object WelcomeJourneyServerState {
 
     fun isRemoved(journey: OnboardingJourney?): Boolean = journey?.removed == true
 
-    /** Félicitations à la sortie « terminé » : seulement si les 4 étapes ont été faites, aucune passée. */
-    fun shouldCongratulateOnRemoval(journey: OnboardingJourney?, states: List<WelcomeJourneyState>, shownThisSession: Boolean): Boolean =
-        isRemoved(journey) && journey?.removedReason == "completed" && shownThisSession &&
-            states.all { it == WelcomeJourneyState.DONE }
+    /** Parcours retiré par le back car terminé, les 4 étapes étant franchies (faites ou passées). */
+    fun shouldCongratulateOnRemoval(journey: OnboardingJourney?, states: List<WelcomeJourneyState>): Boolean =
+        isRemoved(journey) && journey?.removedReason == "completed" && WelcomeJourneyCongrat.allCrossed(states)
 
     /** Reporte localement une étape passée (mise à jour optimiste) sans écraser une étape déjà faite. */
     fun withSkipped(journey: OnboardingJourney?, apiStep: String) {
@@ -150,4 +149,24 @@ object WelcomeJourneyInactivity {
         if (lastConnectionMillis == null || lastConnectionMillis <= 0L) return false
         return nowMillis - lastConnectionMillis >= DELAY_DAYS * DAY_MILLIS
     }
+}
+
+/**
+ * Fenêtre de félicitations (EN-9945) : affichée une seule fois par utilisateur, dès que les 4 étapes sont
+ * franchies (faites OU passées), au premier passage sur l'accueil, quel que soit l'endroit où la dernière a été franchie.
+ */
+object WelcomeJourneyCongrat {
+    fun allCrossed(states: List<WelcomeJourneyState>): Boolean =
+        states.isNotEmpty() && states.all { it != WelcomeJourneyState.TODO }
+
+    /** [hiddenByUser] : « Masquer le parcours » ; [removedWithoutCompletion] : retrait pour inactivité ou plafond. */
+    fun shouldShow(
+        states: List<WelcomeJourneyState>,
+        hiddenByUser: Boolean,
+        removedWithoutCompletion: Boolean,
+        alreadySeen: Boolean,
+    ): Boolean = allCrossed(states) && !hiddenByUser && !removedWithoutCompletion && !alreadySeen
+
+    /** Clé SharedPreferences du drapeau « fenêtre vue », par utilisateur, jamais effacée à la déconnexion. */
+    fun seenKey(userId: Int) = "PREF_WELCOME_JOURNEY_CONGRAT_SEEN_$userId"
 }

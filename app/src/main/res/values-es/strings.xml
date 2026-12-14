@@ -2903,4 +2903,7 @@ Leerán este mensaje tan pronto como se unan al grupo.</string>
     <string name="welcome_journey_hide_cancel">Annuler</string>
     <string name="message_phone_warning_sender">Attention : en partageant un numéro, vous sortez du cadre d’Entourage. Restez vigilant et assurez-vous de bien connaître votre interlocuteur.</string>
     <string name="message_phone_warning_receiver">Attention : ce message contient un numéro de téléphone. En échangeant en dehors de l’application, vous sortez du cadre d’Entourage. Restez vigilant et assurez-vous de bien connaître votre interlocuteur.</string>
+    <string name="welcome_journey_congrat_title">¡Felicidades!</string>
+    <string name="welcome_journey_congrat_text">Has completado tu recorrido de integración. Ya tienes todas las claves para actuar y crear vínculos a tu alrededor.</string>
+    <string name="welcome_journey_congrat_cta">¡Vamos!</string>
 </resources>

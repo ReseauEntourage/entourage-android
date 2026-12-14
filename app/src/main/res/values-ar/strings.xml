@@ -2956,4 +2956,7 @@
     <string name="welcome_journey_hide_cancel">Annuler</string>
     <string name="message_phone_warning_sender">Attention : en partageant un numéro, vous sortez du cadre d’Entourage. Restez vigilant et assurez-vous de bien connaître votre interlocuteur.</string>
     <string name="message_phone_warning_receiver">Attention : ce message contient un numéro de téléphone. En échangeant en dehors de l’application, vous sortez du cadre d’Entourage. Restez vigilant et assurez-vous de bien connaître votre interlocuteur.</string>
+    <string name="welcome_journey_congrat_title">تهانينا!</string>
+    <string name="welcome_journey_congrat_text">لقد اكتملت رحلة الاندماج الخاصة بك. لديك الآن كل المفاتيح للتحرك وبناء روابط من حولك.</string>
+    <string name="welcome_journey_congrat_cta">هيا بنا!</string>
 </resources>

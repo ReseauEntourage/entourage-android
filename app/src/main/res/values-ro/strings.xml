@@ -2921,4 +2921,7 @@ Ei vor citi acest mesaj imediat ce se vor alătura grupului.</string>
     <string name="welcome_journey_hide_cancel">Annuler</string>
     <string name="message_phone_warning_sender">Attention : en partageant un numéro, vous sortez du cadre d’Entourage. Restez vigilant et assurez-vous de bien connaître votre interlocuteur.</string>
     <string name="message_phone_warning_receiver">Attention : ce message contient un numéro de téléphone. En échangeant en dehors de l’application, vous sortez du cadre d’Entourage. Restez vigilant et assurez-vous de bien connaître votre interlocuteur.</string>
+    <string name="welcome_journey_congrat_title">Felicitări!</string>
+    <string name="welcome_journey_congrat_text">Parcursul tău de integrare s-a încheiat. Ai acum toate cheile pentru a acționa și a crea legături în jurul tău.</string>
+    <string name="welcome_journey_congrat_cta">Să începem!</string>
 </resources>

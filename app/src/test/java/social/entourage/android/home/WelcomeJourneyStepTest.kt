@@ -126,20 +126,38 @@ class WelcomeJourneyStepTest {
     }
 
     @Test
-    fun `felicitations seulement si retire car termine, affiche pendant la session et toutes les etapes faites sans aucune passee`() {
+    fun `felicitations quand retire car termine et les 4 etapes franchies, faites ou passees`() {
         val done = List(4) { WelcomeJourneyState.DONE }
         val oneSkipped = listOf(
             WelcomeJourneyState.DONE, WelcomeJourneyState.SKIPPED, WelcomeJourneyState.DONE, WelcomeJourneyState.DONE
         )
-        val allSkipped = List(4) { WelcomeJourneyState.SKIPPED }
+        val oneTodo = listOf(
+            WelcomeJourneyState.DONE, WelcomeJourneyState.TODO, WelcomeJourneyState.DONE, WelcomeJourneyState.DONE
+        )
         val completed = journey(removed = true, reason = "completed")
-        assertTrue(WelcomeJourneyServerState.shouldCongratulateOnRemoval(completed, done, true))
-        assertFalse(WelcomeJourneyServerState.shouldCongratulateOnRemoval(completed, oneSkipped, true))
-        assertFalse(WelcomeJourneyServerState.shouldCongratulateOnRemoval(completed, allSkipped, true))
-        assertFalse(WelcomeJourneyServerState.shouldCongratulateOnRemoval(completed, done, false))
-        assertFalse(WelcomeJourneyServerState.shouldCongratulateOnRemoval(journey(removed = true, reason = "hidden"), done, true))
-        assertFalse(WelcomeJourneyServerState.shouldCongratulateOnRemoval(journey(removed = true, reason = "inactivity"), done, true))
-        assertFalse(WelcomeJourneyServerState.shouldCongratulateOnRemoval(journey(removed = false), done, true))
+        assertTrue(WelcomeJourneyServerState.shouldCongratulateOnRemoval(completed, done))
+        assertTrue(WelcomeJourneyServerState.shouldCongratulateOnRemoval(completed, oneSkipped))
+        assertFalse(WelcomeJourneyServerState.shouldCongratulateOnRemoval(completed, oneTodo))
+        assertFalse(WelcomeJourneyServerState.shouldCongratulateOnRemoval(journey(removed = true, reason = "hidden"), done))
+        assertFalse(WelcomeJourneyServerState.shouldCongratulateOnRemoval(journey(removed = true, reason = "inactivity"), done))
+        assertFalse(WelcomeJourneyServerState.shouldCongratulateOnRemoval(journey(removed = false), done))
+    }
+
+    @Test
+    fun `la fenetre de felicitations suit les regles de gestion`() {
+        val done = List(4) { WelcomeJourneyState.DONE }
+        val skipped = listOf(
+            WelcomeJourneyState.DONE, WelcomeJourneyState.SKIPPED, WelcomeJourneyState.SKIPPED, WelcomeJourneyState.DONE
+        )
+        val oneTodo = listOf(
+            WelcomeJourneyState.DONE, WelcomeJourneyState.TODO, WelcomeJourneyState.DONE, WelcomeJourneyState.DONE
+        )
+        assertTrue(WelcomeJourneyCongrat.shouldShow(done, false, false, false))
+        assertTrue(WelcomeJourneyCongrat.shouldShow(skipped, false, false, false))
+        assertFalse(WelcomeJourneyCongrat.shouldShow(oneTodo, false, false, false))
+        assertFalse(WelcomeJourneyCongrat.shouldShow(done, true, false, false))
+        assertFalse(WelcomeJourneyCongrat.shouldShow(done, false, true, false))
+        assertFalse(WelcomeJourneyCongrat.shouldShow(done, false, false, true))
     }
 
     @Test

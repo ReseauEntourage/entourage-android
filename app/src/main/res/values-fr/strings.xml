@@ -2898,4 +2898,7 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
         <item quantity="one">%1$d groupe sélectionné. Les membres de ce groupe recevront une notification.</item>
         <item quantity="other">%1$d groupes sélectionnés. Les membres de ces groupes recevront une notification.</item>
     </plurals>
+    <string name="welcome_journey_congrat_title">Félicitations !</string>
+    <string name="welcome_journey_congrat_text">Votre parcours d\'intégration est terminé. Vous avez désormais toutes les clés pour agir et créer du lien autour de vous.</string>
+    <string name="welcome_journey_congrat_cta">C\'est parti !</string>
 </resources>

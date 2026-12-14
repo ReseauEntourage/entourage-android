@@ -1,81 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_sheet_rounded"
+    android:layout_height="match_parent"
     android:padding="24dp">
 
-    <ImageView
-        android:id="@+id/ui_pop_close"
-        android:contentDescription="@string/close"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:padding="16dp"
-        android:src="@drawable/icon_cross"
-        app:tint="@color/grey"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <!-- Carte centrée : photo en haut, titre, texte, bouton -->
+    <LinearLayout
+        android:id="@+id/congrat_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_congrat_card"
+        android:clipToOutline="true"
+        android:orientation="vertical">
 
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="180dp">
+
+            <ImageView
+                android:id="@+id/congrat_photo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:src="@drawable/event_sheet_welcome" />
+
+            <ImageView
+                android:id="@+id/ui_pop_close"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="12dp"
+                android:background="@drawable/bg_congrat_close"
+                android:contentDescription="@string/close"
+                android:padding="10dp"
+                android:src="@drawable/icon_cross"
+                app:tint="@color/grey" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tv_title"
+            style="@style/left_courant_bold_light_orange"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:text="@string/welcome_journey_congrat_title"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/tv_subtitle"
+            style="@style/left_courant_black"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:lineSpacingExtra="6dp"
+            android:text="@string/welcome_journey_congrat_text"
+            android:textColor="@color/grey" />
+
+        <Button
+            android:id="@+id/btn_lets_go"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_margin="24dp"
+            android:background="@drawable/shape_button_v9_positive"
+            android:elevation="0dp"
+            android:fontFamily="@font/quicksand_bold"
+            android:paddingVertical="10dp"
+            android:text="@string/welcome_journey_congrat_cta"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- Confettis par-dessus tout l'écran, sans intercepter les touches -->
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/animation_view"
-        android:layout_width="140dp"
-        android:layout_height="140dp"
-        android:layout_marginTop="8dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ui_pop_close"
-        app:lottie_autoPlay="true"
-        app:lottie_ignoreDisabledSystemAnimations="true"
-        app:lottie_loop="true"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false"
+        android:scaleType="centerCrop"
+        app:lottie_autoPlay="false"
+        app:lottie_ignoreDisabledSystemAnimations="false"
+        app:lottie_loop="false"
         app:lottie_rawRes="@raw/congrat_short_anim" />
-
-    <TextView
-        android:id="@+id/tv_title"
-        style="@style/left_courant_bold_light_orange"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Félicitations !"
-        android:textSize="22sp"
-        android:textAlignment="center"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/animation_view" />
-
-    <TextView
-        android:id="@+id/tv_subtitle"
-        style="@style/left_courant_black"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:gravity="center"
-        android:lineSpacingExtra="6dp"
-        android:text="Votre parcours d'intégration est terminé. Vous avez désormais toutes les clés pour agir et créer du lien autour de vous."
-        android:textColor="@color/grey"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_title" />
-
-    <Button
-        android:id="@+id/btn_lets_go"
-        style="?android:attr/borderlessButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="48dp"
-        android:layout_marginVertical="20dp"
-        android:layout_marginStart="4dp"
-        android:layout_weight="1"
-        android:background="@drawable/shape_button_v9_positive"
-        android:elevation="0dp"
-        android:fontFamily="@font/quicksand_bold"
-        android:paddingVertical="10dp"
-        android:text="C'est parti !"
-        android:textAllCaps="false"
-        android:textColor="@android:color/white"
-        android:textSize="14sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_subtitle"/>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>
