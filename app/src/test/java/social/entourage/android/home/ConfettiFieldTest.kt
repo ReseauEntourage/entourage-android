@@ -1,7 +1,6 @@
 package social.entourage.android.home
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,11 +26,18 @@ class ConfettiFieldTest {
     }
 
     @Test
-    fun `l'animation se termine, une seule fois, apres quelques secondes`() {
-        assertFalse(field.isFinished(0f))
-        assertTrue(field.durationSeconds in 2f..8f)
-        assertTrue(field.isFinished(field.durationSeconds))
-        field.particles.forEach { assertTrue(field.yFraction(it, field.durationSeconds) >= ConfettiField.END_Y - 0.001f) }
+    fun `la pluie ne s'arrete jamais, chaque confetti retombe du haut`() {
+        field.particles.forEach { p ->
+            val period = field.periodSeconds(p)
+            assertTrue("une chute dure quelques secondes", period in 1f..8f)
+            // Une minute plus tard, le confetti est toujours dans le cycle de chute
+            val y = field.yFraction(p, 60f)
+            assertTrue(y >= ConfettiField.START_Y - 0.001f && y <= ConfettiField.END_Y + 0.001f)
+            // Après une chute complète il repart du haut
+            val justBefore = field.yFraction(p, p.delaySeconds + period - 0.01f)
+            val justAfter = field.yFraction(p, p.delaySeconds + period + 0.01f)
+            assertTrue("repart du haut", justAfter < justBefore)
+        }
     }
 
     @Test

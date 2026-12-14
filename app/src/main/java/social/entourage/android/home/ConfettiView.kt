@@ -27,7 +27,7 @@ data class ConfettiParticle(
     val color: Int,
 )
 
-/** Pluie de confettis qui tombe du haut de l'écran une seule fois, puis s'arrête. */
+/** Pluie de confettis continue : chaque confetti retombe du haut dès qu'il est sorti par le bas. */
 class ConfettiField(count: Int = 70, seed: Long = 7L, val colors: IntArray = DEFAULT_COLORS) {
 
     val particles: List<ConfettiParticle>
@@ -50,15 +50,18 @@ class ConfettiField(count: Int = 70, seed: Long = 7L, val colors: IntArray = DEF
         }
     }
 
-    /** Position verticale en fraction de la hauteur de l'écran : négative avant l'entrée, au-delà de 1 une fois sortie. */
-    fun yFraction(particle: ConfettiParticle, seconds: Float): Float =
-        START_Y + particle.fallSpeed * (seconds - particle.delaySeconds)
+    /** Durée d'une chute complète d'un confetti, de l'entrée en haut à la sortie en bas. */
+    fun periodSeconds(particle: ConfettiParticle): Float = (END_Y - START_Y) / particle.fallSpeed
 
-    /** Instant où le dernier confetti a quitté l'écran. */
-    val durationSeconds: Float =
-        particles.maxOf { it.delaySeconds + (END_Y - START_Y) / it.fallSpeed }
-
-    fun isFinished(seconds: Float): Boolean = seconds >= durationSeconds
+    /**
+     * Position verticale en fraction de la hauteur de l'écran : négative avant l'entrée du confetti (son retard),
+     * puis la chute recommence en haut à chaque fois qu'il sort par le bas.
+     */
+    fun yFraction(particle: ConfettiParticle, seconds: Float): Float {
+        val elapsed = seconds - particle.delaySeconds
+        if (elapsed < 0f) return START_Y
+        return START_Y + particle.fallSpeed * (elapsed % periodSeconds(particle))
+    }
 
     companion object {
         const val START_Y = -0.05f
@@ -90,7 +93,7 @@ class ConfettiView @JvmOverloads constructor(
     private var startNanos = 0L
     private var running = false
 
-    /** Redessin à chaque image tant que la pluie dure (invalider depuis onDraw ne relance pas le dessin). */
+    /** Redessin à chaque image tant que la vue est affichée (invalider depuis onDraw ne relance pas le dessin). */
     private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
             if (!running) return
@@ -121,10 +124,6 @@ class ConfettiView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         if (!running) return
         val seconds = (System.nanoTime() - startNanos) / 1_000_000_000f
-        if (field.isFinished(seconds)) {
-            running = false
-            return
-        }
         val density = resources.displayMetrics.density
         val w = width.toFloat()
         val h = height.toFloat()

@@ -163,8 +163,12 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
      */
     private fun showCongratDialogOnce(userId: Int?) {
         if (!isAdded || userId == null || isCongratSeen(userId)) return
+        if (parentFragmentManager.findFragmentByTag(HomeCongratPopFragment.TAG) != null) return
         EntourageApplication.get().sharedPreferences.edit { putBoolean(WelcomeJourneyCongrat.seenKey(userId), true) }
-        HomeCongratPopFragment.newInstance().show(parentFragmentManager, HomeCongratPopFragment.TAG)
+        // Sans perte d'état : la réponse du back peut arriver juste au retour sur l'accueil, état déjà sauvegardé.
+        parentFragmentManager.beginTransaction()
+            .add(HomeCongratPopFragment.newInstance(), HomeCongratPopFragment.TAG)
+            .commitAllowingStateLoss()
     }
 
     internal fun handleWelcomeJourneyState(summary: Summary) {
@@ -718,6 +722,9 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
         super.onResume()
         resetFilter()
         callToInitHome()
+        // Retour sur l'accueil (ex. après la dernière étape faite depuis l'onglet Événements) : on relit tout de suite
+        // le résumé pour que la fenêtre de félicitations s'affiche, sans attendre la chaîne des contenus pédagogiques.
+        if (!(BuildConfig.DEBUG && summaryEventsOverride != null)) homePresenter.getSummary()
         suggestionSection?.onResume()
         actionsPresenter.getUnreadCount()
         sendUserDiscussionStatus()
