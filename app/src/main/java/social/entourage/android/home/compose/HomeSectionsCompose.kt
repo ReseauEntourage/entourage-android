@@ -310,14 +310,14 @@ private val DecelerateEasing = Easing { t -> 1f - (1f - t) * (1f - t) }
  * décalage de 15 % de la durée, soit 45 ms, entre deux items).
  */
 @Composable
-fun HomeHorizontalList(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
+fun HomeHorizontalList(modifier: Modifier = Modifier, topPadding: Dp = 20.dp, content: LazyListScope.() -> Unit) {
     val entrance = remember { EntranceState() }
     val listState = rememberLazyListState()
     CompositionLocalProvider(LocalEntranceState provides entrance) {
         LazyRow(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(top = 20.dp),
+                .padding(top = topPadding),
             state = listState,
             contentPadding = PaddingValues(start = 16.dp),
             // La liste se cale toujours sur le début d'une carte quand on la lâche : un glissement
@@ -713,7 +713,9 @@ fun HomeUpcomingEvents(
         if (events.isEmpty()) {
             HomeUpcomingEventsEmptyState(onCreateEvent, onReadGuide)
         } else {
-            HomeHorizontalList(Modifier.testTag(UPCOMING_EVENTS_LIST_TAG)) { homeUpcomingEventCards(events) }
+            // La ligne du titre fait 44 dp (zone tactile de « Voir tout ») : le titre y est centré, donc ces 10 dp
+            // de marge en moins redonnent le même écart titre-cartes que les autres sections.
+            HomeHorizontalList(Modifier.testTag(UPCOMING_EVENTS_LIST_TAG), topPadding = 10.dp) { homeUpcomingEventCards(events) }
         }
     }
 }
