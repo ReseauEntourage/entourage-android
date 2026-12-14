@@ -43,7 +43,8 @@ class HomeCongratPopFragment : DialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (animationsEnabled()) {
+        // TEMPORAIRE : confettis même si les animations sont coupées sur le téléphone, pour le diagnostic.
+        if (true || animationsEnabled()) {
             binding.confettiView.start()
         } else {
             binding.confettiView.visibility = View.GONE
