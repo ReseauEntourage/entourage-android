@@ -244,7 +244,7 @@ fun EventSheetScreen(
         }
 
         Column(
-            modifier = Modifier.fillMaxWidth().background(PageBackground).navigationBarsPadding()
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding()
                 .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

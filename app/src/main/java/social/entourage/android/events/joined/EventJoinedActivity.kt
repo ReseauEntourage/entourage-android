@@ -264,7 +264,7 @@ fun EventJoinedScreen(
                     .border(BorderStroke(4.dp, PageBackground), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_check), null, tint = Color.White, modifier = Modifier.size(30.dp))
+                Icon(painterResource(R.drawable.ic_event_joined_check), null, tint = Color.White, modifier = Modifier.size(32.dp))
             }
         }
 
@@ -430,7 +430,7 @@ private fun EventCard(monthText: String, dayText: String, nameAndTime: String, a
                 .semantics { contentDescription = "Ajouter à mon calendrier" },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.ic_event_date), null, tint = ColorOrange, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.ic_event_calendar_plus), null, tint = ColorOrange, modifier = Modifier.size(20.dp))
         }
     }
 }
