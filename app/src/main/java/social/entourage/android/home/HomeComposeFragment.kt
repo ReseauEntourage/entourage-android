@@ -167,20 +167,8 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
         HomeCongratPopFragment.newInstance().show(parentFragmentManager, HomeCongratPopFragment.TAG)
     }
 
-    // TEMPORAIRE (test des confettis, ne pas merger) : fenêtre affichée à chaque ouverture de l'accueil.
-    private var tmpCongratShown = false
-
-    override fun onPause() {
-        super.onPause()
-        tmpCongratShown = false
-    }
-
     internal fun handleWelcomeJourneyState(summary: Summary) {
         lastSummary = summary
-        if (isAdded && !tmpCongratShown && parentFragmentManager.findFragmentByTag(HomeCongratPopFragment.TAG) == null) {
-            tmpCongratShown = true
-            HomeCongratPopFragment.newInstance().show(parentFragmentManager, HomeCongratPopFragment.TAG)
-        }
 
         val currentUser = EntourageApplication.me(requireContext())
 
