@@ -273,8 +273,8 @@ fun HomeSeeAllLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val orange = Color(context.a11yColor(R.attr.a11yTextOrange, R.color.orange))
     Box(
         modifier = modifier
-            .heightIn(min = 44.dp)
-            .widthIn(min = 44.dp)
+            .heightIn(min = 48.dp)
+            .widthIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 12.dp),
         contentAlignment = Alignment.CenterEnd,
@@ -819,7 +819,11 @@ fun HomeUpcomingEventCard(item: HomeUpcomingEvent) {
                 .wrapContentSize(Alignment.CenterStart),
         ) {
             Box(
-                modifier = Modifier.width(UpcomingEventsPhotoWidth).fillMaxHeight().background(UpcomingEventsBorderColor),
+                modifier = Modifier
+                    .testTag("home_upcoming_event_photo_${event.id}")
+                    .width(UpcomingEventsPhotoWidth)
+                    .fillMaxHeight()
+                    .background(UpcomingEventsBorderColor),
                 contentAlignment = Alignment.Center,
             ) {
                 if (imageUrl != null) {

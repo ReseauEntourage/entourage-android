@@ -170,7 +170,8 @@ class HomeRefonteComposeTest {
         val linkBounds = link.fetchSemanticsNode().boundsInRoot
         assertTrue("« Voir tout » doit être à droite du titre", linkBounds.left > titleBounds.left)
         assertTrue("« Voir tout » doit être sur la ligne du titre", kotlin.math.abs(linkBounds.center.y - titleBounds.center.y) < 30f * density)
-        assertTrue("Zone tactile >= 44 dp (trouvé ${linkBounds.height / density} dp)", linkBounds.height >= 44f * density - 1f)
+        assertTrue("Zone tactile >= 48 dp (trouvé ${linkBounds.height / density} dp)", linkBounds.height >= 48f * density - 1f)
+        assertTrue("Zone tactile en largeur >= 48 dp", linkBounds.width >= 48f * density - 1f)
         compose.onNodeWithText("Voir tous les contenus").assertDoesNotExist()
         scrollToEnd()
         shoot("home_contenus_voir_tout", "section_avec_voir_tout")
@@ -235,7 +236,13 @@ class HomeRefonteComposeTest {
             compose.onNodeWithTag("welcome_journey_step_$n").assertIsDisplayed()
             val width = compose.onNodeWithTag("welcome_journey_step_$n").fetchSemanticsNode().boundsInRoot.width / density
             assertEquals("Largeur d'une carte (dp)", 300f, width, 1f)
-            assertTrue("Carte $n compacte (hauteur ${cardHeightDp(n)} dp, cible ~150)", cardHeightDp(n) in 148f..180f)
+            // Étape à faire : ~150 dp ; terminée ou passée (sans bouton) : hauteur du contenu, sans grand vide en bas
+            val todo = n == 2 || n == 4
+            if (todo) {
+                assertTrue("Carte $n compacte (hauteur ${cardHeightDp(n)} dp, cible ~150)", cardHeightDp(n) in 148f..180f)
+            } else {
+                assertTrue("Carte $n terminée ou passée à la hauteur du contenu (${cardHeightDp(n)} dp)", cardHeightDp(n) in 90f..(if (n == 1) 148f else 180f))
+            }
             shoot("home_parcours_carrousel", "carte_$n")
         }
         // La suggestion est affichée juste en dessous du parcours, avec les autres pistes
@@ -336,6 +343,117 @@ class HomeRefonteComposeTest {
         shoot("home_parcours_police_agrandie", "police_x2_carte_1")
     }
 
+    // ------------------------------------------------------------------ EN-9940 : 3 contenus au plus, « Voir tout » conservé
+
+    @Test
+    fun contenus_troisAuMaximumEtVoirToutConserveAvecUnADeuxContenus() {
+        assertEquals(3, social.entourage.android.home.homePedagosToDiscover(pedagos(5)).size)
+        assertEquals(0, social.entourage.android.home.homePedagosToDiscover(List(5) { Pedago(id = it + 1, name = "Lu ${it + 1}", watched = true, html = "<p>x</p>") }).size)
+        val ui = loadedUi().apply { pedagos = pedagos(1); pedagoTitleVisible = true }
+        show(ui)
+        for (n in 1..3) {
+            val shown = social.entourage.android.home.homePedagosToDiscover(pedagos(n))
+            assertEquals(n, shown.size)
+            ui.pedagos = shown
+            compose.waitForIdle()
+            homeList().performScrollToNode(hasText(string(R.string.home_title_discover_contents)))
+            compose.onNodeWithText(string(R.string.home_see_all)).assertIsDisplayed()
+            compose.onAllNodes(hasText("Contenu ", substring = true)).assertCountEquals(n)
+        }
+    }
+
+    // ------------------------------------------------------------------ EN-9938 : compteur, numéro d'étape, sous-titre, boutons
+
+    private fun journeyCounterText() = compose.onNodeWithTag("welcome_journey_progress_count", useUnmergedTree = true)
+
+    @Test
+    fun parcours_compteurVisiblePluralise() {
+        val cases = listOf(
+            listOf(WelcomeJourneyState.TODO, WelcomeJourneyState.TODO, WelcomeJourneyState.TODO, WelcomeJourneyState.TODO) to "0 étape faite sur 4",
+            listOf(WelcomeJourneyState.DONE, WelcomeJourneyState.TODO, WelcomeJourneyState.TODO, WelcomeJourneyState.TODO) to "1 étape faite sur 4",
+            listOf(WelcomeJourneyState.DONE, WelcomeJourneyState.DONE, WelcomeJourneyState.TODO, WelcomeJourneyState.TODO) to "2 étapes faites sur 4",
+            // Une étape passée ne compte pas : comme les capsules remplies
+            listOf(WelcomeJourneyState.DONE, WelcomeJourneyState.SKIPPED, WelcomeJourneyState.SKIPPED, WelcomeJourneyState.TODO) to "1 étape faite sur 4",
+        )
+        val ui = journeyUi(*cases[0].first.toTypedArray())
+        show(ui)
+        for ((states, expected) in cases) {
+            ui.journeyStates = states
+            compose.waitForIdle()
+            homeList().performScrollToIndex(0)
+            journeyCounterText().assertIsDisplayed()
+            compose.onNode(hasText(expected), useUnmergedTree = true).assertIsDisplayed()
+            val counter = journeyCounterText().fetchSemanticsNode().boundsInRoot
+            val bar = compose.onNode(
+                androidx.compose.ui.test.hasContentDescription(expected), useUnmergedTree = true
+            ).fetchSemanticsNode().boundsInRoot
+            assertTrue("Compteur à droite des capsules", counter.left >= bar.right - 1f)
+            if (states.count { it == WelcomeJourneyState.DONE } == 2) shoot("home_parcours_compteur", "deux_etapes_faites")
+        }
+    }
+
+    @Test
+    fun parcours_numeroDEtapeSurLesQuatreCartesDontTermineeEtPassee() {
+        show(journeyUi(WelcomeJourneyState.DONE, WelcomeJourneyState.TODO, WelcomeJourneyState.SKIPPED, WelcomeJourneyState.TODO))
+        for (n in 1..4) {
+            revealStep(n)
+            compose.onNode(hasText("Étape $n") and hasAnyAncestor(hasTestTag("welcome_journey_step_$n")), useUnmergedTree = true)
+                .assertIsDisplayed()
+            // Au-dessus du titre
+            val number = compose.onNodeWithTag("welcome_journey_step_number_$n", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val title = compose.onNode(hasText(stepTitles[n - 1]) and hasAnyAncestor(hasTestTag("welcome_journey_step_$n")), useUnmergedTree = true)
+                .fetchSemanticsNode().boundsInRoot
+            assertTrue("« Étape $n » au-dessus du titre", number.bottom <= title.top + 1f)
+        }
+        revealStep(1)
+        shoot("home_parcours_numero_etape", "etape_1_terminee")
+        revealStep(3)
+        shoot("home_parcours_numero_etape", "etape_3_passee")
+    }
+
+    @Test
+    fun parcours_sousTitreCoupeA2LignesEtBoutonsPleinEtContour() {
+        show(journeyUi(WelcomeJourneyState.TODO, WelcomeJourneyState.TODO, WelcomeJourneyState.TODO, WelcomeJourneyState.TODO))
+        revealStep(3)
+        val desc = compose.onNode(hasText("Une session d'accueil", substring = true), useUnmergedTree = true).fetchSemanticsNode()
+        val results = mutableListOf<TextLayoutResult>()
+        desc.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+        val layout = results.first()
+        assertEquals("Sous-titre limité à 2 lignes", 2, layout.lineCount)
+        assertTrue("Sous-titre coupé après la 2e ligne", layout.isLineEllipsized(1))
+        // Première étape à faire : bouton plein ; les autres : bouton en contour
+        revealStep(1)
+        compose.onNode(hasTestTag("welcome_journey_button_primary") and hasAnyAncestor(hasTestTag("welcome_journey_step_1")), useUnmergedTree = true).assertIsDisplayed()
+        for (n in 2..4) {
+            revealStep(n)
+            compose.onNode(hasTestTag("welcome_journey_button_outlined") and hasAnyAncestor(hasTestTag("welcome_journey_step_$n")), useUnmergedTree = true).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun parcours_etapeTermineeCocheTermineEtAucunBouton() {
+        show(journeyUi(WelcomeJourneyState.DONE, WelcomeJourneyState.TODO, WelcomeJourneyState.TODO, WelcomeJourneyState.TODO))
+        revealStep(1)
+        compose.onNode(hasText("Terminé") and hasAnyAncestor(hasTestTag("welcome_journey_step_1")), useUnmergedTree = true).assertIsDisplayed()
+        compose.onAllNodes(hasTestTag("welcome_journey_button_primary") and hasAnyAncestor(hasTestTag("welcome_journey_step_1")), useUnmergedTree = true).assertCountEquals(0)
+        compose.onAllNodes(hasTestTag("welcome_journey_button_outlined") and hasAnyAncestor(hasTestTag("welcome_journey_step_1")), useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    // ------------------------------------------------------------------ EN-9939 : photo de la carte d'événement
+
+    @Test
+    fun evenements_photoPleineHauteurDe90dpColleeAGauche() {
+        showUpcoming(upcomingUi(HomeUpcomingEvent(ev(1, 1, "Café des voisins"), registered = false)))
+        revealUpcoming()
+        val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+        val card = compose.onNodeWithTag("home_upcoming_event_1").fetchSemanticsNode().boundsInRoot
+        val photo = compose.onNodeWithTag("home_upcoming_event_photo_1", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertEquals("Photo de 90 dp de large", 90f, photo.width / density, 1f)
+        // Cadre de 1 dp : la photo est à l'intérieur du cadre, collée à gauche
+        assertEquals("Photo collée à gauche", card.left, photo.left, 2f * density)
+        assertEquals("Photo pleine hauteur", card.height, photo.height, 3f * density)
+    }
+
     private fun titleHasOverflow(title: String): Boolean {
         val node = compose.onNodeWithText(title, useUnmergedTree = true).fetchSemanticsNode()
         val results = mutableListOf<TextLayoutResult>()
@@ -430,7 +548,7 @@ class HomeRefonteComposeTest {
         val titleBounds = upcomingTitleBounds()
         assertTrue("« Voir tout » à droite du titre", linkBounds.left > titleBounds.right - 1f)
         assertTrue("« Voir tout » sur la ligne du titre", kotlin.math.abs(linkBounds.center.y - titleBounds.center.y) < 30f * density)
-        assertTrue("Zone tactile >= 44 dp", linkBounds.height >= 44f * density - 1f)
+        assertTrue("Zone tactile >= 48 dp", linkBounds.height >= 48f * density - 1f)
 
         // Pastille « Inscrit » sur les deux inscrits, pas sur la carte non inscrite (la liste ne compose que les cartes visibles)
         val badge = string(R.string.home_upcoming_events_registered_badge)

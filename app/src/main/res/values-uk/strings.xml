@@ -2840,4 +2840,5 @@
     <string name="welcome_journey_congrat_title">Вітаємо!</string>
     <string name="welcome_journey_congrat_text">Ваш шлях адаптації завершено. Тепер у вас є всі ключі, щоб діяти та створювати зв\'язки навколо себе.</string>
     <string name="welcome_journey_congrat_cta">Поїхали!</string>
+    <string name="welcome_journey_step_number">Крок %1$d</string>
 </resources>

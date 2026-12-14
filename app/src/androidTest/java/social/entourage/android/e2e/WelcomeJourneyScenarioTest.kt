@@ -262,6 +262,30 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
     }
 
     @Test
+    fun compteurVisibleEtNumerosDEtapeSurLesQuatreCartes() {
+        // 0, 1 puis 2 étapes faites : le compteur visible suit les capsules, au singulier pour 0 et 1
+        val doneEvents = WelcomeJourneyStep.entries.map { it.doneEvent }
+        listOf(
+            emptyList<String>() to "0 étape faite sur 4",
+            doneEvents.take(1) to "1 étape faite sur 4",
+            doneEvents.take(2) to "2 étapes faites sur 4",
+        ).forEach { (events, expected) ->
+            showJourney(events)
+            composeRule.onNode(hasText(expected), useUnmergedTree = true).assertIsDisplayed()
+            screenshot.shoot("compteur_${expected.substringBefore(' ')}_faites")
+        }
+
+        // « Étape N » sur les 4 cartes, y compris terminée et passée
+        showJourney(listOf(WelcomeJourneyStep.VIDEO.doneEvent, WelcomeJourneyStep.NATIONAL_GROUP.skippedEvent))
+        WelcomeJourneyStep.entries.forEach { step ->
+            reveal(step)
+            composeRule.onNode(hasText("Étape ${step.index}"), useUnmergedTree = true).assertIsDisplayed()
+        }
+        reveal(WelcomeJourneyStep.NATIONAL_GROUP)
+        screenshot.shoot("numero_etape_passee")
+    }
+
+    @Test
     fun derniereEtapeFaiteNAffichePlusDeBouton() {
         showJourney(listOf(WelcomeJourneyStep.PAPOTAGES.doneEvent))
         screenshot.shoot("derniere_etape_faite")

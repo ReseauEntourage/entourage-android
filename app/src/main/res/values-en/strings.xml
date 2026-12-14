@@ -2327,4 +2327,5 @@
     <string name="welcome_journey_congrat_title">Congratulations!</string>
     <string name="welcome_journey_congrat_text">Your onboarding journey is complete. You now have all the keys to take action and build connections around you.</string>
     <string name="welcome_journey_congrat_cta">Let\'s go!</string>
+    <string name="welcome_journey_step_number">Step %1$d</string>
 </resources>

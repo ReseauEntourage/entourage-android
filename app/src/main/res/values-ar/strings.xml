@@ -2959,4 +2959,5 @@
     <string name="welcome_journey_congrat_title">تهانينا!</string>
     <string name="welcome_journey_congrat_text">لقد اكتملت رحلة الاندماج الخاصة بك. لديك الآن كل المفاتيح للتحرك وبناء روابط من حولك.</string>
     <string name="welcome_journey_congrat_cta">هيا بنا!</string>
+    <string name="welcome_journey_step_number">الخطوة %1$d</string>
 </resources>

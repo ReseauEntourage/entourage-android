@@ -2930,4 +2930,5 @@ Przeczytają tę wiadomość, gdy tylko dołączą do grupy.</string>
     <string name="welcome_journey_congrat_title">Gratulacje!</string>
     <string name="welcome_journey_congrat_text">Twoja ścieżka wprowadzająca dobiegła końca. Masz teraz wszystkie klucze, by działać i tworzyć więzi wokół siebie.</string>
     <string name="welcome_journey_congrat_cta">Zaczynamy!</string>
+    <string name="welcome_journey_step_number">Krok %1$d</string>
 </resources>

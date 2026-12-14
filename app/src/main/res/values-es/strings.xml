@@ -2906,4 +2906,5 @@ Leerán este mensaje tan pronto como se unan al grupo.</string>
     <string name="welcome_journey_congrat_title">¡Felicidades!</string>
     <string name="welcome_journey_congrat_text">Has completado tu recorrido de integración. Ya tienes todas las claves para actuar y crear vínculos a tu alrededor.</string>
     <string name="welcome_journey_congrat_cta">¡Vamos!</string>
+    <string name="welcome_journey_step_number">Paso %1$d</string>
 </resources>

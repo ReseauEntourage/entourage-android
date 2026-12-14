@@ -44,6 +44,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.PlatformTextStyle
@@ -100,6 +101,9 @@ private val DoneIcons = listOf(
 /** Tag de test du carrousel : plusieurs listes horizontales cohabitent sur l'accueil. */
 const val JOURNEY_CAROUSEL_TAG = "welcome_journey_carousel"
 
+/** Hauteur visée d'une carte à faire (indicative : la carte grandit si le texte agrandi l'exige). */
+private val JourneyCardTargetHeight = 150.dp
+
 /** Largeur d'une carte du carrousel (maquette de la refonte de la home, EN-9938). */
 private val JourneyCardWidth = 300.dp
 
@@ -129,23 +133,36 @@ fun HomeWelcomeJourney(
             R.plurals.welcome_journey_progress_a11y, completedCount, completedCount, STEP_COUNT,
         )
         Row(
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp)
-                .fillMaxWidth()
-                .height(6.dp)
-                .semantics(mergeDescendants = true) { contentDescription = progressDescription },
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            repeat(STEP_COUNT) { i ->
-                val on = states.getOrNull(i) == WelcomeJourneyState.DONE
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(colorResource(if (on) R.color.orange else R.color.grey_middle)),
-                )
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(6.dp)
+                    .semantics(mergeDescendants = true) { contentDescription = progressDescription },
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                repeat(STEP_COUNT) { i ->
+                    val on = states.getOrNull(i) == WelcomeJourneyState.DONE
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(colorResource(if (on) R.color.orange else R.color.grey_middle)),
+                    )
+                }
             }
+            // Compteur visible, à droite des capsules : mêmes étapes que les capsules remplies (faites, pas passées)
+            Text(
+                text = progressDescription,
+                modifier = Modifier
+                    .padding(start = 10.dp)
+                    .testTag("welcome_journey_progress_count")
+                    .semantics { invisibleToUser() },
+                style = journeyText(NunitoSansBold, 12.sp, colorResource(R.color.grey)),
+            )
         }
 
         Text(
@@ -325,7 +342,9 @@ private fun JourneyStepCard(
     Column(
         modifier = Modifier
             .width(JourneyCardWidth)
-            // Hauteur au contenu : une carte terminée ou passée (sans bouton) ne garde pas de vide en bas
+            // ~150 dp visés pour une carte à faire (spec EN-9938) ; une carte terminée ou passée (sans bouton)
+            // a la hauteur de son contenu, sans grand vide en bas
+            .heightIn(min = if (state == WelcomeJourneyState.TODO) JourneyCardTargetHeight else 0.dp)
             .testTag("welcome_journey_step_$n")
             .clip(JourneyCardShape)
             .background(cardBackground)
@@ -357,20 +376,21 @@ private fun JourneyStepCard(
                 Spacer(Modifier.weight(1f))
                 JourneyBadge(badgeText, badgeColor, badgeBackground, badgeBorder)
             }
-            Text(
-                text = titleText,
-                modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
-                style = journeyText(QuicksandBold, 14.sp, titleColor),
-            )
+            Column(Modifier.padding(top = 8.dp).fillMaxWidth()) {
+                StepNumber(n, descColor)
+                Text(text = titleText, style = journeyText(QuicksandBold, 14.sp, titleColor))
+            }
         } else {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 iconBox()
-                Text(
-                    text = titleText,
-                    modifier = Modifier.weight(1f).padding(start = 10.dp, end = 8.dp),
-                    minLines = 2, // cartes de même hauteur : tous les titres tiennent sur 2 lignes
-                    style = journeyText(QuicksandBold, 14.sp, titleColor),
-                )
+                Column(Modifier.weight(1f).padding(start = 10.dp, end = 8.dp)) {
+                    StepNumber(n, descColor)
+                    Text(
+                        text = titleText,
+                        minLines = 2, // cartes de même hauteur : tous les titres tiennent sur 2 lignes
+                        style = journeyText(QuicksandBold, 14.sp, titleColor),
+                    )
+                }
                 JourneyBadge(badgeText, badgeColor, badgeBackground, badgeBorder)
             }
         }
@@ -435,6 +455,16 @@ private fun JourneyStepCard(
     }
 }
 
+/** « Étape N » en petit au-dessus du titre, y compris quand l'étape est terminée ou passée. */
+@Composable
+private fun StepNumber(n: Int, color: Color) {
+    Text(
+        text = stringResource(R.string.welcome_journey_step_number, n),
+        modifier = Modifier.testTag("welcome_journey_step_number_$n"),
+        style = journeyText(NunitoSansBold, 11.sp, color),
+    )
+}
+
 @Composable
 private fun JourneyBadge(text: String, color: Color, background: Color, border: Color?) {
     val shape = RoundedCornerShape(16.dp)
@@ -466,6 +496,7 @@ private fun JourneyButton(
     val textColor = if (isPrimary) colorResource(R.color.white) else outlinedTextColor
     Box(
         modifier = modifier
+            .testTag(if (isPrimary) "welcome_journey_button_primary" else "welcome_journey_button_outlined")
             .defaultMinSize(minHeight = 40.dp)
             .semantics { role = Role.Button }
             .clip(shape)
