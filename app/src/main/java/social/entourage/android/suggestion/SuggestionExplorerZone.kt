@@ -49,7 +49,8 @@ sealed interface ExplorerUi {
 }
 
 fun SuggestionUiState.toExplorerUi(): ExplorerUi {
-    val accesses = payload?.explorer.orEmpty()
+    // Un accès sans type connu n'a pas de ligne (ExplorerRow ne l'affiche pas) : sans ligne, le titre est masqué aussi.
+    val accesses = payload?.explorer.orEmpty().filter { it.type != null }
     return when {
         accesses.isNotEmpty() -> ExplorerUi.Ready(accesses)
         loading && payload == null -> ExplorerUi.Loading
@@ -78,7 +79,7 @@ fun SuggestionExplorerZone(
             modifier = Modifier
                 .semantics { heading() }
                 .padding(start = 2.dp),
-            color = Color(0xFF1A1A1A),
+            color = colorResource(R.color.black),
             // Titre : Quicksand Bold (police des titres de l'app), le reste de la suggestion est en Nunito.
             fontFamily = QuicksandBold,
             fontSize = 18.sp,

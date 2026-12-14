@@ -194,7 +194,8 @@ fun HomePedagoCard(pedago: Pedago, onClick: (Pedago) -> Unit) {
                 modifier = Modifier.padding(top = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PedagoTagPill(tag)
+                // Pas de pastille vide quand la catégorie est absente
+                if (tag.text.isNotEmpty()) PedagoTagPill(tag)
                 pedago.duration?.let { duration ->
                     Image(
                         painter = painterResource(R.drawable.ic_time_grey),
@@ -239,7 +240,7 @@ fun HomeInitialPedagoCard(pedago: Pedago, onClick: (Pedago) -> Unit) {
     ) {
         PedagoImage(pedago.imageUrl, Modifier.width(90.dp).fillMaxHeight())
         Column(modifier = Modifier.fillMaxWidth().padding(start = 90.dp + 10.dp, top = 10.dp)) {
-            PedagoTagPill(tag)
+            if (tag.text.isNotEmpty()) PedagoTagPill(tag)
             Text(
                 text = pedago.name ?: "",
                 style = tvStyle(QuicksandBold, spRes(R.dimen.entourage_font_small), colorResource(R.color.black)),

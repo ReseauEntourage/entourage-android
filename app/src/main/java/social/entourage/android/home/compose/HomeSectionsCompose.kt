@@ -212,7 +212,7 @@ fun HomeSectionHeader(title: String, subtitle: String?, action: (@Composable () 
             HomeText(
                 text = title,
                 modifier = modifier,
-                style = textStyle(QuicksandBold, spRes(R.dimen.entourage_font_large), colorResource(R.color.grey_dark)),
+                style = textStyle(QuicksandBold, spRes(R.dimen.entourage_font_large), colorResource(R.color.black)),
                 forceDirection = false,
             )
         }
