@@ -62,6 +62,7 @@ import social.entourage.android.events.list.WelcomeEventsListActivity
 import social.entourage.android.home.HomeComposeFragment
 import social.entourage.android.home.NationalGroupsActivity
 import social.entourage.android.home.WelcomeJourneyApi
+import social.entourage.android.home.WelcomeJourneyCongrat
 import social.entourage.android.home.WelcomeJourneyStep
 import social.entourage.android.home.compose.JOURNEY_CAROUSEL_TAG
 
@@ -374,13 +375,85 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         screenshot.shoot("debug_apres_skip")
     }
 
+    // ---------------------------------------------------------------- EN-9945 : fenêtre de félicitations
+    // Hors mode « forcé » (pas de clic sur le logo) : le faux summary est injecté et la décision est celle de prod.
+
+    private val allDone get() = WelcomeJourneyStep.entries.map { it.doneEvent }
+
     @Test
-    fun parcoursCompletAfficheLEncartDeReussite() {
-        showJourney(WelcomeJourneyStep.entries.map { it.doneEvent })
-        scrollToJourneyTop()
-        composeRule.onNodeWithContentDescription("4 étapes faites sur 4").assertExists()
-        composeRule.onNode(hasText("Intégration complète", substring = true)).assertIsDisplayed()
-        screenshot.shoot("parcours_termine")
+    fun parcoursCompletMasqueLEncartEtAfficheLaFenetreDeFelicitations() {
+        triggerJourney(allDone)
+        screenshot.shoot("apres_declenchement", settleMs = 1500)
+        // Plus d'encart vert, et le parcours terminé disparaît de l'accueil
+        composeRule.onAllNodesWithText("Intégration complète", substring = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText(JOURNEY_TITLE).assertCountEquals(0)
+        // Fenêtre : titre, texte, bouton et croix
+        congratText(R.string.welcome_journey_congrat_title).check(matches(isDisplayed()))
+        congratText(R.string.welcome_journey_congrat_text).check(matches(isDisplayed()))
+        congrat(R.id.btn_lets_go).check(matches(allOf(isDisplayed(), withText("C'est parti !"))))
+        congrat(R.id.ui_pop_close).check(matches(isDisplayed()))
+        screenshot.shoot("fenetre_felicitations", settleMs = 1500)
+
+        // « C'est parti ! » ferme la fenêtre et laisse sur l'accueil
+        congrat(R.id.btn_lets_go).perform(click())
+        assertNoCongrat()
+        waitForHome()
+        screenshot.shoot("accueil_apres_felicitations")
+
+        // La croix ferme aussi la fenêtre (drapeau réinitialisé pour la rejouer)
+        clearCongratFlag()
+        triggerJourney(allDone)
+        congrat(R.id.ui_pop_close).check(matches(isDisplayed())).perform(click())
+        assertNoCongrat()
+    }
+
+    @Test
+    fun uneEtapeRestantAFaireNAffichePasDeFenetre() {
+        triggerJourney(allDone.take(3))
+        assertNoCongrat()
+        composeRule.onNodeWithText(JOURNEY_TITLE).assertExists()
+        screenshot.shoot("trois_etapes_sur_quatre")
+    }
+
+    @Test
+    fun uneEtapePasseeCompteCommeFranchie() {
+        triggerJourney(
+            listOf(
+                WelcomeJourneyStep.VIDEO.doneEvent,
+                WelcomeJourneyStep.NATIONAL_GROUP.skippedEvent,
+                WelcomeJourneyStep.WEBINAR.doneEvent,
+                WelcomeJourneyStep.PAPOTAGES.skippedEvent,
+            )
+        )
+        congrat(R.id.btn_lets_go).check(matches(isDisplayed()))
+        composeRule.onAllNodesWithText(JOURNEY_TITLE).assertCountEquals(0)
+    }
+
+    @Test
+    fun laFenetreNEstAfficheeQuUneSeuleFois() {
+        triggerJourney(allDone)
+        congrat(R.id.btn_lets_go).check(matches(isDisplayed())).perform(click())
+        assertNoCongrat()
+
+        // Nouveau passage sur l'accueil, parcours toujours terminé : rien ne s'affiche
+        triggerJourney(allDone)
+        assertNoCongrat()
+        val id = EntourageApplication.get().me()?.id ?: error("pas d'utilisateur")
+        assertTrue(
+            "Le drapeau « vue » est posé",
+            EntourageApplication.get().sharedPreferences.getBoolean(WelcomeJourneyCongrat.seenKey(id), false)
+        )
+    }
+
+    @Test
+    fun parcoursMasqueParLUtilisateurNAffichePasDeFenetre() {
+        val id = EntourageApplication.get().me()?.id ?: error("pas d'utilisateur")
+        EntourageApplication.get().sharedPreferences.edit(commit = true) {
+            putBoolean("PREF_WELCOME_JOURNEY_HIDDEN_$id", true)
+        }
+        triggerJourney(allDone)
+        assertNoCongrat()
+        composeRule.onAllNodesWithText(JOURNEY_TITLE).assertCountEquals(0)
     }
 
     // ---------------------------------------------------------------- helpers
@@ -411,6 +484,51 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
             composeRule.onAllNodesWithText(JOURNEY_TITLE).fetchSemanticsNodes().isNotEmpty()
         }
         scrollToJourneyTop()
+    }
+
+    /**
+     * Décision de prod (sans le mode forcé du logo) : on injecte le faux summary et on rejoue la décision, comme
+     * à un passage sur l'accueil. Le dernier passage est daté d'aujourd'hui pour ne pas déclencher le retrait par
+     * inactivité.
+     */
+    private fun triggerJourney(events: List<String>) {
+        waitForHome()
+        val id = EntourageApplication.get().me()?.id ?: error("pas d'utilisateur")
+        EntourageApplication.get().sharedPreferences.edit(commit = true) {
+            putLong("PREF_WELCOME_JOURNEY_LAST_CONNECTION_$id", System.currentTimeMillis())
+        }
+        composeRule.activityRule.scenario.onActivity { activity ->
+            HomeComposeFragment.summaryEventsOverride = events
+            val home = findHomeFragment(activity.supportFragmentManager)
+                ?: error("HomeComposeFragment introuvable")
+            home.handleWelcomeJourneyState(Summary())
+        }
+        composeRule.waitForIdle()
+        onIdle()
+    }
+
+    /** Vue de la fenêtre de félicitations : elle vit dans sa propre fenêtre, qu'on attend puis qu'on vise explicitement. */
+    private fun congrat(id: Int): androidx.test.espresso.ViewInteraction {
+        device.wait(Until.hasObject(By.res(packageName(), "btn_lets_go")), 10_000)
+        return onView(withId(id)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog())
+    }
+
+    private fun congratText(res: Int): androidx.test.espresso.ViewInteraction {
+        device.wait(Until.hasObject(By.res(packageName(), "btn_lets_go")), 10_000)
+        return onView(withText(string(res))).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog())
+    }
+
+    /** La fenêtre n'est pas (ou plus) affichée : on laisse à une éventuelle fenêtre le temps d'apparaître / de se fermer. */
+    private fun assertNoCongrat() {
+        device.wait(Until.gone(By.res(packageName(), "btn_lets_go")), 10_000)
+        assertTrue("La fenêtre de félicitations est affichée", !device.hasObject(By.res(packageName(), "btn_lets_go")))
+    }
+
+    private fun clearCongratFlag() {
+        val id = EntourageApplication.get().me()?.id ?: return
+        EntourageApplication.get().sharedPreferences.edit(commit = true) {
+            remove(WelcomeJourneyCongrat.seenKey(id))
+        }
     }
 
     private fun waitForHome() {
@@ -482,6 +600,7 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         EntourageApplication.get().sharedPreferences.edit(commit = true) {
             remove("PREF_WELCOME_JOURNEY_HIDDEN_$id")
         }
+        clearCongratFlag()
     }
 
     private companion object {
