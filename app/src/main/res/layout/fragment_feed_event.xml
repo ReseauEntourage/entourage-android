@@ -200,13 +200,12 @@
 
                         <LinearLayout
                             android:id="@+id/event_layout"
-                            android:elevation="3dp"
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
                             android:layout_weight="1"
                             app:layout_constraintTop_toTopOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
-                            android:background="@drawable/bg_unrounded_beige"
+                            android:background="@color/light_beige"
                             android:clipToPadding="false"
                             android:orientation="vertical"
                             android:padding="28dp">
