@@ -447,7 +447,7 @@ class WelcomeJourneyScenarioTest : EntourageTestAfterLogin() {
         congratText(R.string.welcome_journey_congrat_text).check(matches(isDisplayed()))
         congrat(R.id.btn_lets_go).check(matches(allOf(isDisplayed(), withText("C'est parti !"))))
         congrat(R.id.ui_pop_close).check(matches(isDisplayed()))
-        // Les confettis coulent en continu par-dessus la fenêtre
+        // Les confettis (trois passages) tombent par-dessus la fenêtre
         congrat(R.id.confetti_view).check(matches(isDisplayed()))
         screenshot.shoot("fenetre_felicitations", settleMs = 1000)
 

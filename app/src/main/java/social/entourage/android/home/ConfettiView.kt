@@ -27,8 +27,16 @@ data class ConfettiParticle(
     val color: Int,
 )
 
-/** Pluie de confettis continue : chaque confetti retombe du haut dès qu'il est sorti par le bas. */
-class ConfettiField(count: Int = 70, seed: Long = 7L, val colors: IntArray = DEFAULT_COLORS) {
+/**
+ * Pluie de confettis en [repeats] passages : chaque confetti retombe du haut dès qu'il est sorti par le bas,
+ * puis la pluie s'arrête après le dernier passage pour laisser lire le texte.
+ */
+class ConfettiField(
+    count: Int = 70,
+    seed: Long = 7L,
+    val colors: IntArray = DEFAULT_COLORS,
+    val repeats: Int = DEFAULT_REPEATS,
+) {
 
     val particles: List<ConfettiParticle>
 
@@ -53,19 +61,27 @@ class ConfettiField(count: Int = 70, seed: Long = 7L, val colors: IntArray = DEF
     /** Durée d'une chute complète d'un confetti, de l'entrée en haut à la sortie en bas. */
     fun periodSeconds(particle: ConfettiParticle): Float = (END_Y - START_Y) / particle.fallSpeed
 
+    /** Durée totale de la pluie : le dernier confetti a terminé son dernier passage. */
+    val totalSeconds: Float
+        get() = particles.maxOf { it.delaySeconds + periodSeconds(it) * repeats }
+
     /**
      * Position verticale en fraction de la hauteur de l'écran : négative avant l'entrée du confetti (son retard),
-     * puis la chute recommence en haut à chaque fois qu'il sort par le bas.
+     * puis la chute recommence en haut à chaque fois qu'il sort par le bas, [repeats] fois en tout.
+     * Une fois les passages terminés, le confetti reste hors de l'écran (en bas).
      */
     fun yFraction(particle: ConfettiParticle, seconds: Float): Float {
         val elapsed = seconds - particle.delaySeconds
         if (elapsed < 0f) return START_Y
-        return START_Y + particle.fallSpeed * (elapsed % periodSeconds(particle))
+        val period = periodSeconds(particle)
+        if (elapsed >= period * repeats) return END_Y
+        return START_Y + particle.fallSpeed * (elapsed % period)
     }
 
     companion object {
         const val START_Y = -0.05f
         const val END_Y = 1.05f
+        const val DEFAULT_REPEATS = 3
         val DEFAULT_COLORS = intArrayOf(
             0xFFFF9437.toInt(), // orange Entourage
             0xFFFFCC00.toInt(),
@@ -98,6 +114,12 @@ class ConfettiView @JvmOverloads constructor(
         override fun doFrame(frameTimeNanos: Long) {
             if (!running) return
             invalidate()
+            val seconds = (System.nanoTime() - startNanos) / 1_000_000_000f
+            if (seconds >= field.totalSeconds) {
+                // Pluie terminée : on s'arrête, la vue reste vide
+                running = false
+                return
+            }
             Choreographer.getInstance().postFrameCallback(this)
         }
     }

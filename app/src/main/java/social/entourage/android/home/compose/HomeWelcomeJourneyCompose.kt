@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -124,6 +126,9 @@ fun HomeWelcomeJourney(
     // Seule la prochaine étape à faire a le bouton plein
     val nextTodo = states.indexOf(WelcomeJourneyState.TODO)
 
+    // Hauteur de la plus haute carte vue jusqu'ici : toutes les cartes la reprennent, quel que soit leur état
+    var cardHeightPx by remember { mutableIntStateOf(0) }
+
     Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp)) {
         Box(Modifier.padding(horizontal = 16.dp)) { JourneyHeaderRow(onHideRequested) }
 
@@ -171,7 +176,7 @@ fun HomeWelcomeJourney(
                 else R.string.welcome_journey_subtitle_progress
             ),
             modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)
                 .fillMaxWidth(),
             style = journeyText(NunitoSansRegular, 13.sp, colorResource(R.color.grey)),
         )
@@ -184,6 +189,8 @@ fun HomeWelcomeJourney(
                         index = i,
                         state = state,
                         isPrimary = i == nextTodo,
+                        sharedHeightPx = cardHeightPx,
+                        onHeightMeasured = { if (it > cardHeightPx) cardHeightPx = it },
                         onStepClick = { onStepClick(i + 1) },
                         onSkipClick = { onSkipClick(i + 1) },
                     )
@@ -253,6 +260,8 @@ private fun JourneyStepCard(
     index: Int,
     state: WelcomeJourneyState,
     isPrimary: Boolean,
+    sharedHeightPx: Int,
+    onHeightMeasured: (Int) -> Unit,
     onStepClick: () -> Unit,
     onSkipClick: () -> Unit,
 ) {
@@ -342,9 +351,10 @@ private fun JourneyStepCard(
     Column(
         modifier = Modifier
             .width(JourneyCardWidth)
-            // ~150 dp visés pour une carte à faire (spec EN-9938) ; une carte terminée ou passée (sans bouton)
-            // a la hauteur de son contenu, sans grand vide en bas
-            .heightIn(min = if (state == WelcomeJourneyState.TODO) JourneyCardTargetHeight else 0.dp)
+            // ~150 dp visés (spec EN-9938), et toutes les cartes ont la hauteur de la plus haute, quel que soit
+            // leur état (une carte terminée ou passée n'a pas de bouton mais reste aussi haute que les autres)
+            .heightIn(min = maxOf(JourneyCardTargetHeight, with(LocalDensity.current) { sharedHeightPx.toDp() }))
+            .onSizeChanged { onHeightMeasured(it.height) }
             .testTag("welcome_journey_step_$n")
             .clip(JourneyCardShape)
             .background(cardBackground)

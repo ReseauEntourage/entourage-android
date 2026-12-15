@@ -26,18 +26,22 @@ class ConfettiFieldTest {
     }
 
     @Test
-    fun `la pluie ne s'arrete jamais, chaque confetti retombe du haut`() {
+    fun `chaque confetti retombe du haut trois fois puis la pluie s'arrete`() {
+        assertEquals(3, field.repeats)
         field.particles.forEach { p ->
             val period = field.periodSeconds(p)
             assertTrue("une chute dure quelques secondes", period in 1f..8f)
-            // Une minute plus tard, le confetti est toujours dans le cycle de chute
-            val y = field.yFraction(p, 60f)
-            assertTrue(y >= ConfettiField.START_Y - 0.001f && y <= ConfettiField.END_Y + 0.001f)
-            // Après une chute complète il repart du haut
-            val justBefore = field.yFraction(p, p.delaySeconds + period - 0.01f)
-            val justAfter = field.yFraction(p, p.delaySeconds + period + 0.01f)
-            assertTrue("repart du haut", justAfter < justBefore)
+            // Après une chute complète il repart du haut, deux fois
+            for (pass in 1..2) {
+                val justBefore = field.yFraction(p, p.delaySeconds + period * pass - 0.01f)
+                val justAfter = field.yFraction(p, p.delaySeconds + period * pass + 0.01f)
+                assertTrue("repart du haut au passage $pass", justAfter < justBefore)
+            }
+            // Après le troisième passage il reste hors de l'écran
+            assertEquals(ConfettiField.END_Y, field.yFraction(p, p.delaySeconds + period * 3 + 0.01f), 0.001f)
+            assertEquals(ConfettiField.END_Y, field.yFraction(p, 60f), 0.001f)
         }
+        assertTrue("la pluie dure quelques secondes", field.totalSeconds in 3f..30f)
     }
 
     @Test

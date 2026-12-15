@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -686,7 +687,8 @@ private val UpcomingEventsBadgeText = Color(0xFF208054)
 private val UpcomingEventsCardShape = RoundedCornerShape(15.dp)
 private val UpcomingEventsEmptyShape = RoundedCornerShape(24.dp)
 private val UpcomingEventsCardWidth = 290.dp
-private val UpcomingEventsCardMinHeight = 110.dp
+/** Même hauteur pour toutes les cartes, avec ou sans la pastille « Inscrit » (textes compris : pastille, titre sur 2 lignes, date, lieu). */
+private val UpcomingEventsCardMinHeight = 140.dp
 private val UpcomingEventsPhotoWidth = 90.dp
 
 /** Tag de la liste horizontale des cartes (tests : défilement jusqu'à une carte). */
@@ -823,13 +825,15 @@ fun HomeUpcomingEventCard(item: HomeUpcomingEvent) {
                     .testTag("home_upcoming_event_photo_${event.id}")
                     .width(UpcomingEventsPhotoWidth)
                     .fillMaxHeight()
+                    // La photo ne doit jamais déborder de ses 90 dp sur le texte (la vue image dessine sinon hors cadre)
+                    .clipToBounds()
                     .background(UpcomingEventsBorderColor),
                 contentAlignment = Alignment.Center,
             ) {
                 if (imageUrl != null) {
                     HomeCardImage(
                         model = Uri.parse(imageUrl),
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.matchParentSize().clipToBounds(),
                         scaleType = ImageView.ScaleType.CENTER_CROP,
                         transformations = listOf(CenterCrop()),
                     )
