@@ -715,13 +715,13 @@ fun HomeUpcomingEvents(
     onReadGuide: () -> Unit,
 ) {
     // La ligne du titre fait au moins 48 dp (zone tactile de « Voir tout ») : le titre y est centré, ce qui ajoute
-    // (48 dp - hauteur du titre) / 2 sous lui. On retire exactement cet excédent de la marge au-dessus des cartes,
-    // pour garder le même écart titre-cartes que les autres sections (20 dp de marge, moins les 2 dp de marge
-    // haute de nos cartes par rapport aux 4 dp des autres), quelle que soit la taille de police du téléphone.
+    // (48 dp - hauteur du titre) / 2 sous lui. On retire cet excédent de la marge au-dessus des cartes pour obtenir
+    // 12 dp entre le titre et les cartes, comme « Vos outils solidaires » (12 dp sous le titre), quelle que soit la
+    // taille de police du téléphone. Les cartes ajoutent déjà 2 dp de marge haute.
     var titleHeightPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val extraBelowTitle = with(density) { ((48.dp.toPx() - titleHeightPx) / 2f).coerceAtLeast(0f).toDp() }
-    val listTopPadding = (22.dp - extraBelowTitle).coerceAtLeast(0.dp)
+    val listTopPadding = (10.dp - extraBelowTitle).coerceAtLeast(0.dp)
     Column(Modifier.fillMaxWidth()) {
         HomeSectionHeader(
             title = stringResource(R.string.home_upcoming_events_title),
