@@ -210,11 +210,12 @@ fun HomeSectionHeader(
     subtitle: String?,
     action: (@Composable () -> Unit)? = null,
     onTitleHeightChanged: ((Int) -> Unit)? = null,
+    topPadding: Dp = 28.dp,
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 28.dp), // entourage_marginstart / 16dp / entourage_margin_section
+            .padding(start = 16.dp, end = 16.dp, top = topPadding), // entourage_marginstart / 16dp / entourage_margin_section
     ) {
         val titleText = @Composable { modifier: Modifier ->
             HomeText(
@@ -720,14 +721,20 @@ fun HomeUpcomingEvents(
     // taille de police du téléphone. Les cartes ajoutent déjà 2 dp de marge haute.
     var titleHeightPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
-    val extraBelowTitle = with(density) { ((48.dp.toPx() - titleHeightPx) / 2f).coerceAtLeast(0f).toDp() }
+    // Avant la première mesure on prend l'excédent habituel (10 dp) pour éviter un saut de mise en page au premier affichage
+    val extraBelowTitle = if (titleHeightPx == 0) 10.dp
+    else with(density) { ((48.dp.toPx() - titleHeightPx) / 2f).coerceAtLeast(0f).toDp() }
     val listTopPadding = (10.dp - extraBelowTitle).coerceAtLeast(0.dp)
+    // Même excédent au-dessus du titre (il est centré dans la ligne de 48 dp) : on le retire de la marge haute (28 dp)
+    // pour que l'écart avec la section précédente soit celui des autres sections.
+    val headerTopPadding = (28.dp - extraBelowTitle).coerceAtLeast(0.dp)
     Column(Modifier.fillMaxWidth()) {
         HomeSectionHeader(
             title = stringResource(R.string.home_upcoming_events_title),
             subtitle = null,
             action = if (events.isEmpty()) null else ({ HomeSeeAllLink(onClick = onSeeAll) }),
             onTitleHeightChanged = { titleHeightPx = it },
+            topPadding = if (events.isEmpty()) 28.dp else headerTopPadding,
         )
         if (events.isEmpty()) {
             HomeUpcomingEventsEmptyState(onCreateEvent, onReadGuide)
