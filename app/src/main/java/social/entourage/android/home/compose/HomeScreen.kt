@@ -3,6 +3,7 @@ package social.entourage.android.home.compose
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -68,6 +69,12 @@ import social.entourage.android.ui.theme.QuicksandBold
 /** Marge haute du bloc d'en-tête, dépliée / repliée (en pixels, comme `DEFAULT_MARGIN` / `NEW_MARGIN` de l'ancienne home). */
 private const val HEADER_MARGIN_DEFAULT_PX = 80
 private const val HEADER_MARGIN_COLLAPSED_PX = 10
+
+/**
+ * Durée du repli / dépli de l'en-tête. L'ancienne home XML le faisait en 100 ms, ce qui donnait un à-coup : la liste
+ * remonte de 70 px d'un coup pendant que le doigt défile. 250 ms laisse l'œil suivre le mouvement.
+ */
+private const val HEADER_ANIMATION_MS = 250
 
 /** Écran d'accueil : en-tête (fond, avatar, logo, titre, cloche) + liste au fond arrondi, rognée sur l'arrondi. */
 @Composable
@@ -144,13 +151,13 @@ private fun HeaderCollapseEffect(ui: HomeUiState, listState: LazyListState) {
     }
 }
 
-/** `ValueAnimator.ofInt` de 100 ms (interpolateur accélération/décélération par défaut) ; le titre bascule dès la première image. */
+/** Marge animée sur [HEADER_ANIMATION_MS] (accélération/décélération) ; le titre s'estompe en parallèle (voir [HomeHeader]). */
 private suspend fun animateHeader(ui: HomeUiState, collapse: Boolean) {
     val from = ui.headerTopMarginPx.toFloat()
     val to = (if (collapse) HEADER_MARGIN_COLLAPSED_PX else HEADER_MARGIN_DEFAULT_PX).toFloat()
     ui.titleVisible = !collapse
     val progress = Animatable(0f)
-    progress.animateTo(1f, tween(durationMillis = 100, easing = AccelerateDecelerate)) {
+    progress.animateTo(1f, tween(durationMillis = HEADER_ANIMATION_MS, easing = AccelerateDecelerate)) {
         ui.headerTopMarginPx = (from + (to - from) * value).roundToInt()
     }
     ui.headerTopMarginPx = to.roundToInt()
@@ -215,7 +222,13 @@ private fun HomeHeader(ui: HomeUiState, actions: HomeActions) {
             }
 
             // titre : entre l'avatar (16 + 48) et la cloche (48 + 16), sous le logo (29 dp)
-            if (ui.titleVisible) {
+            // Le titre s'estompe au lieu de disparaître d'un coup ; il n'est retiré qu'une fois invisible.
+            val titleAlpha by animateFloatAsState(
+                targetValue = if (ui.titleVisible) 1f else 0f,
+                animationSpec = tween(durationMillis = HEADER_ANIMATION_MS),
+                label = "home_title_alpha",
+            )
+            if (ui.titleVisible || titleAlpha > 0f) {
                 Text(
                     text = stringResource(R.string.home_title),
                     color = Color.White,
@@ -226,6 +239,7 @@ private fun HomeHeader(ui: HomeUiState, actions: HomeActions) {
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .fillMaxWidth()
+                        .graphicsLayer { alpha = titleAlpha }
                         .padding(top = 29.dp, start = marginStart + 48.dp, end = marginEnd + 48.dp),
                 )
             }
