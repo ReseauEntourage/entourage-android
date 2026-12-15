@@ -13,7 +13,7 @@ import social.entourage.android.databinding.FragmentHomeCongratPopBinding
 
 /**
  * Fenêtre de félicitations du parcours de bienvenue : carte centrée par-dessus l'accueil assombri,
- * photo en haut, trois passages de confettis.
+ * photo en haut, un passage de confettis.
  */
 class HomeCongratPopFragment : DialogFragment() {
 
@@ -42,7 +42,7 @@ class HomeCongratPopFragment : DialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Trois passages de confettis, puis la pluie s'arrête pour laisser lire le texte.
+        // Un seul passage de confettis, puis la pluie s'arrête pour laisser lire le texte.
         binding.confettiView.start()
 
         binding.btnLetsGo.setOnClickListener { dismiss() }

@@ -81,7 +81,7 @@ class ConfettiField(
     companion object {
         const val START_Y = -0.05f
         const val END_Y = 1.05f
-        const val DEFAULT_REPEATS = 3
+        const val DEFAULT_REPEATS = 1
         val DEFAULT_COLORS = intArrayOf(
             0xFFFF9437.toInt(), // orange Entourage
             0xFFFFCC00.toInt(),
