@@ -239,7 +239,16 @@ fun HomeSectionHeader(
         if (action == null) {
             titleText(Modifier.fillMaxWidth().then(titleSizeModifier))
         } else {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // La ligne garde ses 48 dp (zone tactile) mais ne réserve pas l'excédent sous le titre : le contenu qui suit
+            // (cartes, liste) se cale à 12 dp du titre, comme les sections sans « Voir tout ».
+            Row(
+                modifier = Modifier.fillMaxWidth().layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    val excessPx = if (titleHeightPx == 0) 0 else ((placeable.height - titleHeightPx) / 2).coerceAtLeast(0)
+                    layout(placeable.width, placeable.height - excessPx) { placeable.placeRelative(0, 0) }
+                },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 titleText(Modifier.weight(1f).then(titleSizeModifier))
                 action()
             }
@@ -729,18 +738,14 @@ fun HomeUpcomingEvents(
     // (48 dp - hauteur du titre) / 2 sous lui. On retire cet excédent de la marge au-dessus des cartes pour obtenir
     // 12 dp entre le titre et les cartes, comme « Vos outils solidaires » (12 dp sous le titre), quelle que soit la
     // taille de police du téléphone. Les cartes ajoutent déjà 2 dp de marge haute.
-    var titleHeightPx by remember { mutableIntStateOf(0) }
-    val density = LocalDensity.current
-    // Avant la première mesure on prend l'excédent habituel (10 dp) pour éviter un saut de mise en page au premier affichage
-    val extraBelowTitle = if (titleHeightPx == 0) 10.dp
-    else with(density) { ((48.dp.toPx() - titleHeightPx) / 2f).coerceAtLeast(0f).toDp() }
-    val listTopPadding = (10.dp - extraBelowTitle).coerceAtLeast(0.dp)
+    // La ligne du titre ne réserve plus l'excédent sous le titre (voir HomeSectionHeader) : 10 dp + 2 dp de marge haute
+    // des cartes donnent 12 dp entre le titre et les cartes, comme « Vos outils solidaires ».
+    val listTopPadding = 10.dp
     Column(Modifier.fillMaxWidth()) {
         HomeSectionHeader(
             title = stringResource(R.string.home_upcoming_events_title),
             subtitle = null,
             action = if (events.isEmpty()) null else ({ HomeSeeAllLink(onClick = onSeeAll) }),
-            onTitleHeightChanged = { titleHeightPx = it },
         )
         if (events.isEmpty()) {
             HomeUpcomingEventsEmptyState(onCreateEvent, onReadGuide)
