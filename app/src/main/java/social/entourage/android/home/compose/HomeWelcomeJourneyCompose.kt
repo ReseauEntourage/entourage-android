@@ -129,7 +129,7 @@ fun HomeWelcomeJourney(
     // Hauteur de la plus haute carte vue jusqu'ici : toutes les cartes la reprennent, quel que soit leur état
     var cardHeightPx by remember { mutableIntStateOf(0) }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp)) {
         Box(Modifier.padding(horizontal = 16.dp)) { JourneyHeaderRow(onHideRequested) }
 
         // Une barre par étape, remplie seulement quand l'étape est faite (jamais quand elle est passée),
