@@ -81,7 +81,7 @@ android {
     buildFeatures.buildConfig = true
 
     androidResources{
-        localeFilters.addAll(listOf("en", "fr", "de", "pl", "es","uk", "ro", "ar"))
+        localeFilters.addAll(listOf("en", "fr", "es", "ar"))
     }
 
     defaultConfig {

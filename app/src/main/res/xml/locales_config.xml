@@ -3,9 +3,5 @@
     <locale android:name="en"/>
     <locale android:name="fr"/>
     <locale android:name="es"/>
-    <locale android:name="de"/>
-    <locale android:name="uk"/>
-    <locale android:name="pl"/>
-    <locale android:name="ro"/>
     <locale android:name="ar"/>
 </locale-config>

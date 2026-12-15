@@ -326,7 +326,7 @@ class ParticipantSheetsScenarioTest : EventJourneyE2E() {
             "event_sheet_back_to_event" to R.string.event_sheet_back_to_event,
             "event_detail_good_to_know" to R.string.event_detail_good_to_know,
         )
-        for (lang in listOf("ar", "de", "en", "es", "fr", "pl", "ro", "uk")) {
+        for (lang in listOf("ar", "en", "es", "fr")) {
             val config = Configuration(ctx.resources.configuration).apply { setLocale(Locale(lang)) }
             val localized = ctx.createConfigurationContext(config)
             resources.forEach { (name, res) ->

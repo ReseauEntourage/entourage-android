@@ -21,6 +21,8 @@ class LanguageSettingsActivity : AppCompatActivity(), OnLanguageClicked {
     private var languages: MutableList<LanguageItem> = mutableListOf()
     private lateinit var adapter: LanguageAdapter
     private val userPresenter: UserPresenter by lazy { UserPresenter() }
+    /** Langue retirée de l'app : on ne quitte l'écran qu'après avoir choisi une langue. */
+    private val isLanguageMandatory by lazy { intent.getBooleanExtra(EXTRA_MANDATORY, false) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +39,13 @@ class LanguageSettingsActivity : AppCompatActivity(), OnLanguageClicked {
         binding.rvLangue.adapter = adapter
 
         initTranslationSwitch()
+
+        if (isLanguageMandatory) {
+            binding.iconCross.visibility = android.view.View.GONE
+            onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() { /* pas de retour avant le choix */ }
+            })
+        }
     }
 
     private fun initTranslationSwitch() {
@@ -47,6 +56,8 @@ class LanguageSettingsActivity : AppCompatActivity(), OnLanguageClicked {
 
     private fun handleValidateClick() {
         binding.validate.setOnClickListener {
+            // Tant qu'aucune langue disponible n'est choisie, on reste sur l'écran
+            if (isLanguageMandatory && LanguageManager.needsLanguageReselection(this)) return@setOnClickListener
             // Sauvegarde de l'état du switch
             EntourageApplication.get().sharedPreferences.edit {
                 putBoolean("translatedByDefault", binding.switchTranslation.isChecked)
@@ -79,24 +90,8 @@ class LanguageSettingsActivity : AppCompatActivity(), OnLanguageClicked {
                 isSelected = LanguageManager.mapLanguageToCode("العربية") == currentLanguageCode
             ),
             LanguageItem(
-                "Українська",
-                isSelected = LanguageManager.mapLanguageToCode("Українська") == currentLanguageCode
-            ),
-            LanguageItem(
                 "Español",
                 isSelected = LanguageManager.mapLanguageToCode("Español") == currentLanguageCode
-            ),
-            LanguageItem(
-                "Deutsch",
-                isSelected = LanguageManager.mapLanguageToCode("Deutsch") == currentLanguageCode
-            ),
-            LanguageItem(
-                "Română",
-                isSelected = LanguageManager.mapLanguageToCode("Română") == currentLanguageCode
-            ),
-            LanguageItem(
-                "Polski",
-                isSelected = LanguageManager.mapLanguageToCode("Polski") == currentLanguageCode
             )
         )
     }
@@ -130,6 +125,7 @@ class LanguageSettingsActivity : AppCompatActivity(), OnLanguageClicked {
 
     companion object {
         const val TAG = "LanguageActivity"
+        const val EXTRA_MANDATORY = "language_mandatory"
     }
 }
 

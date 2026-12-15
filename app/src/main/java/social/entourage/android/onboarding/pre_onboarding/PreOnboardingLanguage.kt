@@ -39,19 +39,16 @@ class PreOnboardingLanguage:BaseActivity(), OnLanguageClicked {
     }
 
     private fun fillArray() {
-        val phoneLanguageCode = Locale.getDefault().language
+        // Langue du téléphone retirée de l'app : on part du français
+        val phoneLanguageCode = Locale.getDefault().language.takeIf { it in LanguageManager.supportedLanguages } ?: "fr"
         LanguageManager.saveLanguageToPreferences(this,phoneLanguageCode)
 
         languages = mutableListOf(
-            //Français - anglais - arabe - ukrainien - espagnol - allemand - roumain - polonais
+            //Français - anglais - arabe - espagnol
             LanguageItem("Français", isSelected = LanguageManager.mapLanguageToCode("Français") == phoneLanguageCode),
             LanguageItem("English", isSelected = LanguageManager.mapLanguageToCode("English") == phoneLanguageCode),
             LanguageItem("العربية", isSelected = LanguageManager.mapLanguageToCode("العربية") == phoneLanguageCode),
-            LanguageItem("Українська", isSelected = LanguageManager.mapLanguageToCode("Українська") == phoneLanguageCode),
-            LanguageItem("Español", isSelected = LanguageManager.mapLanguageToCode("Español") == phoneLanguageCode),
-            LanguageItem("Deutsch", isSelected = LanguageManager.mapLanguageToCode("Deutsch") == phoneLanguageCode),
-            LanguageItem("Română", isSelected = LanguageManager.mapLanguageToCode("Română") == phoneLanguageCode),
-            LanguageItem("Polski", isSelected = LanguageManager.mapLanguageToCode("Polski") == phoneLanguageCode)
+            LanguageItem("Español", isSelected = LanguageManager.mapLanguageToCode("Español") == phoneLanguageCode)
         )
     }
 

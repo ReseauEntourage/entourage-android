@@ -12,13 +12,18 @@ object LanguageManager {
     val languageMap = mapOf(
         "Français" to "fr",
         "English" to "en",
-        "Deutsch" to "de",
         "Español" to "es",
-        "Polski" to "pl",
-        "Українська" to "uk",
-        "Română" to "ro",
         "العربية" to "ar"
     )
+
+    /** Langues proposées dans l'app (l'allemand, le polonais, le roumain et l'ukrainien ont été retirés). */
+    val supportedLanguages = setOf("fr", "en", "es", "ar")
+
+    /** Vrai si la langue choisie auparavant n'existe plus : l'utilisateur doit en choisir une nouvelle. */
+    fun needsLanguageReselection(context: Context): Boolean {
+        if (!isLanguagePreferenceAlreadySet(context)) return false
+        return loadLanguageFromPreferences(context) !in supportedLanguages
+    }
 
     fun mapLanguageToCode(language: String): String {
         return languageMap[language] ?: "fr"  // Default to French if not found

@@ -60,6 +60,8 @@ import social.entourage.android.onboarding.onboard.OnboardingStartActivity
 import social.entourage.android.onboarding.onboard.OnboardingZoneChoiceActivity
 import social.entourage.android.profile.MyProfileFullActivity
 import social.entourage.android.tools.log.AnalyticsEvents
+import social.entourage.android.language.LanguageManager
+import social.entourage.android.profile.activities_settings.LanguageSettingsActivity
 import social.entourage.android.suggestion.HomeSuggestionSection
 import social.entourage.android.suggestion.HomeSuggestionViewModel
 import social.entourage.android.suggestion.SuggestionFeature
@@ -171,7 +173,19 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
             .commitAllowingStateLoss()
     }
 
+    /** Le carrousel du parcours était affiché au dernier passage : sert à détecter sa fin. */
+    private var journeyWasVisible = false
+
     internal fun handleWelcomeJourneyState(summary: Summary) {
+        val wasVisible = journeyWasVisible
+        handleWelcomeJourneyStateInternal(summary)
+        journeyWasVisible = ui.journeyVisible
+        // Fin du parcours (dernière étape franchie, retrait par le back) : l'appel au moteur parti pendant le parcours
+        // n'a renvoyé que l'Explorer, on rappelle pour que la suggestion principale apparaisse tout de suite.
+        if (wasVisible && !ui.journeyVisible && isAdded) suggestionSection?.onJourneyRemovedOnServer()
+    }
+
+    private fun handleWelcomeJourneyStateInternal(summary: Summary) {
         lastSummary = summary
 
         val currentUser = EntourageApplication.me(requireContext())
@@ -718,6 +732,19 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
         }
     }
 
+    /**
+     * Langue retirée de l'app (allemand, polonais, roumain, ukrainien) : l'utilisateur est envoyé vers le choix de langue
+     * des paramètres, qu'il ne peut pas quitter avant d'avoir choisi.
+     */
+    private fun openMandatoryLanguageChoiceIfNeeded() {
+        val context = context ?: return
+        if (!LanguageManager.needsLanguageReselection(context)) return
+        startActivity(
+            Intent(context, LanguageSettingsActivity::class.java)
+                .putExtra(LanguageSettingsActivity.EXTRA_MANDATORY, true)
+        )
+    }
+
     override fun onResume() {
         super.onResume()
         resetFilter()
@@ -726,6 +753,7 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
         // le résumé pour que la fenêtre de félicitations s'affiche, sans attendre la chaîne des contenus pédagogiques.
         if (!(BuildConfig.DEBUG && summaryEventsOverride != null)) homePresenter.getSummary()
         suggestionSection?.onResume()
+        openMandatoryLanguageChoiceIfNeeded()
         actionsPresenter.getUnreadCount()
         sendUserDiscussionStatus()
 

@@ -92,9 +92,9 @@ class LanguageManagerTest {
 
     @Test
     fun `getLocaleFromPreferences returns correct Locale object`() {
-        whenever(sharedPreferences.getString("selected_language", "fr")).thenReturn("uk")
+        whenever(sharedPreferences.getString("selected_language", "fr")).thenReturn("es")
         
         val locale = LanguageManager.getLocaleFromPreferences(context)
-        assertEquals(Locale.forLanguageTag("uk"), locale)
+        assertEquals(Locale.forLanguageTag("es"), locale)
     }
 }
