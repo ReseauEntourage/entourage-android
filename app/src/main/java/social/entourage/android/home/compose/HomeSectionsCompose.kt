@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -48,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -203,7 +205,12 @@ private fun HomeCardImage(
 
 /** `home_section_header.xml` ; [action] : lien optionnel à droite du titre (ex. « Tout voir »). */
 @Composable
-fun HomeSectionHeader(title: String, subtitle: String?, action: (@Composable () -> Unit)? = null) {
+fun HomeSectionHeader(
+    title: String,
+    subtitle: String?,
+    action: (@Composable () -> Unit)? = null,
+    onTitleHeightChanged: ((Int) -> Unit)? = null,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -217,11 +224,12 @@ fun HomeSectionHeader(title: String, subtitle: String?, action: (@Composable () 
                 forceDirection = false,
             )
         }
+        val titleSizeModifier = if (onTitleHeightChanged == null) Modifier else Modifier.onSizeChanged { onTitleHeightChanged(it.height) }
         if (action == null) {
-            titleText(Modifier.fillMaxWidth())
+            titleText(Modifier.fillMaxWidth().then(titleSizeModifier))
         } else {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                titleText(Modifier.weight(1f))
+                titleText(Modifier.weight(1f).then(titleSizeModifier))
                 action()
             }
         }
@@ -706,18 +714,25 @@ fun HomeUpcomingEvents(
     onCreateEvent: () -> Unit,
     onReadGuide: () -> Unit,
 ) {
+    // La ligne du titre fait au moins 48 dp (zone tactile de « Voir tout ») : le titre y est centré, ce qui ajoute
+    // (48 dp - hauteur du titre) / 2 sous lui. On retire exactement cet excédent de la marge au-dessus des cartes,
+    // pour garder le même écart titre-cartes que les autres sections (20 dp de marge, moins les 2 dp de marge
+    // haute de nos cartes par rapport aux 4 dp des autres), quelle que soit la taille de police du téléphone.
+    var titleHeightPx by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val extraBelowTitle = with(density) { ((48.dp.toPx() - titleHeightPx) / 2f).coerceAtLeast(0f).toDp() }
+    val listTopPadding = (22.dp - extraBelowTitle).coerceAtLeast(0.dp)
     Column(Modifier.fillMaxWidth()) {
         HomeSectionHeader(
             title = stringResource(R.string.home_upcoming_events_title),
             subtitle = null,
             action = if (events.isEmpty()) null else ({ HomeSeeAllLink(onClick = onSeeAll) }),
+            onTitleHeightChanged = { titleHeightPx = it },
         )
         if (events.isEmpty()) {
             HomeUpcomingEventsEmptyState(onCreateEvent, onReadGuide)
         } else {
-            // La ligne du titre fait 44 dp (zone tactile de « Voir tout ») : le titre y est centré, donc ces 10 dp
-            // de marge en moins redonnent le même écart titre-cartes que les autres sections.
-            HomeHorizontalList(Modifier.testTag(UPCOMING_EVENTS_LIST_TAG), topPadding = 10.dp) { homeUpcomingEventCards(events) }
+            HomeHorizontalList(Modifier.testTag(UPCOMING_EVENTS_LIST_TAG), topPadding = listTopPadding) { homeUpcomingEventCards(events) }
         }
     }
 }
