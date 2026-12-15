@@ -49,6 +49,12 @@ class HomeCongratPopFragment : DialogFragment() {
         binding.uiPopClose.setOnClickListener { dismiss() }
     }
 
+    override fun onDismiss(dialog: android.content.DialogInterface) {
+        super.onDismiss(dialog)
+        // La home se recharge, rappelle la suggestion principale et remonte en haut.
+        parentFragmentManager.fragments.filterIsInstance<HomeComposeFragment>().firstOrNull()?.onCongratDismissed()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

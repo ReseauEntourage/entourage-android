@@ -173,6 +173,14 @@ class HomeComposeFragment : Fragment(), OnHomeChangeLocationUpdate {
             .commitAllowingStateLoss()
     }
 
+    /** Fermeture de la fenêtre de félicitations : résumé relu, suggestion rappelée, retour en haut de l'accueil. */
+    fun onCongratDismissed() {
+        if (!isAdded) return
+        homePresenter.getSummary()
+        suggestionSection?.onJourneyRemovedOnServer()
+        ui.scrollToJourneyRequest++
+    }
+
     /** Le carrousel du parcours était affiché au dernier passage : sert à détecter sa fin. */
     private var journeyWasVisible = false
 
