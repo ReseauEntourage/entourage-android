@@ -438,6 +438,12 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
                 text = getString(R.string.event_canceled)
                 isEnabled = false
                 isClickable = false
+            } else if (isFullForNewcomers()) {
+                setBackgroundResource(R.drawable.shape_button_disabled_grey)
+                setTextColor(getColor(requireContext(), R.color.grey))
+                text = getString(R.string.event_full_button)
+                isEnabled = false
+                isClickable = false
             } else {
                 setBackgroundResource(R.drawable.shape_button_v9_positive)
                 setTextColor(getColor(requireContext(), R.color.white))
@@ -858,7 +864,15 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
 
     }
 
+    /** Complet : places limitées connues, participants connus et places atteintes. Ne concerne pas les déjà inscrits. */
+    private fun isFullForNewcomers(): Boolean {
+        val limit = event?.metadata?.placeLimit ?: return false
+        val participants = event?.membersCount ?: return false
+        return event?.member != true && limit > 0 && participants >= limit
+    }
+
     private fun attemptParticipate() {
+        if (isFullForNewcomers()) return
         val placeLimit = event?.metadata?.placeLimit
         if (placeLimit != null && placeLimit != 0) {
             showLimitPlacePopUp()
@@ -932,8 +946,12 @@ class EventFeedFragment : Fragment(), CallbackReportFragment, ReactionInterface,
     private fun showLimitPlacePopUp() {
         CustomAlertDialog.showLimitedPlacesEvent(
             requireContext(),
+            badge = getString(R.string.event_limited_places_badge),
             title = getString(R.string.event_limited_places_modal_title),
             intro = getString(R.string.event_limited_places_modal_intro),
+            step1 = getString(R.string.event_limited_places_step1),
+            step2 = getString(R.string.event_limited_places_step2),
+            step3 = getString(R.string.event_limited_places_step3),
             nudge = getString(R.string.event_limited_places_nudge),
             actionPrimary = getString(R.string.event_limited_places_cta_primary),
             actionSecondary = getString(R.string.event_limited_places_cta_secondary),
