@@ -73,4 +73,3 @@ test_screenshot
 
 # Rust (UniFFI "circle" module): build output and native libs produced by rust/build.sh
 rust/**/target/
-app/src/main/jniLibs/
