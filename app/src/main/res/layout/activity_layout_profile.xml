@@ -416,6 +416,35 @@
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
+                    <!-- Circle button: opens the "people within reach" view -->
+                    <LinearLayout
+                        android:id="@+id/button_circle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@drawable/rounded_bcknd_beige_profile_achievement"
+                        android:padding="14dp"
+                        android:layout_marginHorizontal="10dp"
+                        android:layout_marginTop="16dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:layout_constraintTop_toBottomOf="@+id/layout_achievement"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent">
+                        <TextView
+                            style="@style/h2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="18sp"
+                            android:text="@string/circle_button_title" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textSize="14sp"
+                            android:text="@string/circle_button_subtitle" />
+                    </LinearLayout>
+
                     <!-- Badges section -->
                     <LinearLayout
                         android:id="@+id/section_badges"
@@ -424,7 +453,7 @@
                         android:orientation="vertical"
                         android:layout_marginHorizontal="10dp"
                         android:layout_marginTop="16dp"
-                        app:layout_constraintTop_toBottomOf="@+id/layout_achievement"
+                        app:layout_constraintTop_toBottomOf="@+id/button_circle"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintEnd_toEndOf="parent">
 

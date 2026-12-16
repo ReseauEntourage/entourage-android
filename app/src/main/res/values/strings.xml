@@ -3887,4 +3887,18 @@ Ils liront ce message dès qu’ils rejoindront le groupe.</string>
     <string name="welcome_journey_congrat_text">Votre parcours d\'intégration est terminé. Vous avez désormais toutes les clés pour agir et créer du lien autour de vous.</string>
     <string name="welcome_journey_congrat_cta">C\'est parti !</string>
     <string name="welcome_journey_step_number">Étape %1$d</string>
+    <!-- Mon cercle (vue des personnes à portée) -->
+    <string name="circle_button_title">Mon cercle</string>
+    <string name="circle_button_subtitle">Voir les personnes à portée de moi</string>
+    <string name="circle_title">Tu n’es pas seul·e</string>
+    <plurals name="circle_subtitle">
+        <item quantity="one">%1$d personne à portée de toi</item>
+        <item quantity="other">%1$d personnes à portée de toi</item>
+    </plurals>
+    <string name="circle_empty">Ton cercle se construit : rejoins un groupe ou un événement pour y voir du monde.</string>
+    <string name="circle_error">Impossible d’afficher ton cercle pour le moment.</string>
+    <string name="circle_retry">Réessayer</string>
+    <string name="circle_legend_close">Tes proches</string>
+    <string name="circle_legend_events">Rencontrés en événements</string>
+    <string name="circle_legend_groups">Ton groupe de voisins</string>
 </resources>

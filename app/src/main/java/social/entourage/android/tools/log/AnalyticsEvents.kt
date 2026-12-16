@@ -115,6 +115,8 @@ object AnalyticsEvents {
     //-------
     //------PHOTO
     const val EVENT_VIEW_PROFILE_CHOOSE_PHOTO = "View__Profile__ChoosePhoto"
+    const val VIEW_CIRCLE = "View__Profile__Circle"
+    const val ACTION_PROFILE_OPEN_CIRCLE = "Action__Profile__OpenCircle"
     const val EVENT_ACTION_PROFILE_PHOTO_SUBMIT = "Action__Profile__PhotoSubmit"
     const val EVENT_ACTION_PROFILE_UPLOAD_PHOTO = "Action__Profile__UploadPhoto"
     const val EVENT_ACTION_PROFILE_TAKE_PHOTO = "Action__Profile__TakePhoto"

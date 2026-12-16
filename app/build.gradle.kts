@@ -265,6 +265,8 @@ dependencies {
     implementation(libs.androidx.preference.ktx)
     implementation(libs.androidx.compose.ui.text.android)
     implementation(libs.androidx.activity.compose)
+    // JNA: runtime of the UniFFI bindings (Rust "circle" layout engine, see rust/README.md)
+    implementation("${libs.jna.get()}@aar")
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.runtime.livedata)
     implementation(libs.androidx.compose.material3)

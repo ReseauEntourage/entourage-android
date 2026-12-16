@@ -1,0 +1,25 @@
+[package]
+name = "entourage_circle"
+version = "0.1.0"
+edition = "2021"
+description = "Layout engine for the 'circle' view: places a user's people in three clouds (close, events, groups). Exposed to Kotlin through UniFFI."
+
+[lib]
+# cdylib: the .so loaded by Android. lib: used by cargo test and by uniffi-bindgen (library mode).
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+uniffi = "0.33"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

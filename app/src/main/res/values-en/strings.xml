@@ -2334,4 +2334,18 @@
     <string name="welcome_journey_congrat_text">Your onboarding journey is complete. You now have all the keys to take action and build connections around you.</string>
     <string name="welcome_journey_congrat_cta">Let\'s go!</string>
     <string name="welcome_journey_step_number">Step %1$d</string>
+    <!-- My circle (people within reach) -->
+    <string name="circle_button_title">My circle</string>
+    <string name="circle_button_subtitle">See the people within reach</string>
+    <string name="circle_title">You are not alone</string>
+    <plurals name="circle_subtitle">
+        <item quantity="one">%1$d person within reach</item>
+        <item quantity="other">%1$d people within reach</item>
+    </plurals>
+    <string name="circle_empty">Your circle is growing: join a group or an event to see people here.</string>
+    <string name="circle_error">Your circle cannot be displayed right now.</string>
+    <string name="circle_retry">Try again</string>
+    <string name="circle_legend_close">Your close ones</string>
+    <string name="circle_legend_events">Met at events</string>
+    <string name="circle_legend_groups">Your neighbors group</string>
 </resources>

@@ -60,6 +60,7 @@ review = "2.0.2"
 speed-dial = "3.3.0"
 ktor = "3.6.0"
 aboutlibraries = "15.2.0"
+jna = "5.17.0"
 android-application = "9.4.1"
 ksp = "2.3.8"
 google-services = "4.5.0"
@@ -72,6 +73,8 @@ kotlin-android = "2.4.10"
 ucrop = "2.2.8"
 
 [libraries]
+# Native bridge used by the UniFFI (Rust) bindings. Needs the @aar flavour on Android.
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 ucrop = { module = "com.github.yalantis:ucrop", version.ref = "ucrop" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
 desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }

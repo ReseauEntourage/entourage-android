@@ -4,6 +4,7 @@ import androidx.collection.ArrayMap
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.*
+import social.entourage.android.api.model.CircleResponse
 import social.entourage.android.api.model.PartnerResponse
 import social.entourage.android.api.model.User
 import social.entourage.android.api.model.UserReportWrapper
@@ -29,6 +30,9 @@ interface UserRequest {
 
     @GET("users/{user_id}")
     fun getUser(@Path("user_id") userId: String): Call<UserResponse>
+
+    @GET("users/me/circle")
+    fun getCircle(): Call<CircleResponse>
 
     @DELETE("users/me.json")
     fun deleteUser(): Call<UserResponse>

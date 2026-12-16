@@ -94,6 +94,7 @@ class ApiReadEndpointsSmokeTest : EntourageTestAfterLogin() {
         // --- Utilisateur
         call("users/{me}") { api.userRequest.getUser(myId.toString()) }
         call("users/unread") { api.userRequest.getUnreadCountForUser() }
+        call("users/me/circle") { api.userRequest.getCircle() }
         call("user_blocked_users") { api.discussionsRequest.getBlockedUsers() }
         call("partners") { api.associationsRequest.getAllAssociations() }
 

@@ -15,3 +15,8 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+
+# UniFFI (Rust) bindings call into native code through JNA: keep both.
+-keep class com.sun.jna.** { *; }
+-keep class uniffi.** { *; }
+-dontwarn java.awt.**

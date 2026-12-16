@@ -1,0 +1,13 @@
+{
+  "circle": {
+    "close": [
+      { "id": 11, "lang": "fr", "display_name": "Amina B.", "avatar_url": "https://example.com/a.jpg", "community_roles": [] }
+    ],
+    "events": [
+      { "id": 12, "display_name": "Jean D.", "avatar_url": null },
+      { "id": 13, "display_name": "Lucie M." }
+    ],
+    "groups": [],
+    "counts": { "close": 1, "events": 2, "groups": 0 }
+  }
+}

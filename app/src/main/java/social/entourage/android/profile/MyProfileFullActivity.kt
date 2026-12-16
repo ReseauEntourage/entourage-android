@@ -30,6 +30,7 @@ import social.entourage.android.api.model.UserBlockedUser
 import social.entourage.android.api.model.notification.InAppNotificationPermission
 import social.entourage.android.badges.loadBadgeSvg
 import social.entourage.android.base.BaseSecuredActivity
+import social.entourage.android.circle.CircleActivity
 import social.entourage.android.databinding.ActivityLayoutProfileBinding
 import social.entourage.android.databinding.LayoutAmbassadorResourcesBinding
 import social.entourage.android.discussions.DetailConversationActivity
@@ -103,6 +104,10 @@ class MyProfileFullActivity : BaseSecuredActivity() {
         binding.iconSettings.visibility = View.VISIBLE
         binding.iconSettings.setOnClickListener {
             ProfileSettingsActivity.start(this, notifSubTitle, notifBlocked)
+        }
+        binding.buttonCircle.setOnClickListener {
+            AnalyticsEvents.logEvent(AnalyticsEvents.ACTION_PROFILE_OPEN_CIRCLE)
+            CircleActivity.start(this)
         }
     }
 
