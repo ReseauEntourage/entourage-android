@@ -521,6 +521,8 @@ class ProfileFullActivity : BaseSecuredActivity() {
         }
         binding.buttonModify.visibility = View.VISIBLE
         binding.buttonModify.text = getString(R.string.profil_full_send_message)
+        // "Mon cercle" only makes sense on one's own profile.
+        binding.buttonCircle.visibility = View.GONE
     }
 
     private fun showConfetti(view: View) {
